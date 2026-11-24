@@ -1,0 +1,79 @@
+// ===================== Bản 5.90 fix143: hiệu ứng chuyển động kiểu dashboard (anh gửi video 17/11) =====================
+// 1) mở tool: vệt mờ lan từ trái sang phải để lộ giao diện; 2) chuyển mục: trang mờ dần hiện lên, thẻ hiện lần lượt (trượt nhẹ lên);
+// 3) số trong ô thống kê chạy từ 0 lên, thanh tiến trình chạy dần; 4) rê chuột lên thẻ: thẻ nhích lên.
+// Chỉ chạy lúc mở tool / bấm chuyển mục (không chạy lại khi trang tự vẽ lại mỗi giây). Tắt bằng lệnh hieu_ung_chuyen_dong hoặc khi Windows bật "giảm chuyển động".
+const ANIM143_CARDS = '.stat,.ov-stats .stat,.tile-grid>.card,.prof-card,.kho-card,.camp-card,.post-card76,.ws76card,.p41-box,.ti74c,.ai89card,.ai89stat,.ws82acc,.card';
+function anim143On() {
+  try { if (db && db.settings && db.settings.anim143off) return false; } catch (e) { /* chưa có db */ }
+  try { return !matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; }
+}
+function anim143Css() {
+  if (document.getElementById('anim143css')) return;
+  const st = document.createElement('style'); st.id = 'anim143css';
+  st.textContent = 'html.anim143 :is(.stat,.tile-grid>.card,.prof-card,.kho-card,.camp-card,.post-card76,.ws76card,.p41-box,.ai89card,.ai89stat){transition:transform .18s ease,box-shadow .18s ease}' +
+    'html.anim143 :is(.stat,.tile-grid>.card,.prof-card,.kho-card,.camp-card,.post-card76,.ws76card,.p41-box,.ai89card,.ai89stat):hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(0,0,0,.28),0 0 0 1px rgba(20,184,166,.35)}' +
+    'html.anim143 .ti74c{transition:transform .18s ease,box-shadow .18s ease}html.anim143 .ti74c[data-ti74open]:hover{transform:translateY(-4px)}' +
+    'html.anim143 .ws82acc{transition:transform .15s ease}html.anim143 .ws82acc:hover{transform:translateY(-2px)}' +
+    '#intro143{position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:radial-gradient(120% 90% at 85% 50%,rgba(20,184,166,.22),rgba(6,14,22,.96) 60%);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);clip-path:circle(160% at 120% 50%);animation:intro143 .95s cubic-bezier(.65,0,.35,1) .1s forwards}' +
+    '@keyframes intro143{to{clip-path:circle(0% at 120% 50%)}}';
+  document.head.appendChild(st);
+}
+function anim143Intro() {
+  if (!anim143On() || document.getElementById('intro143')) return;
+  const o = document.createElement('div'); o.id = 'intro143'; document.body.appendChild(o);
+  setTimeout(() => { try { o.remove(); } catch (e) { /* bỏ qua */ } }, 1400);
+}
+// số "1.234" / "38" / "54,8%" chạy từ 0 lên; dừng ngay nếu trang tự vẽ lại ô đó
+function anim143Count(el, delay) {
+  const raw = (el.textContent || '').trim(); const m = raw.match(/^(\d{1,3}(?:[.,]\d{3})+|\d+)(?:([.,])(\d{1,2}))?(%?)$/);
+  if (!m) return;
+  const thou = /[.,]\d{3}/.test(m[1]) ? m[1].replace(/\d/g, '')[0] : '', dec = m[3] ? m[3].length : 0;
+  const target = parseFloat(m[1].replace(/[.,]/g, '') + (dec ? '.' + m[3] : ''));
+  if (!(target > 0) || target > 1e9) return;
+  const fmt = v => { const s = v.toFixed(dec); let [i, d] = s.split('.'); if (thou) i = i.replace(/\B(?=(\d{3})+(?!\d))/g, thou); return i + (d ? (m[2] || ',') + d : '') + m[4]; };
+  let last = fmt(0); el.textContent = last;
+  const t0 = performance.now() + delay, dur = 750;
+  const step = now => {
+    if (!el.isConnected || el.textContent !== last) return;   // trang vừa vẽ lại: để nguyên số mới
+    const k = Math.max(0, Math.min(1, (now - t0) / dur)), e = 1 - Math.pow(1 - k, 3);
+    last = k >= 1 ? raw : fmt(target * e); el.textContent = last;
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function anim143Run(sec) {
+  if (!sec || !anim143On() || typeof sec.animate !== 'function') return;
+  const ease = 'cubic-bezier(.2,.7,.2,1)';
+  sec.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: ease });
+  const vh = innerHeight + 80;
+  const cards = [...sec.querySelectorAll(ANIM143_CARDS)].filter(c => { if (c.parentElement && c.parentElement.closest(ANIM143_CARDS)) return false; const r = c.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.top < vh; }).slice(0, 40);
+  cards.sort((a, b) => { const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(); return Math.abs(ra.top - rb.top) > 12 ? ra.top - rb.top : ra.left - rb.left; });
+  cards.forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateY(14px) scale(.985)' }, { opacity: 1, transform: 'none' }], { duration: 460, delay: 60 + i * 38, easing: ease, fill: 'backwards' }));
+  // số lớn trong thẻ (chữ đậm, không có thẻ con)
+  let nc = 0;
+  for (const el of sec.querySelectorAll('.stat b,b,strong,.num,[class*="val"],[class*="big"],h2,h3')) {
+    if (nc >= 24) break; if (el.children.length) continue;
+    const r = el.getBoundingClientRect(); if (!r.width || r.top > vh) continue;
+    if (parseFloat(getComputedStyle(el).fontSize) < 15) continue;
+    const ci = cards.findIndex(c => c.contains(el)); anim143Count(el, 60 + Math.max(0, ci) * 38); nc++;
+  }
+  // thanh tiến trình: khối mảnh có chiều rộng % đặt sẵn -> chạy dần từ trái
+  let nb = 0;
+  for (const el of sec.querySelectorAll('[style*="width"]')) {
+    if (nb >= 40) break; if (!/width:\s*[\d.]+%/.test(el.getAttribute('style') || '')) continue;
+    const r = el.getBoundingClientRect(); if (!r.width || r.height > 14 || r.top > vh) continue;
+    el.animate([{ transform: 'scaleX(0)', transformOrigin: 'left center' }, { transform: 'scaleX(1)', transformOrigin: 'left center' }], { duration: 700, delay: 120 + nb * 20, easing: ease, fill: 'backwards' }); nb++;
+  }
+}
+function anim143Tab(tab) {
+  if (!anim143On()) return;
+  const sec = document.getElementById('tab-' + tab);
+  requestAnimationFrame(() => { try { anim143Run(sec); } catch (e) { /* hiệu ứng lỗi thì thôi, không ảnh hưởng trang */ } });
+}
+function init143() {
+  anim143Css();
+  document.documentElement.classList.toggle('anim143', anim143On());
+  anim143Intro();
+  const sec = document.querySelector('section.tab.on'); setTimeout(() => { try { anim143Run(sec); } catch (e) { /* bỏ qua */ } }, 250);
+}
+

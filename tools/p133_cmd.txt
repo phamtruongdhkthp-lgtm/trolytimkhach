@@ -1,0 +1,31 @@
+  xem_loi_gan_day: { mo_ta: 'XEM các lỗi tool ghi gần đây (kèm chi tiết) để biết việc gì hỏng, vì sao. tham_so: {so_gio: số giờ gần nhất (mặc định 24), tai_khoan: "tên" (bỏ trống = mọi tài khoản), so_dong: số (mặc định 15)}', run: async a => {   // bản 5.90 fix133
+    const h = Math.max(1, Math.min(168, +a.so_gio || 24)), n = Math.max(1, Math.min(40, +a.so_dong || 15));
+    let L = (db.logs || []).filter(l => l.kind === 'loi' && Date.now() - l.t < h * 3600e3);
+    if (a.tai_khoan) { const ac = ag35Acc(Array.isArray(a.tai_khoan) ? a.tai_khoan[0] : a.tai_khoan); if (!ac.err) { const nm = ag35K(accName(ac.id)); L = L.filter(l => ag35K(l.msg).includes(nm) || ag35K(l.msg).includes(ag35K(ac.id))); } }
+    if (!L.length) return 'Không có lỗi nào trong ' + h + ' giờ gần đây' + (a.tai_khoan ? ' của ' + a.tai_khoan : '') + '.';
+    return L.length + ' lỗi trong ' + h + ' giờ gần đây' + (L.length > n ? ' (đây là ' + n + ' lỗi mới nhất)' : '') + ':\n' + L.slice(-n).map(l => fmtTime(l.t) + ' ' + String(l.msg || '').slice(0, 260) + (l.detail ? ' | chi tiết: ' + String(l.detail).replace(/\s+/g, ' ').slice(0, 220) : '')).join('\n');
+  } },
+  xem_tien_do: { mo_ta: 'XEM tiến độ các việc đang chạy ngay lúc này (quét, gửi tin, đăng bài, nuôi nick, quét tương tác, tra SĐT, viết bài Google, đăng lại trang cá nhân...): đã làm bao nhiêu / tổng, đang làm gì, chạy từ lúc nào. tham_so: {}', run: async () => {   // bản 5.90 fix133
+    const B = (typeof progBars95 === 'function' ? progBars95() : []).map(b => '• ' + b.title + ': ' + b.dn + '/' + b.total + ' (' + b.pct + '%)' + (b.next ? ' — ' + b.next : '') + (b.started ? ', chạy từ ' + hhmm(b.started) : ''));
+    const T = [...ti32Busy].map(k => '• Tiện ích ' + (TI51_NAME[k.split('|')[0]] || k.split('|')[0]) + ' — ' + accName(ti51Acc(k)) + (ti50Pause.has(k) ? ' (đang tạm dừng)' : ''));
+    const A = accounts41().map(a => '• ' + (a.name || a.id) + ': ' + (ag35Busy(a.id).join(', ') || 'rảnh'));
+    let pr = ''; try { const R = postRuns72(), today = new Date().toDateString(); const p = R.filter(x => x.status === 'pending').length, run = R.filter(x => x.status === 'running').length; pr = 'Đăng bài: ' + run + ' lượt đang đăng, ' + p + ' lượt chờ tới giờ.'; } catch (e) {}
+    return [statusText41(), B.length ? 'Thanh tiến độ:\n' + B.join('\n') : 'Không có thanh tiến độ nào đang chạy.', T.length ? 'Tiện ích đang chạy:\n' + T.join('\n') : '', 'Từng tài khoản:\n' + A.join('\n'), pr].filter(Boolean).join('\n');
+  } },
+  xem_so_lieu: { mo_ta: 'XEM số liệu theo ngày: khách mới tìm được (theo hạng S/A/B), đã bình luận, đã nhắn tin — của hôm nay, hôm qua, 7 ngày hoặc 30 ngày gần nhất, tách theo ngành. tham_so: {ngay: "hom_nay" | "hom_qua" | "7_ngay" | "30_ngay"}', run: async a => {   // bản 5.90 fix133
+    const [t0, t1, nm] = day133(String(a.ngay || 'hom_nay')), inR = x => x && x >= t0 && x < t1;
+    const Ls = db.leads || [], neu = Ls.filter(l => inR(l.createdAt)), cmt = Ls.filter(l => inR(l.repliedAt)), dm = Ls.filter(l => inR(l.dmAt));
+    const tier = t => neu.filter(l => l.tier === t).length, by = {};
+    for (const [k, L] of [['moi', neu.filter(l => l.tier !== 'X')], ['cmt', cmt], ['dm', dm]]) for (const l of L) { const p = pfShort(pfById(l.prof || '')) || 'không rõ ngành'; by[p] = by[p] || { moi: 0, cmt: 0, dm: 0 }; by[p][k]++; }
+    return 'Số liệu ' + nm + ': ' + (neu.length - tier('X')) + ' khách mới (S ' + tier('S') + ', A ' + tier('A') + ', B ' + tier('B') + '; loại ' + tier('X') + '), đã bình luận ' + cmt.length + ', đã nhắn tin ' + dm.length + '.' +
+      (Object.keys(by).length ? '\nTheo ngành: ' + Object.entries(by).map(([p, v]) => p + ' — mới ' + v.moi + ', bình luận ' + v.cmt + ', nhắn tin ' + v.dm).join('; ') : '');
+  } },
+  xem_tri_nho: { mo_ta: 'XEM những điều trợ lý đang nhớ về anh: cách anh gọi tắt (nick chính, nhóm BĐS...), điều anh dặn, các lần anh sửa em hiểu sai. tham_so: {}', run: async () => {   // bản 5.90 fix133
+    const m = mem133(); if (!(m.goi_tat.length + m.thoi_quen.length + m.sua_sai.length)) return 'Em chưa nhớ gì riêng về anh.';
+    return [m.goi_tat.length ? 'Cách anh gọi: ' + m.goi_tat.map(x => x.cach_goi + ' = ' + x.nghia).join('; ') : '', m.thoi_quen.length ? 'Anh dặn: ' + m.thoi_quen.map(x => x.noi_dung).join('; ') : '', m.sua_sai.length ? 'Các lần anh sửa em: ' + m.sua_sai.slice(-10).map(x => '"' + x.anh_noi + '" → ' + x.dung_la).join('; ') : ''].filter(Boolean).join('\n');
+  } },
+  quen_tri_nho: { mo_ta: 'Trợ lý QUÊN 1 điều đã nhớ (khớp theo chữ) hoặc quên hết. tham_so: {noi_dung: "chữ trong điều cần quên" hoặc "tat_ca"}', run: async a => {   // bản 5.90 fix133
+    const q = String(a.noi_dung || a.cach_goi || '').trim(); if (!q) return 'Anh muốn em quên điều nào ạ?';
+    const n = mem133Forget(q); return n ? 'Dạ em đã quên ' + n + ' điều' + (/^(tat_ca|tất cả|tat ca|all|het|hết)$/i.test(q) ? ' (quên hết).' : ' có chữ "' + q + '".') : 'Em không thấy điều nào có chữ "' + q + '" trong trí nhớ.';
+  } },
+  kiem_tra_tro_ly: { mo_ta: 'Chạy bộ 50 câu kiểm tra trợ lý (chạy thử não, KHÔNG làm việc thật), xong báo số câu hiểu đúng và câu nào hiểu sai. tham_so: {}', run: async () => test133Start(lastSrc41 || 'tg') },   // bản 5.90 fix133

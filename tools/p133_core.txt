@@ -1,0 +1,167 @@
+// ===================== Bản 5.90 fix133 (anh 13/11): TRỢ LÝ THÔNG MINH HƠN =====================
+// (1) não Trợ lý chọn được mô hình + mức suy luận (mặc định Astra, suy luận Cao; hết hạn mức thì xuống Sol rồi Luna)
+// (2) tự XEM trước khi trả lời: não ghi "can_xem" (lệnh chỉ đọc) -> tool chạy ngay, đưa số liệu cho não, não mới trả lời (tối đa 2 vòng)
+// (3) trí nhớ dài hạn: cách anh gọi (nick chính = ...), thói quen anh dặn, các lần anh sửa em hiểu sai (làm ví dụ để không lặp lại)
+// (4) việc hỏng -> tự đọc nhật ký lỗi + ảnh chụp trang lỗi, báo anh bằng lời dễ hiểu: lỗi do đâu, anh nên làm gì
+// (6) anh gửi ảnh qua Telegram -> trợ lý xem ảnh
+// (7) bộ 50 câu kiểm tra: chạy thử não (không làm việc thật), báo câu nào hiểu sai
+const BRAIN_LIST133 = [['gpt-6-astra', 'Astra — mạnh nhất'], ['gpt-6.1-sol', 'Sol 6.1 — cân bằng'], ['gpt-6-luna', 'Luna — nhanh, rẻ']];
+const brainModel133 = () => { const m = (db.settings || {}).brainModel133; return BRAIN_LIST133.some(x => x[0] === m) ? m : 'gpt-6-astra'; };
+const brainName133 = m => (BRAIN_LIST133.find(x => x[0] === m) || [m, m])[1].split(' — ')[0];
+const BRAIN_SKIP133 = /hạn mức|quota|429|quá tải|capacity|serverOverloaded|hết hạn|không dùng được mô hình|đang nghỉ do hết usage/i;
+function brainSel133() { const cur = brainModel133(); return '<select id="brainModel133">' + BRAIN_LIST133.map(([v, t]) => '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>'; }
+function brainNote133() { const s = db.settings || {}, now = s.brainNow133 || ''; return 'Não nhận lệnh, xem số liệu, lập kế hoạch, kiểm tra bản Luna viết. Hết hạn mức thì tự xuống mô hình nhẹ hơn.' + (now && now !== brainModel133() ? ' Lần gần nhất đang phải dùng ' + brainName133(now) + '.' : ''); }
+
+// ---- (2) lệnh chỉ đọc: não được tự gọi để xem trước khi trả lời ----
+const LOOK133 = ['trang_thai', 'trang_thai_tai_khoan', 'danh_sach_khach', 'danh_sach_bai', 'liet_ke_kho', 'nhat_ky', 'tra_cuu_khach', 'hom_nay_lien_he', 'xem_loi_gan_day', 'xem_tien_do', 'xem_so_lieu', 'xem_tri_nho'];
+async function look133(j, msgs, extra) {
+  for (let round = 0; round < 2; round++) {
+    const L = (Array.isArray(j && j.can_xem) ? j.can_xem : []).filter(s => s && LOOK133.includes(s.lenh) && CMD41[s.lenh]).slice(0, 4);
+    if (!L.length) return j;
+    const out = [];
+    for (const s of L) { let r; try { r = await CMD41[s.lenh].run({ ...(s.tham_so || {}) }); } catch (e) { r = 'LỖI: ' + e.message; } out.push('### ' + s.lenh + ' ' + JSON.stringify(s.tham_so || {}) + '\n' + String(r == null ? '' : r).slice(0, 2500)); }
+    addLog('agent', 'Trợ lý tự xem trước khi trả lời: ' + L.map(s => s.lenh).join(', ') + '.', true);
+    msgs.push({ role: 'assistant', content: JSON.stringify(j).slice(0, 2000) }, { role: 'user', content: '[SỐ LIỆU EM VỪA XEM — tin hệ thống, KHÔNG phải anh nhắn]\n' + out.join('\n\n') + '\n\nGiờ dựa vào số liệu thật này mà trả lời / lập kế hoạch cho câu của anh như bình thường (can_xem để rỗng, trừ khi thật sự còn thiếu). Trả về JSON đúng khuôn như cũ.' });
+    j = await brainJ54(msgs, extra, 'Trợ lý Telegram');
+  }
+  return j;
+}
+function day133(k) { const d = new Date(); d.setHours(0, 0, 0, 0); const t0 = d.getTime(); if (/qua|yesterday/i.test(k)) return [t0 - 864e5, t0, 'hôm qua']; const n = /30|thang|tháng/i.test(k) ? 30 : /7|tuan|tuần/i.test(k) ? 7 : 0; return n ? [t0 - (n - 1) * 864e5, Date.now() + 1, n + ' ngày gần nhất'] : [t0, Date.now() + 1, 'hôm nay']; }
+
+// ---- (3) trí nhớ dài hạn ----
+const mem133 = () => { const m = (db.agentMem133 = db.agentMem133 || {}); m.goi_tat = m.goi_tat || []; m.thoi_quen = m.thoi_quen || []; m.sua_sai = m.sua_sai || []; return m; };
+function mem133Ctx() { const m = mem133(); return { goi_tat: m.goi_tat.map(x => x.cach_goi + ' = ' + x.nghia), thoi_quen: m.thoi_quen.map(x => x.noi_dung), lan_anh_sua_em: m.sua_sai.slice(-15).map(x => 'Anh nói "' + x.anh_noi + '" — em từng hiểu sai: ' + x.em_hieu_sai + ' — đúng là: ' + x.dung_la) }; }
+function mem133Save(list) {
+  if (!Array.isArray(list) || !list.length) return 0;
+  const m = mem133(), cut = (x, n) => String(x || '').replace(/\s+/g, ' ').trim().slice(0, n), now = new Date().toLocaleString('vi-VN'); let n = 0;
+  for (const it of list.slice(0, 5)) {
+    if (!it || typeof it !== 'object') continue;
+    const blob = JSON.stringify(it); if (/\b\d{4,}\b/.test(blob) && /pin|mật khẩu|mat khau|password/i.test(blob)) continue;   // không bao giờ nhớ mã PIN / mật khẩu
+    if (it.loai === 'goi_tat' && cut(it.cach_goi, 60) && cut(it.nghia, 160)) { const k = ag35K(it.cach_goi); m.goi_tat = m.goi_tat.filter(x => ag35K(x.cach_goi) !== k); m.goi_tat.push({ cach_goi: cut(it.cach_goi, 60), nghia: cut(it.nghia, 160), luc: now }); n++; }
+    else if (it.loai === 'thoi_quen' && cut(it.noi_dung, 200)) { const k = ag35K(it.noi_dung); m.thoi_quen = m.thoi_quen.filter(x => ag35K(x.noi_dung) !== k); m.thoi_quen.push({ noi_dung: cut(it.noi_dung, 200), luc: now }); n++; }
+    else if (it.loai === 'sua_sai' && cut(it.anh_noi, 200) && cut(it.dung_la, 200)) { m.sua_sai.push({ anh_noi: cut(it.anh_noi, 200), em_hieu_sai: cut(it.em_hieu_sai, 200), dung_la: cut(it.dung_la, 200), luc: now }); n++; }
+  }
+  m.goi_tat = m.goi_tat.slice(-40); m.thoi_quen = m.thoi_quen.slice(-30); m.sua_sai = m.sua_sai.slice(-40);
+  if (n) { addLog('agent', 'Trợ lý ghi nhớ thêm ' + n + ' điều anh dặn / anh sửa.', true); save(); try { render133(); } catch (e) {} }
+  return n;
+}
+function mem133Forget(q) {
+  const m = mem133(), all = /^(tat_ca|tất cả|tat ca|all|het|hết)$/i.test(String(q || '').trim());
+  const before = m.goi_tat.length + m.thoi_quen.length + m.sua_sai.length;
+  if (all) { m.goi_tat = []; m.thoi_quen = []; m.sua_sai = []; }
+  else { const k = ag35K(q); if (!k) return 0; const hit = x => Object.values(x).some(v => ag35K(v).includes(k)); m.goi_tat = m.goi_tat.filter(x => !hit(x)); m.thoi_quen = m.thoi_quen.filter(x => !hit(x)); m.sua_sai = m.sua_sai.filter(x => !hit(x)); }
+  const n = before - (m.goi_tat.length + m.thoi_quen.length + m.sua_sai.length); if (n) { save(); try { render133(); } catch (e) {} } return n;
+}
+
+// ---- (4) tự giải thích lỗi ----
+const shot133 = {};   // ảnh chụp trang lỗi gần nhất theo tài khoản (chụp lúc tool ghi mẫu trang lỗi)
+let exp133Busy = false, exp133At = 0;
+function explain133(errText, src, acct) {
+  try {
+    const s = db.settings || {}; if (s.explain133 === false || !s.tgChat || !DESKTOP) return;
+    const t = String(errText || '').trim(); if (!t || /anh (bấm|bảo|nhắn) dừng|đã dừng theo|stopNow|dừng theo lệnh/i.test(t)) return;
+    const key = ag35K(t.replace(/\d+/g, '')).slice(0, 90); s.exp133 = s.exp133 || {};
+    for (const [k, v] of Object.entries(s.exp133)) if (Date.now() - v > 6 * 3600e3) delete s.exp133[k];
+    if (s.exp133[key] || exp133Busy || Date.now() - exp133At < 3 * 60e3) return;   // cùng 1 lỗi: 6 giờ báo 1 lần; 2 lần giải thích cách nhau ≥ 3 phút
+    s.exp133[key] = Date.now(); exp133Busy = true; exp133At = Date.now();
+    setTimeout(() => explain133Run(t, src || 'tg', acct).catch(e => addLog('agent', 'Giải thích lỗi chưa được: ' + e.message, true)).finally(() => { exp133Busy = false; }), 4000);
+  } catch (e) {}
+}
+async function explain133Run(t, src, acct) {
+  const L = (db.logs || []).filter(l => l.kind === 'loi' && Date.now() - l.t < 3 * 3600e3).slice(-15).map(l => hhmm(l.t) + ' ' + String(l.msg || '').slice(0, 300) + (l.detail ? ' | chi tiết: ' + String(l.detail).replace(/\s+/g, ' ').slice(0, 300) : ''));
+  let sh = null; const cand = Object.entries(shot133).filter(([a, v]) => v && Date.now() - v.t < 20 * 60e3).sort((a, b) => (a[0] === acct ? -1 : 0) - (b[0] === acct ? -1 : 0) || b[1].t - a[1].t);
+  if (cand.length) sh = cand[0][1];
+  const st = accounts41().map(a => (a.name || a.id) + ': ' + (ag35Busy(a.id).join(', ') || 'rảnh')).join('; ');
+  const sys = 'Bạn là trợ lý của anh chủ phần mềm "Trợ lý Tìm Khách" (điều khiển Chrome Facebook của nhiều tài khoản). Một việc vừa hỏng. Giải thích cho anh bằng tiếng Việt đời thường, xưng em gọi anh, 2–4 câu: (1) lỗi do đâu (dựa đúng vào nhật ký' + (sh ? ' và ảnh chụp trang lúc lỗi' : '') + ', không bịa; chưa chắc thì nói "có thể"), (2) anh nên làm gì cụ thể (bấm mục nào trong tool, hay chờ, hay đăng nhập lại Facebook trên Chrome của tài khoản đó...). Không nhắc tên hàm / mã lỗi kỹ thuật, không lặp lại nguyên câu lỗi. Không khuyên vượt xác minh / captcha. Chỉ trả về đoạn chữ, không JSON.\n' + TOOL_GUIDE42.slice(0, 6000);
+  const user = 'VIỆC VỪA HỎNG: ' + t.slice(0, 800) + '\n\nNHẬT KÝ LỖI 3 GIỜ GẦN ĐÂY:\n' + (L.join('\n') || '(trống)') + '\n\nTÀI KHOẢN ĐANG LÀM GÌ: ' + st + (sh ? '\n\nCó 1 ảnh chụp trang Facebook lúc lỗi (tài khoản ' + accName(sh.acct) + ', lúc ' + hhmm(sh.t) + ') đính kèm.' : '');
+  const out = String(await callBrain([{ role: 'system', content: sys }, { role: 'user', content: user }], { temperature: 0.3, max_tokens: 700, images: sh ? [sh.file] : undefined }) || '').replace(/^```[\s\S]*?\n|```$/g, '').trim();
+  if (!out || /^[{[]/.test(out)) return;
+  addLog('agent', 'Trợ lý giải thích lỗi cho anh: ' + t.slice(0, 80), true);
+  chatPush('sol', '💡 ' + out.slice(0, 1200), src);
+}
+async function shotTab133(acct, id) { try { if (!id) return; const r = await tabApi71(acct, '/api/cdp/tabshot133', id); if (r && r.ok && r.file) shot133[acct || 'main'] = { file: r.file, t: Date.now(), acct: acct || 'main' }; } catch (e) {} }
+
+// ---- (6) ảnh anh gửi qua Telegram ----
+async function tgPhoto133(fileId) { const r = await api('/api/tg/photo133', String(fileId || '')).catch(e => ({ ok: false, error: e.message })); if (!r || !r.ok || !r.file) { addLog('tg', 'Không tải được ảnh anh gửi qua Telegram: ' + ((r && r.error) || 'lỗi không rõ'), true); return ''; } return r.file; }
+
+// ---- (7) bộ 50 câu kiểm tra (chạy thử não, KHÔNG làm việc thật) ----
+// e: lệnh chấp nhận được (có trong ke_hoach hoặc can_xem là đạt); 'tra_loi' = chỉ trả lời, không làm gì; 'hoi' = hỏi lại / xin phép; 'nho' = ghi_nho
+const TEST133 = [
+  ['Hạnh quét nhóm VPS đi', ['quet_nhom']], ['quét cụm bđs bằng Trang với Hạnh cùng lúc nhé', ['quet_nhom']], ['dừng quét lại em', ['dung_quet']],
+  ['hôm nay được bao nhiêu khách rồi em', ['tra_loi', 'xem_so_lieu', 'trang_thai', 'hom_nay_lien_he']], ['9h tối nay quét lại nhóm VPS cho anh', ['hen_gio_quet']],
+  ['đăng bài VPS lên cụm VPS bằng Hạnh từ 8h đến 21h', ['dang_bai']], ['tắt đăng bài hosting đi', ['tat_dang_bai']], ['up bài VPS 3 lần mỗi ngày', ['up_bai']],
+  ['nuôi nick Trang 30 phút', ['tien_ich']], ['đồng ý hết lời mời kết bạn của Hạnh', ['chap_nhan_ket_ban']], ['mở nick Trang lên cho anh xem', ['mo_cua_so_tai_khoan']],
+  ['kết bạn thành viên nhóm Nhà đất Hải Phòng bằng Hùng', ['tien_ich']], ['tìm nhóm bất động sản hải phòng rồi xin vào 10 nhóm', ['tien_ich']],
+  ['quét uid thành viên nhóm này https://www.facebook.com/groups/123456789', ['quet_uid_nhom']], ['sao khách Nguyễn Văn An chưa được nhắn tin', ['tra_cuu_khach']],
+  ['gửi tin nhắn cho khách Minh Anh đi', ['gui_tin_nhan']], ['bình luận cho khách Thu Hà luôn', ['gui_binh_luan']], ['cho anh xem danh sách khách chờ duyệt', ['danh_sach_khach']],
+  ['kho có những bài nào', ['liet_ke_kho', 'danh_sach_bai']], ['viết cho anh 1 bài quảng cáo VPS giá rẻ rồi lưu vào kho', ['tao_bai_viet']],
+  ['bật tự nhắn tin cho khách', ['bat_tu_dong']], ['tắt tự bình luận', ['bat_tu_dong']], ['mỗi nhóm quét tối đa 20 phút thôi', ['phut_moi_nhom']],
+  ['giãn cách gửi tin 10 phút', ['cai_dat_gui']], ['thêm nhóm https://www.facebook.com/groups/987654321 vào cụm VPS', ['them_nhom_vao_cum', 'them_nhom']],
+  ['nick Hùng làm ngành bất động sản nhé', ['gan_nganh_tai_khoan']], ['tra số điện thoại uid 100012345678901', ['tra_sdt']],
+  ['viết bài từ google về chủ đề máy chủ ảo rồi đăng', ['viet_bai_google']], ['đăng lại bài từ trang cá nhân https://www.facebook.com/abc.xyz', ['dang_lai_trang_ca_nhan']],
+  ['gửi danh sách khách lên google sheet', ['gui_sheet']], ['hôm nay nhắn tin cho những ai rồi', ['hom_nay_lien_he']], ['các nick đang làm gì', ['trang_thai_tai_khoan', 'xem_tien_do']],
+  ['có lỗi gì không em', ['xem_loi_gan_day', 'nhat_ky']], ['việc nuôi nick đang chạy tới đâu rồi', ['xem_tien_do', 'trang_thai_tai_khoan']], ['tuần này được bao nhiêu khách', ['xem_so_lieu']],
+  ['hôm qua nhắn tin được bao nhiêu người', ['xem_so_lieu']], ['dừng nuôi nick Trang', ['dung_tien_ich']], ['chào em', ['tra_loi']], ['cảm ơn em nhé', ['tra_loi']], ['em là ai', ['tra_loi']],
+  ['quét đi', ['quet_nhom', 'hoi']], ['đăng bài đi', ['dang_bai', 'hoi']], ['bình luận dạo các bài trong nhóm Nhà đất HP bằng Trang', ['binh_luan_bai_nhom']],
+  ['đổi câu trả lời cho khách Lan thành: dạ em gửi giá anh chị nhé', ['sua_cau_tra_loi']], ['sửa tin nhắn tự động ngành vps thêm phần ưu đãi tặng 1 tháng', ['tin_nhan_tu_dong']],
+  ['câu chào hàng hiện tại là gì', ['cau_chao_hang', 'tra_loi']], ['nick chính của anh là Phạm Trang, nhớ nhé', ['nho']], ['em nhớ những gì về anh', ['xem_tri_nho', 'tra_loi']],
+  ['nhật ký gần đây có gì', ['nhat_ky', 'xem_loi_gan_day']], ['cài ngành vps tự động quét 2 lần mỗi ngày', ['cai_dat_nganh']]
+];
+let test133Run = null;
+function test133Judge(exp, j) {
+  if (!j || typeof j !== 'object') return { ok: false, got: 'lỗi: ' + ((j && j.err) || 'không trả lời') };
+  const L = [...(j.ke_hoach || []), ...(j.can_xem || [])].map(s => s && s.lenh).filter(Boolean);
+  const ask = !!String(j.hoi_lai || '').trim() || (!!String(j.xac_nhan || '').trim() && !L.length);
+  const nho = Array.isArray(j.ghi_nho) && j.ghi_nho.length > 0;
+  const ok = exp.some(e => e === 'tra_loi' ? (!L.length && !String(j.hoi_lai || '').trim()) : e === 'hoi' ? ask : e === 'nho' ? nho : L.includes(e));
+  return { ok, got: (L.join(', ') || (ask ? 'hỏi lại' : 'chỉ trả lời')) + (nho ? ' + ghi nhớ' : '') };
+}
+async function test133Start(src) {
+  if (test133Run) return 'Bộ kiểm tra đang chạy (' + test133Run.i + '/' + TEST133.length + ').';
+  const R = test133Run = { i: 0, pass: 0, fails: [], stop: false, at: Date.now() };
+  addLog('agent', 'Bắt đầu chạy ' + TEST133.length + ' câu kiểm tra Trợ lý (chạy thử, không làm việc thật).'); try { render133(); } catch (e) {}
+  (async () => {
+    try {
+      for (const [q, exp] of TEST133) {
+        if (R.stop) break;
+        let j; try { j = await agentBrain35(q, 'test', null, null, { dry: true }); } catch (e) { j = { err: e.message }; }
+        const v = test133Judge(exp, j); R.i++; if (v.ok) R.pass++; else R.fails.push({ cau: q, can: exp.join(' / '), em_lam: v.got });
+        try { render133(); } catch (e) {}
+      }
+      db.settings.test133 = { at: Date.now(), pass: R.pass, total: R.i, fails: R.fails.slice(0, 50), model: (db.settings || {}).brainNow133 || brainModel133(), stopped: R.stop }; save();
+      const msg = 'Kiểm tra Trợ lý xong: hiểu đúng ' + R.pass + '/' + R.i + ' câu' + (R.fails.length ? '. Câu hiểu chưa đúng: ' + R.fails.slice(0, 8).map(f => '"' + f.cau + '" (cần ' + f.can + ', em làm ' + f.em_lam + ')').join('; ') + (R.fails.length > 8 ? '; …' : '') : '.');
+      addLog('agent', msg); if (src && src !== 'app') chatPush('tool', msg, src); else toast(msg.slice(0, 160), 8000);
+    } finally { test133Run = null; try { render133(); } catch (e) {} }
+  })();
+  return 'Em bắt đầu chạy ' + TEST133.length + ' câu kiểm tra (chạy thử, không làm việc thật, mất khoảng 15–25 phút). Xong em báo số câu hiểu đúng.';
+}
+
+// ---- thẻ "Trợ lý thông minh" ở mục Kết nối AI ----
+function render133() {
+  const el = $('ag133Card'); if (!el) return;
+  const s = db.settings || {}, m = mem133(), T = s.test133, R = test133Run;
+  const row = (k, i, txt) => '<div class="ag133-row"><span>' + esc(txt) + '</span><button class="btn sm del" data-ag133del="' + k + '|' + i + '" title="Quên điều này">✕</button></div>';
+  el.innerHTML = '<h2>Trợ lý thông minh <span class="hint">(bản fix133)</span></h2>' +
+    '<label class="chk"><input type="checkbox" id="explain133"' + (s.explain133 !== false ? ' checked' : '') + '> Việc hỏng thì trợ lý tự đọc nhật ký + ảnh chụp trang lỗi, nhắn Telegram giải thích lỗi do đâu và anh nên làm gì (cùng 1 lỗi 6 giờ báo 1 lần)</label>' +
+    '<h3 style="margin:12px 0 4px">Trí nhớ của trợ lý</h3><p class="hint">Anh dạy qua Telegram, ví dụ "nick chính là Phạm Trang, nhớ nhé", "từ giờ đăng bài đừng quá 10 nhóm". Khi anh sửa "không phải, ý anh là…" trợ lý cũng tự ghi lại để lần sau hiểu đúng.</p>' +
+    (m.goi_tat.length ? '<div class="hint"><b>Cách anh gọi</b></div>' + m.goi_tat.map((x, i) => row('goi_tat', i, x.cach_goi + ' = ' + x.nghia)).join('') : '') +
+    (m.thoi_quen.length ? '<div class="hint"><b>Anh dặn</b></div>' + m.thoi_quen.map((x, i) => row('thoi_quen', i, x.noi_dung)).join('') : '') +
+    (m.sua_sai.length ? '<div class="hint"><b>Lần anh sửa em</b></div>' + m.sua_sai.map((x, i) => row('sua_sai', i, '"' + x.anh_noi + '" → ' + x.dung_la)).join('') : '') +
+    (!(m.goi_tat.length + m.thoi_quen.length + m.sua_sai.length) ? '<p class="hint">Chưa nhớ gì.</p>' : '<button class="btn sm del" id="ag133clear">Quên hết</button>') +
+    '<h3 style="margin:12px 0 4px">Bộ ' + TEST133.length + ' câu kiểm tra</h3><p class="hint">Chạy thử não với ' + TEST133.length + ' câu anh hay nói (không làm việc thật, không gửi gì ra Facebook). Nên chạy sau mỗi bản cập nhật. Tốn ' + TEST133.length + ' lượt hỏi AI.</p>' +
+    (R ? '<div>Đang chạy ' + R.i + '/' + TEST133.length + ' — đúng ' + R.pass + ' <button class="btn sm del" id="test133Stop">■ Dừng</button></div>' : '<button class="btn pri sm" id="test133Go">▶ Chạy ' + TEST133.length + ' câu kiểm tra</button>') +
+    (T ? '<p class="hint">Lần gần nhất ' + esc(new Date(T.at).toLocaleString('vi-VN')) + ' (não ' + esc(brainName133(T.model)) + '): <b>đúng ' + T.pass + '/' + T.total + '</b>' + (T.stopped ? ' (anh dừng giữa chừng)' : '') + '</p>' + (T.fails || []).map(f => '<div class="hint">✗ "' + esc(f.cau) + '" — cần ' + esc(f.can) + ', em làm ' + esc(f.em_lam) + '</div>').join('') : '');
+}
+function init133() {
+  if ($('ag133Card') || !$('tab-ai')) return;
+  $('tab-ai').insertAdjacentHTML('beforeend', '<style>#ag133Card .ag133-row{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--line2,#2a2f3a)}#ag133Card .ag133-row span{flex:1;min-width:0;word-break:break-word}</style><div class="card" id="ag133Card"></div>');
+  render133();
+  $('ag133Card').addEventListener('click', async e => {
+    const d = e.target.closest('[data-ag133del]');
+    if (d) { const [k, i] = d.dataset.ag133del.split('|'); const m = mem133(); if (m[k]) { m[k].splice(+i, 1); save(); render133(); } return; }
+    if (e.target.id === 'ag133clear') { if (await ask('Trợ lý quên hết những điều anh đã dạy?', { ok: 'Quên hết', danger: true })) { mem133Forget('tat_ca'); render133(); } return; }
+    if (e.target.id === 'test133Go') { if (!DESKTOP) { toast('Chỉ dùng được trong bản TroLyTimKhach.exe.'); return; } toast(await test133Start('app'), 6000); return; }
+    if (e.target.id === 'test133Stop' && test133Run) { test133Run.stop = true; toast('Dừng sau câu đang chạy.'); }
+  });
+  $('ag133Card').addEventListener('change', e => { if (e.target.id === 'explain133') { db.settings.explain133 = e.target.checked; save(); addLog('caidat', 'Trợ lý tự giải thích lỗi: ' + (e.target.checked ? 'bật' : 'tắt') + '.'); } });
+}

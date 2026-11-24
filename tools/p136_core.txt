@@ -1,0 +1,49 @@
+// ===================== Bản 5.90 fix136 (anh 14/11 12:17): BÀI BẬT THÌ ĐĂNG ĐỦ SỐ BÀI MỖI NGÀY =====================
+// Trước: bật bài chỉ xếp lại lượt sót từ hôm trước (sáng 14/11 bài Lê Hạnh cài 20–60/ngày chỉ đăng 10 rồi đứng, thẻ vẫn "Đang chạy", không thanh tiến trình);
+// không có chỗ nào tự xếp mẻ mới khi sang ngày. Nay: số bài hôm nay N (rút 1 lần / ngày / tài khoản) - đã đăng / đang chờ hôm nay = số lượt xếp thêm;
+// bật bài, lưu cài đặt, và mỗi 5 phút (bài đang bật mà hết lượt chờ, còn khung giờ) đều xếp thêm; nhóm bản sao cùng bài đã / sẽ đăng hôm nay thì không xếp.
+const day0_136 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
+function dayN136(pc) {
+  const today = new Date().toDateString();
+  if (!pc.dayN136 || pc.dayN136.day !== today) pc.dayN136 = { day: today, n: {} };
+  for (const a of pc.accts || []) if (!(a in pc.dayN136.n)) pc.dayN136.n[a] = drawBatch590(pc.cfg || {});
+  return pc.dayN136.n;
+}
+function topUp136(pc, startAt) {
+  if (!pc || !pc.on || !pc.cfg || !(pc.targets || []).length || !(pc.accts || []).length) return 0;
+  const cfg = pc.cfg, d = new Date(), t0 = day0_136();
+  if (Array.isArray(cfg.days) && cfg.days.length && !cfg.days.includes(d.getDay())) return 0;
+  const ymd = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  if ((cfg.dateFrom && ymd < cfg.dateFrom) || (cfg.dateTo && ymd > cfg.dateTo)) return 0;
+  if (d.getHours() * 60 + d.getMinutes() >= hm41(cfg.to)) return 0;
+  const N = dayN136(pc), today = x => (x.doneAt || x.at || 0) >= t0;
+  const mine = postRuns72().filter(x => x.postId === pc.postId && !x.trial && runInCfg590(pc, x));
+  const counts = x => x.status === 'pending' || x.status === 'running' || (x.status === 'done' && today(x)) || (x.status === 'failed' && today(x) && !/^TRUNG_BAN_SAO/.test(x.err || ''));
+  const caps = {}; let need = 0;
+  for (const a of pc.accts) { caps[a] = (pc.acctOff && pc.acctOff[a]) ? 0 : Math.max(0, (N[a] || 0) - mine.filter(x => (x.acct || 'main') === a && counts(x)).length); need += caps[a]; }
+  if (!need) return 0;
+  const post = posts41().find(p => p.id === pc.postId), fam = post && typeof postFam103 === 'function' ? postFam103(post) : new Set();
+  const live = x => x.target && (x.status === 'pending' || x.status === 'running' || (x.status === 'done' && today(x)));
+  const famToday = new Set(postRuns72().filter(x => x.postId !== pc.postId && fam.has(x.postId) && live(x)).map(x => x.target.id));
+  const selfToday = new Set(mine.filter(live).map(x => x.target.id));
+  const T = pc.targets.filter(t => !(t && (t.type === 'group' || /\/groups\//.test(t.url || '')) && famToday.has(t.id)));
+  if (!T.length) return 0;
+  const ordered = [...T.filter(t => !selfToday.has(t.id)), ...T.filter(t => selfToday.has(t.id))];   // nhóm hôm nay chưa đăng lên trước
+  const fresh = buildRuns72({ ...pc, targets: ordered }, Math.max(startAt || 0, Date.now() + 60000), caps).filter(r => r.status === 'pending');
+  if (fresh.length) postRuns72().push(...fresh);
+  return fresh.length;
+}
+function auto136() {   // gọi từ tick72, tối đa 5 phút 1 lần
+  if (Date.now() - (auto136.at || 0) < 5 * 60e3) return; auto136.at = Date.now();
+  const t0 = day0_136(); let ch = false;
+  for (const pc of Object.values(postCfgs72())) {
+    if (!pc || !pc.on || !pc.cfg) continue;
+    const P = postRuns72().filter(x => x.postId === pc.postId && !x.trial);
+    const old = P.filter(x => x.status === 'pending' && (x.at || 0) < t0 && !activeRuns72.has(x.id));
+    if (old.length) { const so = new Set(old.map(x => x.id)); db.postRuns72 = postRuns72().filter(x => !so.has(x.id)); ch = true; }
+    if (postRuns72().some(x => x.postId === pc.postId && (x.status === 'pending' || x.status === 'running' || activeRuns72.has(x.id)))) continue;
+    const n = topUp136(pc, Date.now() + 60000 + Math.random() * 120000);
+    if (n) { ch = true; addLog('dangbai', 'Bài "' + postTitle72(posts41().find(p => p.id === pc.postId)) + '" đang bật: tự xếp ' + n + ' lượt cho đủ số bài hôm nay' + (old.length ? ' (bỏ ' + old.length + ' lượt sót từ hôm trước)' : '') + '.'); }
+  }
+  if (ch) { save(); try { rerenderPost41(); } catch (e) {} }
+}

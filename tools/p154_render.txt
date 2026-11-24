@@ -1,0 +1,95 @@
+  // bản 5.90 fix154 (anh chọn phương án B): trái 3 bước (Trang nguồn · Đăng bằng · Lịch chạy), phải cột chạy (vòng đếm ngược · Chạy ngay · bài gần nhất · Lịch sử)
+  const H = (c.hist || []).slice(0, 8), links = rp126Links(c.links), h0 = (c.hist || [])[0];
+  const lnk = (u, i) => { let t = u.replace(/^https?:\/\/(www\.|m\.)?/i, ''); const lt = (t.split(/[/?]/)[1] || t).charAt(0).toUpperCase() || '?';
+    return '<div class="rp154row"><span class="rp154av" style="background:' + AV[i % AV.length] + '">' + esc(lt) + '</span><span class="rp154u" title="' + esc(u) + '">' + esc(t) + '</span><button class="rp154x" data-rp154del="' + i + '" title="Xóa trang này">✕</button></div>'; };
+  const done = Object.keys(c.done || {}).length;
+  el.innerHTML = '<h3 style="margin:0 0 6px">🔁 Đăng lại từ trang cá nhân <span class="hint" style="font-weight:400">· mỗi ngày 1 bài từ trang của đội, AI viết lại, ảnh / video giữ nguyên</span></h3>' +
+    '<details class="ti112how"><summary>ⓘ Cách hoạt động</summary><p class="hint">Mỗi ngày tool đọc <b>trang 1</b>: có bài mới thì lấy, không thì sang trang 2, 3… tới khi có bài mới thì dừng. Không trang nào có bài mới thì báo anh (Nhật ký + Telegram) và <b>không đăng gì</b>. ' +
+    '<b>Bài mới</b> = chính chủ trang tự đăng (bỏ bài chia sẻ, bài người khác đăng lên tường, bài được gắn thẻ), trong <b>72 giờ</b>, chưa từng lấy; trang có nhiều bài mới thì lấy <b>bài mới nhất</b>. ' +
+    'AI viết lại lời nhưng <b>giữ nguyên thông tin</b> (giá, diện tích, địa chỉ, số liệu…), <b>thay SĐT / Zalo / tên / link liên hệ</b> của người đăng gốc bằng của anh theo hồ sơ ngành của tài khoản đăng (chọn ở trang <b>Tài khoản</b>, ô ngành cạnh tên), không ghi nguồn. Ảnh lấy đủ bản gốc, video giữ nguyên; video không tải được (hoặc album lấy thiếu ảnh) thì bỏ bài đó, lấy bài kế. <b>Ảnh có thông tin cá nhân</b> (giấy tờ tùy thân, hợp đồng / sổ đỏ, ảnh chụp tin nhắn, sao kê / số tài khoản, SĐT hay mã QR cá nhân, biển số xe) thì AI bỏ bài đó, lấy bài khác ở trang đó hoặc trang sau. Bài chỉ có ảnh / video thì kèm 1 câu ngắn AI viết. ' +
+    'Đăng <b>Công khai</b> lên trang cá nhân các tài khoản đã chọn, mỗi tài khoản 1 bản viết khác, cách nhau theo ô phút ở bước 3. Trang đọc bằng tài khoản chọn đầu tiên.</p></details>' +
+    '<div class="rp154wrap"><div class="rp154steps">' +
+      '<div class="rp154g rp154st"><div class="rp154n">1</div><div class="rp154b"><h4>Trang nguồn</h4><p>Mỗi trang 1 dòng — tool đọc từ trên xuống, nhớ bài đã lấy</p>' +
+        '<div class="rp154links">' + links.map(lnk).join('') +
+        '<div class="rp154row rp154add"><span class="rp154plus">＋</span><input type="text" id="rp154new" placeholder="Thêm trang — dán link trang cá nhân Facebook rồi bấm Enter"><button class="btn sm" data-rp154add="1">Thêm</button></div></div></div></div>' +
+      '<div class="rp154g rp154st"><div class="rp154n">2</div><div class="rp154b"><h4>Đăng bằng tài khoản <span class="hint" style="font-weight:400">(' + sel.size + '/' + A.length + ')</span></h4><p>Chọn 1 hoặc nhiều — mỗi ngày mỗi tài khoản 1 bài</p>' +
+        '<div class="rp154accs">' + A.map(card).join('') + '</div></div></div>' +
+      '<div class="rp154g rp154st"><div class="rp154n">3</div><div class="rp154b"><h4>Lịch chạy</h4><p>Tự chạy mỗi ngày, các tài khoản đăng cách nhau ngẫu nhiên</p>' +
+        '<div class="rp154tiles">' +
+          '<label class="rp154tile"><small>Tự chạy mỗi ngày</small><span class="rp154sw"><input type="checkbox" id="rp126auto"' + (c.auto ? ' checked' : '') + '><i></i><b>' + (c.auto ? 'Bật' : 'Tắt') + '</b></span></label>' +
+          '<div class="rp154tile"><small>Giờ chạy</small>' + t590Html('id="rp126time" style="width:84px;margin:0"', c.time) + '</div>' +
+          '<div class="rp154tile"><small>Cách nhau (phút)</small><span class="rp154gap"><input type="text" id="rp126g1" class="rp154in" value="' + esc(String(c.gapFrom)) + '"><b>–</b><input type="text" id="rp126g2" class="rp154in" value="' + esc(String(c.gapTo)) + '"></span></div>' +
+          '<div class="rp154tile"><small>Bài đã lấy</small><span><b class="rp154big">' + done + '</b> <a href="#" data-rp126forget="1" class="rp154forget" title="Quên danh sách bài đã lấy (lần sau có thể lấy lại bài cũ trong 72 giờ)">· quên</a></span></div>' +
+        '</div></div></div>' +
+    '</div><div class="rp154side">' +
+      '<div class="rp154g rp154run"><div class="rp154ring" id="rp154ring"><div><b id="rp154cd">—</b><small id="rp154cdl">tới lượt ' + esc(c.time || '08:00') + '</small></div></div>' +
+        (rp126Live ? '<button class="btn rp154go" disabled>● Đang chạy…</button><button class="btn rp154ghost" data-rp126stop="1" style="color:var(--bad)">■ Dừng</button>' : '<button class="btn rp154go" data-rp126run="1">▶ Chạy ngay</button>') +
+        (h0 && h0.url ? '<button class="btn rp154ghost" data-rp126go="' + esc(h0.url) + '">Xem bài lần gần nhất</button>' : '') +
+        '<p class="hint" id="rp126st" style="margin:8px 0 0;text-align:center"></p></div>' +
+      '<div class="rp154g rp154hist"><h4>Lịch sử</h4>' + (H.length ? H.map(x => '<div class="rp154h"><i class="rp154dot' + (x.url ? '' : ' bad') + '"></i><div>' + esc(x.msg) + '<br><span>' + esc(new Date(x.at).toLocaleString('vi-VN')) + (x.url ? ' · <a href="#" data-rp126go="' + esc(x.url) + '">mở bài</a>' : '') + (x.src ? ' · <a href="#" data-rp126go="' + esc(x.src) + '">bài gốc</a>' : '') + '</span></div></div>').join('') : '<p class="hint" style="margin:0">Chưa chạy lần nào.</p>') + '</div>' +
+    '</div></div>';
+  rp126Status(); rp154Tick();
+}
+// bản 5.90 fix154: vòng đếm ngược tới lượt chạy tới (chỉ cập nhật chữ + vòng, không vẽ lại cả khung)
+function rp154Tick() {
+  const r = $('rp154ring'), cd = $('rp154cd'), lb = $('rp154cdl'); if (!r || !cd) return; const c = rp126C();
+  if (!c.auto) { cd.textContent = 'Tắt'; if (lb) lb.textContent = 'tự chạy đang tắt'; r.style.setProperty('--p154', '0%'); return; }
+  const [hh, mm] = String(c.time || '08:00').split(':').map(Number), now = new Date(), nx = new Date(now); nx.setHours(hh || 0, mm || 0, 0, 0);
+  if (nx <= now || c.ranDay === now.toDateString()) nx.setDate(nx.getDate() + 1);
+  const left = Math.max(0, nx - now), hL = Math.floor(left / 3600000), mL = Math.floor(left % 3600000 / 60000);
+  cd.textContent = hL + ':' + String(mL).padStart(2, '0'); if (lb) lb.textContent = 'tới lượt ' + (c.time || '08:00') + (nx.toDateString() !== now.toDateString() ? ' mai' : '');
+  r.style.setProperty('--p154', Math.round((1 - left / 864e5) * 100) + '%');
+}
+setInterval(() => { try { rp154Tick(); } catch (e) { /* bỏ qua */ } }, 30000);
+document.addEventListener('click', e => {
+  const t = e.target; if (!t || !t.closest) return;
+  const d = t.closest('[data-rp154del]'); if (d) { e.preventDefault(); const c = rp126C(), L = rp126Links(c.links), i = +d.dataset.rp154del; if (L[i] === undefined) return; L.splice(i, 1); c.links = L.join('\n'); save(); addLog('caidat', 'Đăng lại từ trang cá nhân: xóa 1 trang (còn ' + L.length + ').'); rp126Render(); return; }
+  if (t.closest('[data-rp154add]')) { e.preventDefault(); rp154Add(); }
+});
+document.addEventListener('change', e => { const t = e.target; if (!t || !t.closest || !t.closest('#rp126card')) return; if (t.id === 'rp126auto') setTimeout(() => { try { rp126Render(); } catch (er) { /* bỏ qua */ } }, 0); else if (t.id === 'rp126time') setTimeout(() => { try { rp154Tick(); } catch (er) { /* bỏ qua */ } }, 0); });   // bản 5.90 fix154: công tắc Bật/Tắt + vòng đếm cập nhật ngay
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'rp154new') { e.preventDefault(); rp154Add(); } });
+function rp154Add() {
+  const inp = $('rp154new'); if (!inp) return; const v = String(inp.value || '').trim(); if (!v) { toast('Dán link trang cá nhân Facebook vào ô rồi bấm Thêm.'); return; }
+  const c = rp126C(), L = rp126Links(c.links), add = rp126Links(v).filter(x => !L.includes(x));
+  if (!add.length) { toast('Link chưa đúng hoặc trang này đã có trong danh sách.'); return; }
+  c.links = L.concat(add).join('\n'); save(); addLog('caidat', 'Đăng lại từ trang cá nhân: thêm ' + add.length + ' trang (tổng ' + (L.length + add.length) + ').'); rp126Render();
+  setTimeout(() => { const n = $('rp154new'); if (n) n.focus(); }, 50);
+}
+try { document.head.insertAdjacentHTML('beforeend', '<style id="fix154css">' +
+  '#rp126card .rp154wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;margin-top:12px;align-items:start}' +
+  '#rp126card .rp154steps,#rp126card .rp154side{display:flex;flex-direction:column;gap:12px;min-width:0}' +
+  '#rp126card .rp154g{background:rgba(16,26,48,.84);border:1px solid var(--line2);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}' +
+  '#rp126card .rp154st{display:grid;grid-template-columns:46px minmax(0,1fr);gap:14px;padding:16px 18px;border-left:4px solid #14b8a6}' +
+  '#rp126card .rp154n{width:42px;height:42px;border-radius:12px;background:rgba(20,184,166,.15);border:1px solid rgba(20,184,166,.5);color:#5eead4;font:800 17px var(--mono,Consolas);display:flex;align-items:center;justify-content:center}' +
+  '#rp126card .rp154b{min-width:0}#rp126card .rp154b h4{margin:0 0 2px;font-size:15px}#rp126card .rp154b>p{margin:0 0 10px;color:var(--muted);font-size:12.5px}' +
+  '#rp126card .rp154links{display:flex;flex-direction:column;gap:6px}' +
+  '#rp126card .rp154row{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;background:rgba(6,12,26,.6);border:1px solid #23314f;font-size:13px;min-width:0}' +
+  '#rp126card .rp154av{flex:none;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:800 11px var(--mono,Consolas);color:#fff}' +
+  '#rp126card .rp154u{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+  '#rp126card .rp154x{flex:none;border:0;background:transparent;color:#64748b;cursor:pointer;font-size:14px;padding:2px 6px;border-radius:6px}#rp126card .rp154x:hover{color:#fca5a5;background:rgba(239,68,68,.12)}' +
+  '#rp126card .rp154add{border-style:dashed}#rp126card .rp154plus{flex:none;color:#93c5fd;font-weight:800;width:24px;text-align:center}' +
+  '#rp126card .rp154add input{flex:1 1 auto;min-width:0;margin:0;background:transparent;border:0;color:var(--ink);padding:4px 0;outline:none}' +
+  '#rp126card .rp154accs{display:flex;flex-wrap:wrap;gap:8px}' +
+  '#rp126card .rp154accs .ws82acc{width:auto;border-radius:999px;padding:5px 12px 5px 5px}#rp126card .rp154accs .ws82u{display:none}' +
+  '#rp126card .rp154tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}' +
+  '#rp126card .rp154tile{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:11px;background:rgba(6,12,26,.6);border:1px solid #23314f;margin:0;min-width:0;cursor:default}' +
+  '#rp126card .rp154tile small{color:var(--muted);font-size:11.5px}#rp126card .rp154big{font:800 20px var(--mono,Consolas);color:#fff}' +
+  '#rp126card #rp126time,#rp126card .rp154in{background:rgba(3,8,20,.7);border:1px solid #2a3a5c;border-radius:8px;color:#fff;font:800 17px var(--mono,Consolas);padding:4px 8px;margin:0;height:auto}' +
+  '#rp126card .rp154gap{display:flex;align-items:center;gap:6px}#rp126card .rp154gap .rp154in{width:52px}#rp126card .rp154gap b{color:var(--muted)}' +
+  '#rp126card .rp154forget{color:#fca5a5;font-size:12.5px}' +
+  '#rp126card .rp154sw{display:flex;align-items:center;gap:8px;cursor:pointer}#rp126card .rp154sw input{display:none}' +
+  '#rp126card .rp154sw i{position:relative;width:40px;height:22px;border-radius:999px;background:#334155;transition:background .2s}#rp126card .rp154sw i:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}' +
+  '#rp126card .rp154sw input:checked+i{background:#14b8a6}#rp126card .rp154sw input:checked+i:after{left:21px}#rp126card .rp154sw b{font-size:13px;color:var(--muted)}' +
+  '#rp126card .rp154run{padding:18px;text-align:center;background:linear-gradient(160deg,rgba(20,184,166,.16),rgba(59,130,246,.10)),rgba(16,26,48,.84);border-color:rgba(20,184,166,.45)}' +
+  '#rp126card .rp154ring{--p154:0%;width:150px;height:150px;border-radius:50%;margin:2px auto 14px;background:conic-gradient(#14b8a6 0 var(--p154),rgba(148,163,184,.15) var(--p154) 100%);display:flex;align-items:center;justify-content:center}' +
+  '#rp126card .rp154ring>div{width:122px;height:122px;border-radius:50%;background:#0b1428;display:flex;flex-direction:column;align-items:center;justify-content:center}' +
+  '#rp126card .rp154ring b{font:800 26px var(--mono,Consolas);color:#fff}#rp126card .rp154ring small{color:var(--muted);font-size:11.5px}' +
+  '#rp126card .rp154go,#rp126card .rp154ghost{display:flex;justify-content:center;align-items:center;text-align:center}' +
+  '#rp126card .rp154go{width:100%;background:linear-gradient(90deg,#3b82f6,#14b8a6);border:0;color:#fff;font-weight:800;font-size:15px;padding:12px;border-radius:12px;box-shadow:0 6px 22px rgba(20,184,166,.32)}' +
+  '#rp126card .rp154ghost{margin-top:8px;width:100%;background:transparent;border:1px solid #334155;color:#cbd5e1;padding:8px;border-radius:10px;font-size:13px}' +
+  '#rp126card .rp154hist{padding:14px 16px}#rp126card .rp154hist h4{margin:0 0 6px;font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}' +
+  '#rp126card .rp154h{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #1e2a44;font-size:12.5px}#rp126card .rp154h:last-child{border:0}#rp126card .rp154h span{color:var(--muted)}' +
+  '#rp126card .rp154dot{width:9px;height:9px;border-radius:50%;background:#14b8a6;margin-top:5px;flex:none}#rp126card .rp154dot.bad{background:#ef4444}' +
+  '@media (max-width:1250px){#rp126card .rp154wrap{grid-template-columns:minmax(0,1fr)}#rp126card .rp154tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}' +
+  'html.theme-light #rp126card .rp154g{background:rgba(255,255,255,.95)}html.theme-light #rp126card .rp154row,html.theme-light #rp126card .rp154tile{background:#f1f5f9;border-color:#cbd5e1}html.theme-light #rp126card .rp154big,html.theme-light #rp126card .rp154in,html.theme-light #rp126card .rp154ring b{color:#0f172a}html.theme-light #rp126card .rp154ring>div{background:#fff}html.theme-light #rp126card .rp154in{background:#fff}' +
+  '</style>'); } catch (e) { /* bỏ qua */ }

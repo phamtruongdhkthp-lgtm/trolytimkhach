@@ -1,0 +1,34 @@
+// ===================== Bản 5.90 fix137 (anh 14/11: kiểm tra toàn hệ thống + bot thông minh hơn) =====================
+// Tạm dừng tự nhắn tin theo tài khoản (Messenger kẹt tải ở nhiều khách liền -> dừng 2 giờ, báo anh 1 lần; anh bật lại bằng lệnh nhan_tin_tai_khoan)
+const dmPause137 = () => ((db.settings = db.settings || {}).dmPause137 = db.settings.dmPause137 || {});
+const dmPaused137 = acc => (dmPause137()[acc || 'main'] || 0) > Date.now();
+function dmStuck137(l, err) {
+  if (!/đang tải mãi|Đã xóa đoạn chat/i.test(String(err || ''))) return;
+  const acc = leadAcc(l), s = db.settings; s.dmStuck137 = (s.dmStuck137 || []).filter(x => Date.now() - x.t < 2 * 3600e3);
+  if (!s.dmStuck137.some(x => x.acc === acc && x.who === (l.author || ''))) s.dmStuck137.push({ acc, who: l.author || '', t: Date.now() });
+  const n = s.dmStuck137.filter(x => x.acc === acc).length;
+  if (n >= 3 && !dmPaused137(acc)) {
+    dmPause137()[acc] = Date.now() + 2 * 3600e3; save();
+    addLog('loi', 'Messenger của ' + accName(acc) + ' kẹt tải ở ' + n + ' khách liền trong 2 giờ: tool TẠM DỪNG tự nhắn tin bằng tài khoản này 2 giờ (bình luận vẫn chạy).');
+    if (db.settings.tgChat) chatPush('sol', 'Anh ơi, Messenger trên Chrome của ' + accName(acc) + ' cứ tải mãi không hiện ô gõ ở ' + n + ' khách liền, nên em tạm dừng tự nhắn tin bằng nick này 2 giờ cho đỡ lỗi lặp (bình luận vẫn chạy). Anh mở cửa sổ tài khoản xem Messenger có báo gì không; muốn em nhắn lại ngay thì anh bảo "bật lại nhắn tin cho ' + accName(acc) + '" nhé.', 'tg');
+  }
+}
+// Telegram gọn: gộp tin "đã đăng bài" (20 phút / 5 bài 1 tin), bỏ đường dẫn file bằng chứng; lỗi giống nhau 3 giờ báo 1 lần
+const tgPost137 = []; let tgPostT137 = 0;
+function tgPostFlush137() {
+  if (tgPostT137) clearTimeout(tgPostT137); tgPostT137 = 0; if (!tgPost137.length) return; const L = tgPost137.splice(0);
+  chatPush('sol', L.length === 1 ? 'Em vừa đăng xong ' + L[0] : 'Em vừa đăng xong ' + L.length + ' bài:\n' + L.map((x, i) => (i + 1) + '. ' + x).join('\n'), 'tg');
+}
+function tgPost137Add(text) {
+  const m = String(text || '').match(/Đã đăng lên (.+?) bằng (.+?)(?: \(|\n|$)[\s\S]*?(https?:\/\/\S+)?\s*$/);
+  tgPost137.push(m ? 'lên ' + m[1] + ' bằng ' + m[2] + (m[3] ? ': ' + m[3] : '') : String(text || '').replace(/·?\s*bằng chứng:[^)\n]*/g, '').slice(0, 300));
+  if (tgPost137.length >= 5) tgPostFlush137(); else if (!tgPostT137) tgPostT137 = setTimeout(tgPostFlush137, 20 * 60e3);
+}
+function tgErrDup137(text) {
+  const s = db.settings; s.tgErr137 = s.tgErr137 || {}; const now = Date.now();
+  for (const [k, v] of Object.entries(s.tgErr137)) if (now - v > 3 * 3600e3) delete s.tgErr137[k];
+  const key = ag35K(String(text || '').replace(/https?:\S+/g, '').replace(/\d+/g, '').replace(/cho [^:]{1,60}:/i, 'cho X:')).slice(0, 120);
+  if (s.tgErr137[key]) return true; s.tgErr137[key] = now; return false;
+}
+// tab Chrome quá 30 giây: lỗi .NET tiếng Anh -> câu dễ hiểu
+const cancel137 = e => String(e || '').replace(/^(The operation was canceled\.?|A task was canceled\.?)$/i, 'Chrome của tài khoản trả lời quá lâu (trang đang nặng / treo quá 30 giây)');

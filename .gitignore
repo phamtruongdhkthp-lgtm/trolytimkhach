@@ -1,0 +1,17 @@
+# Không đưa lên GitHub: dữ liệu cá nhân, log, hồ sơ Chrome, file build
+data.json
+data*.json
+*.bak
+*.tmp
+*.log
+logs/
+chrome-profile*/
+prof*/
+bin/
+obj/
+out*/
+port*/
+*.exe
+*.zip
+*.pdb
+node_modules/

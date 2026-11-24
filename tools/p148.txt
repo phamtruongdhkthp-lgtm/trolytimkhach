@@ -1,0 +1,41 @@
+// ===================== Bản 5.90 fix148 (anh 17/11): thẻ tài khoản ở MỌI mục (Đăng bài, Tiện ích, Quét nhóm, ô chọn tài khoản đăng...) sáng rõ;
+// tài khoản nào đang hoạt động (quét / gửi tin / đăng bài / Tiện ích) thì có vệt sáng chạy quanh khung thẻ, 2 giây 1 vòng. Cập nhật mỗi giây, không cần vẽ lại trang.
+function accActive148(id) {
+  if (!id) return false;
+  try { if (typeof accBusy44 === 'function' && accBusy44(id)) return true; } catch (e) { /* bỏ qua */ }
+  try { if (typeof isPostingAcc590 === 'function' && isPostingAcc590(id)) return true; } catch (e) { /* bỏ qua */ }
+  try { if (typeof ti32Busy !== 'undefined' && [...ti32Busy].some(k => String(k).split('|').slice(1).join('|') === id)) return true; } catch (e) { /* bỏ qua */ }
+  return false;
+}
+const ACC148_SEL = '.ws82acc,.p41-acct';
+function acc148Id(el) {
+  const i = el.querySelector('input'); if (!i) return '';
+  for (const k of ['wsscanacc55', 'rp126a', 'ti49a', 'p41a']) if (i.dataset[k]) return i.dataset[k];
+  for (const k in i.dataset) if (i.dataset[k]) return i.dataset[k];
+  return '';
+}
+function acc148Tick() {
+  const els = document.querySelectorAll(ACC148_SEL); if (!els.length) return;
+  const memo = {};
+  els.forEach(el => { const id = acc148Id(el); if (!(id in memo)) memo[id] = accActive148(id); el.classList.toggle('acc-run148', memo[id]); });
+}
+function style148() {
+  if (document.getElementById('st148css')) return;
+  const st = document.createElement('style'); st.id = 'st148css';
+  st.textContent =
+    // sáng rõ: ảnh đại diện màu thật, tên trắng đậm, UID rõ, không làm mờ khi chưa chọn tiện ích
+    '.ws82acc{position:relative;border-color:rgba(148,163,184,.42);background:rgba(22,34,62,.92)}' +
+    '.ws82av{filter:none!important}.ws82n{color:#f1f5f9!important;font-weight:700}.ws82u{color:#a5b4cb!important;opacity:1!important}' +
+    '.ti103none .ws82acc{opacity:1!important}' +
+    'html.theme-light .ws82acc{background:#fff;border-color:#94a3b8}html.theme-light .ws82n{color:#0f172a!important}html.theme-light .ws82u{color:#475569!important}' +
+    '.p41-acct{position:relative;color:#f1f5f9}html.theme-light .p41-acct{color:#0f172a}' +
+    // đang hoạt động: viền xanh ngọc sáng + vệt sáng chạy quanh khung, 2 giây / vòng
+    '@property --a148{syntax:"<angle>";inherits:false;initial-value:0deg}@keyframes spin148{to{--a148:360deg}}' +
+    '.acc-run148{border-color:rgba(45,212,191,.75)!important;box-shadow:0 0 0 1px rgba(45,212,191,.45),0 0 16px rgba(45,212,191,.35)!important}' +
+    '.acc-run148 .ws82n{color:#ecfeff!important;text-shadow:0 0 8px rgba(45,212,191,.9)}' +
+    '.acc-run148::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:2px;pointer-events:none;background:conic-gradient(from var(--a148),transparent 0 60%,rgba(94,234,212,.2) 70%,#5eead4 82%,#ffffff 87%,#5eead4 92%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin148 2s linear infinite}' +
+    '@media (prefers-reduced-motion:reduce){.acc-run148::after{animation:none}}';
+  document.head.appendChild(st);
+}
+function init148() { style148(); acc148Tick(); setInterval(() => { try { acc148Tick(); } catch (e) { /* bỏ qua */ } }, 1000); }
+

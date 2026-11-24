@@ -1,0 +1,14 @@
+  xem_ho_so_tai_khoan: { mo_ta: 'XEM trên Facebook (chỉ đọc, không bấm gì): tài khoản có bao nhiêu BẠN BÈ, bao nhiêu LỜI MỜI KẾT BẠN đang chờ. Mỗi tài khoản mất khoảng 20–30 giây. tham_so: {tai_khoan: "tên" hoặc ["tên 1", "tên 2"] hoặc "tat_ca" (tối đa 4)}', run: async a => {   // bản 5.90 fix135
+    const r = ag35Accs(/^(tất cả|tat ca|tat_ca|all|mọi)/i.test(String(a.tai_khoan || '').trim()) ? 'tat_ca' : a.tai_khoan); if (r.err) return r.err;
+    const out = [];
+    for (const id of r.ids.slice(0, 4)) {
+      try {
+        const st = await openBrowser('windowq', null, id); if (!st || !st.ok) { out.push(accName(id) + ': chưa mở được Chrome (' + ((st && st.error) || 'lỗi') + ').'); continue; }
+        let p = {}, q = {};
+        await ti32Tab(id, 'https://www.facebook.com/me', async tab => { await ti32Sleep(1500, 2500); try { p = JSON.parse(await tabEval71(id, tab, PROF135_JS) || '{}'); } catch (e) {} }, { park: true });
+        await ti32Tab(id, 'https://www.facebook.com/friends/requests', async tab => { await ti32Sleep(1500, 2500); try { q = JSON.parse(await tabEval71(id, tab, REQ135_JS) || '{}'); } catch (e) {} }, { park: true });
+        out.push(accName(id) + ': ' + (p.friends ? p.friends + (/[KkNn]|nghìn/.test(p.friends) ? ' (Facebook làm tròn)' : '') : 'chưa đọc được số bạn bè') + (p.followers ? ', ' + p.followers : '') + '; ' + (q.n != null ? q.n + ' lời mời kết bạn đang chờ' : 'chưa đọc được số lời mời kết bạn') + '.');
+      } catch (e) { out.push(accName(id) + ': chưa xem được (' + e.message + ').'); }
+    }
+    return out.join('\n') + (r.ids.length > 4 ? '\n(Chỉ xem 4 tài khoản đầu.)' : '');
+  } },

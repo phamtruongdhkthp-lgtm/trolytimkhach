@@ -1,0 +1,42 @@
+
+// bản 5.90 fix132: trang Lời mời kết bạn (FB 13/11) — nút thật có aria-label "Xác nhận <tên>" + chữ "Xác nhận"; mỗi lời mời có thêm 1 bản sao ẩn aria-disabled.
+// Bản cũ chỉ nhận aria-label đúng bằng "Xác nhận" -> luôn 0 lời mời. Nay: nhận nút thật, bấm chuột, kiểm tra lời mời đã nhận; chuột không ăn -> bấm bằng JS; hết nút thì cuộn danh sách tải thêm.
+const TI132_ACC_OK = `const ok132 = x => { const l = (x.getAttribute('aria-label') || '').trim(), t = (x.innerText || '').trim(); return x.getAttribute('aria-disabled') !== 'true' && /^(Xác nhận|Confirm)$/i.test(t) && /^(Xác nhận|Confirm)( |$)/i.test(l || t) && !x.closest('[role="dialog"]'); };
+  const nm132 = x => (x.getAttribute('aria-label') || '').trim().replace(/^(Xác nhận|Confirm) ?/i, '');`;
+const TI132_ACCEPT_JS = `(() => { ${TI32_PT} ${TI132_ACC_OK}
+  const b = [...document.querySelectorAll('[role="button"]')].filter(vis).find(x => ok132(x) && !x.dataset.ti132);
+  if (!b) { const L = [...document.querySelectorAll('[role="button"]')].filter(x => /^(Xóa|Delete|Remove)( |$)/i.test((x.getAttribute('aria-label') || '').trim()) && !x.closest('[role="dialog"]')); const z = L[L.length - 1]; if (z) { z.scrollIntoView({ block: 'end' }); return 'more'; } return ''; }
+  b.dataset.ti132 = '1'; const p = JSON.parse(pt(b)); return JSON.stringify({ x: p[0], y: p[1], name: nm132(b) }); })()`;
+const TI132_LEFT_JS = name => `(() => { ${TI132_ACC_OK}
+  if (/tạm thời bị chặn|bị chặn tạm thời|temporarily blocked|bạn đã đạt đến giới hạn|you.ve reached the limit/i.test(document.body.innerText || '')) return 'block';
+  const N = ${JSON.stringify(name)}; return [...document.querySelectorAll('[role="button"]')].some(x => ok132(x) && nm132(x) === N) ? 'no' : 'ok'; })()`;
+const TI132_JSCLICK_JS = name => `(() => { ${TI132_ACC_OK} const N = ${JSON.stringify(name)};
+  const b = [...document.querySelectorAll('[role="button"]')].find(x => ok132(x) && nm132(x) === N); if (!b) return 'none'; b.click(); return 'ok'; })()`;
+async function ti132Accept(acct, tab, A, K, onOne) {
+  let n = 0, more = 0, fail = 0, why = '';
+  await tabEval71(acct, tab, 'window.scrollTo(0, 0); "ok"').catch(() => {});
+  while (n < A && !ti49S(K)) {
+    await ti50Hold(K);
+    const v = await tabEval71(acct, tab, TI132_ACCEPT_JS).catch(() => '');
+    if (v === 'more') { if (++more > 5) break; await ti32Sleep(2500, 4000); continue; }
+    let p = null; try { p = JSON.parse(v || ''); } catch (e) {}
+    if (!p || typeof p !== 'object') { if (!n) why = 'không thấy lời mời kết bạn nào đang chờ'; break; }
+    more = 0;
+    await ti32Sleep(500, 1200); await tabMouse72(acct, tab, p.x, p.y); await ti32Sleep(1800, 2800);
+    let d = await tabEval71(acct, tab, TI132_LEFT_JS(p.name)).catch(() => '');
+    if (d === 'no') { await tabEval71(acct, tab, TI132_JSCLICK_JS(p.name)).catch(() => ''); await ti32Sleep(1800, 2800); d = await tabEval71(acct, tab, TI132_LEFT_JS(p.name)).catch(() => ''); }
+    if (d === 'block') { why = 'Facebook báo tạm chặn / đạt giới hạn — tool dừng nhận lời mời'; addLog('loi', 'Chấp nhận kết bạn (' + accName(acct) + '): ' + why + '.'); break; }
+    if (d === 'ok') { n++; fail = 0; try { onOne(n, p.name); } catch (e) {} }
+    else if (++fail >= 3) { const fd = await tabDiag72(acct, tab).catch(() => ''); why = 'bấm Xác nhận 3 lần liền không ăn' + (fd ? ' (mẫu trang: ' + fd + ')' : ''); break; }
+    await ti32Sleep(3000, 7000);
+  }
+  return { n, why };
+}
+async function ti132AcceptRun(acct, A) {   // lệnh Telegram chap_nhan_ket_ban: CHỈ nhận lời mời, không lướt bảng tin
+  const K = ti51K('nuoi', acct); let r = { n: 0, why: '' };
+  p95('nuoi', acct, { n: 0, total: A, msg: 'mở Lời mời kết bạn...' });
+  try {
+    await ti32Tab(acct, 'https://www.facebook.com/friends/requests', async tab => { r = await ti132Accept(acct, tab, A, K, k => p95('nuoi', acct, { n: k, msg: 'đã nhận ' + k + ' lời mời kết bạn' })); });
+  } finally { p95('nuoi', acct, null); }
+  return 'chấp nhận ' + r.n + ' lời mời kết bạn' + (r.why ? ' (' + r.why + ')' : '');
+}

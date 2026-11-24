@@ -1,0 +1,32 @@
+// Gỡ lỗi bước bấm "…" trên trang giả (hồ sơ thử thu590). node dbg10.js <cổng tool> <app.html> <mock>
+'use strict';
+const fs = require('fs');
+const [port, htmlPath, mock] = process.argv.slice(2);
+const base = 'http://127.0.0.1:' + port;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+(async () => {
+  const token = ((await (await fetch(base + '/')).text()).match(/__TLK_TOKEN='([0-9a-f]+)'/) || [])[1];
+  const api = async (p, body) => (await fetch(base + p, { method: 'POST', headers: { 'X-TLK-Token': token, 'X-Profile': 'thu590' }, body: body || '' })).json();
+  await api('/api/cdp/start', 'windowq'); await sleep(2500);
+  const tab = (await api('/api/cdp/tabopen71', 'https://www.facebook.com/')).targetId; await sleep(5000);
+  const ev = async js => { const r = await api('/api/cdp/tabeval71', JSON.stringify({ id: tab, js })); return r.ok ? r.value : 'ERR ' + r.error; };
+  const m = fs.readFileSync(mock, 'utf8');
+  const style = m.match(/<style>([\s\S]*?)<\/style>/)[1], body = m.match(/<body>([\s\S]*?)<script>/)[1], script = m.match(/<script>([\s\S]*?)<\/script>/)[1];
+  await ev(`(() => { document.head.innerHTML = '<style>' + ${JSON.stringify(style)} + '</style>'; document.body.innerHTML = ${JSON.stringify(body)}; ${script}; window.scrollTo(0, 0); return 'ok'; })()`);
+  const html = fs.readFileSync(htmlPath, 'utf8');
+  const blk = html.match(/const UP_MARK_DEL_JS[\s\S]*?\nconst UP_CLICK_DELETE_JS/)[0].replace(/\nconst UP_CLICK_DELETE_JS$/, '');
+  const J = new Function(blk + '\nreturn { UP_MARK_DEL_JS, UP_CLICK_MENU_JS, UP_HOVER_POS_JS };')();
+  console.log('mark', await ev(J.UP_MARK_DEL_JS(['CŨ 1: Bên mình cập nhật căn Han Jardin', 'CŨ 2: Căn góc 4PN, 2VS ở tầng 25'], 'MỚI')));
+  const h = JSON.parse(await ev(J.UP_HOVER_POS_JS(0))); console.log('hover', h);
+  await api('/api/cdp/tabmouse72', JSON.stringify({ id: tab, x: h.x, y: h.y, hover: true })); await sleep(800);
+  const b = await ev(J.UP_CLICK_MENU_JS(0)); console.log('menu btn', b);
+  const p = JSON.parse(b);
+  console.log('at point', await ev(`(() => { const e = document.elementFromPoint(${p.x}, ${p.y}); return e ? e.outerHTML.slice(0, 120) + ' | pe=' + getComputedStyle(e).pointerEvents : 'none'; })()`));
+  console.log('marked el', await ev(`(() => { const el = document.querySelector('[data-tlk-updel="0"]'); return el.outerHTML.slice(0, 200) + ' | parent=' + el.parentElement.id; })()`));
+  await api('/api/cdp/tabkey72', JSON.stringify({ id: tab, escape: true })); await sleep(400);
+  const h2 = JSON.parse(await ev(J.UP_HOVER_POS_JS(0))); console.log('hover2', h2); await api('/api/cdp/tabmouse72', JSON.stringify({ id: tab, x: h2.x, y: h2.y, hover: true })); await sleep(900);
+  const b2 = JSON.parse(await ev(J.UP_CLICK_MENU_JS(0))); console.log('btn2', b2, await ev('(() => { const e = document.elementFromPoint(' + b2.x + ',' + b2.y + '); return e.outerHTML.slice(0,60) + getComputedStyle(e).pointerEvents; })()'));
+  console.log('click', JSON.stringify(await api('/api/cdp/tabmouse72', JSON.stringify({ id: tab, x: b2.x, y: b2.y })))); await sleep(1500);
+  console.log('log', await ev('JSON.stringify(window.log)'), await ev('document.querySelectorAll(\'[role=menu]\').length'));
+  await api('/api/cdp/tabclose71', JSON.stringify({ id: tab }));
+})().catch(e => { console.error(e); process.exit(1); });

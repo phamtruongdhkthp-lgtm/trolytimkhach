@@ -1,0 +1,112 @@
+// ===================== Bản 5.90 fix140 (anh 14/11, mục 38): QUÉT UID NHANH HƠN =====================
+// (a) chia nhóm theo số thành viên (nhóm to không dồn 1 tài khoản), (b) mỗi tài khoản quét 2 nhóm song song (2 tab, tab thứ 2 bắt đầu lệch 15–30 giây),
+// (c) nhớ chỗ đang đọc (con trỏ danh sách + file đang ghi): dừng / lỗi giữa chừng thì lần sau đọc tiếp, không quét lại từ đầu (giữ 7 ngày).
+const UID140_PAR = 2;
+const uid140Res = () => { const c = ti32().uid; return (c.resume140 = c.resume140 || {}); };
+async function uid140Read(file) { try { const r = await api('/api/uid78/read', JSON.stringify({ name: file })); return r && r.ok ? String(r.text || '').split(/\r?\n/).map(x => x.trim()).filter(x => /^\d{5,}$/.test(x)) : null; } catch (e) { return null; } }
+function uid140W(g) { const c = ti32().uid, r = (c.resume140 || {})[g], l = (c.last || {})[g]; let w = (l && (l.total || l.n)) || 0; if (r && r.total) w = Math.max(1, r.total - (r.n || 0)); return w; }
+async function uid78Group(acct, g, K, ui) {   // bản 5.90 fix79 nhanh hơn; fix140: quét tiếp từ chỗ dở, báo tiến độ riêng từng nhóm (ui)
+  const c = ti32().uid, cap = Math.max(0, +c.max || 0), all = [], seenAll = new Set(), R = uid140Res();
+  let file = '', path = '', name = g, total = 0, saved = 0, mode = 'scroll', apiOff = false, apiFail = 0, pages = 0, said = false, done = false, resCur = '', resUsed = false, resumed = 0;
+  ui = ui || (() => {});
+  const old = R[g];
+  if (old && Date.now() - (old.at || 0) < 7 * 864e5 && old.file && old.cursor) {
+    const prev = await uid140Read(old.file);
+    if (prev && prev.length) { for (const u of prev) if (!seenAll.has(u)) { seenAll.add(u); all.push(u); } file = old.file; name = old.name || g; total = old.total || 0; saved = all.length; resCur = old.cursor; resumed = all.length;
+      addLog('tienich', 'Quét UID (' + accName(acct) + '): nhóm ' + name + ' — quét TIẾP từ lần trước (đã có ' + all.length + ' UID trong ' + file + ', đọc tiếp chỗ đang dừng).'); }
+    else delete R[g];
+  }
+  const take = list => { let nw = 0; for (const u of list || []) if (!seenAll.has(u)) { seenAll.add(u); all.push(u); nw++; } return nw; };
+  const show = () => ui({ n: all.length, total: cap ? Math.min(cap, total || cap) : total, name, mode });
+  const guard = async tab => { const gd = await tabEval71(acct, tab, BUMP_GUARD_JS).catch(() => ''); if (gd === 'checkpoint') throw new Error('Facebook yêu cầu xác minh tài khoản — tool dừng, anh tự xử lý'); if (gd === 'login') throw new Error('Chrome của tài khoản đã mất đăng nhập Facebook'); };
+  const keepRes = async tab => { try { const pi = JSON.parse(await tabEval71(acct, tab, 'JSON.stringify(window.__pi79 || null)') || 'null'); if (pi && pi.end_cursor && file) { R[g] = { cursor: pi.end_cursor, file: uid139Alt[file] || file, name, total, n: all.length, at: Date.now() }; save(); } } catch (e) {} };
+  show();
+  await ti32Tab(acct, 'https://www.facebook.com/groups/' + g + '/members', async tab => {
+    const noimg = await tabNoImg79(acct, tab);
+    await tabEval71(acct, tab, UID79_HOOK_JS).catch(() => '');
+    let idle = 0;
+    for (let i = 0; i < 40000 && idle < 10; i++) {
+      await ti50Hold(K); if (ti49S(K)) break;
+      if (i && i % 25 === 0) { await guard(tab); await tabEval71(acct, tab, UID79_HOOK_JS).catch(() => ''); }
+      if (!file && name !== g || (!file && i > 2)) file = 'UID_' + uid139Name(name) + '_' + g + '_' + uid78Stamp() + '.txt';
+      if (mode === 'api') {
+        let r = null; try { r = JSON.parse(await tabEval71(acct, tab, UID79_API_JS) || 'null'); } catch (e) { r = { state: 'err', err: e.message }; }
+        if (r && r.state === 'ok') {
+          apiFail = 0; pages++; take(r.add); show();
+          if (!r.next) { done = true; addLog('tienich', 'Quét UID (' + accName(acct) + '): nhóm ' + name + ' — Facebook báo đã hết danh sách.'); break; }
+          await ti32Sleep(500, 1100); if (pages % 40 === 0) await ti32Sleep(4000, 8000);
+        } else if (r && r.state === 'end') { done = true; break; }
+        else if (r && r.state === 'noq') mode = 'scroll';
+        else {
+          const err = String((r && r.err) || 'lỗi');
+          if (resUsed && pages === 0) { resUsed = false; mode = 'scroll'; await tabEval71(acct, tab, 'window.__pi79 = null; "ok"').catch(() => {}); addLog('tienich', 'Quét UID (' + accName(acct) + '): nhóm ' + name + ' — chỗ đọc dở lần trước đã hết hạn, đọc lại từ đầu (UID đã có không ghi trùng).'); await ti32Sleep(1500, 2500); continue; }
+          if (/xác minh|đăng nhập/.test(err)) await guard(tab);
+          if (pages === 0 && (await tabEval71(acct, tab, 'String(window.__cnt79 || "")').catch(() => ''))) { await tabEval71(acct, tab, 'window.__cnt79 = 0; "ok"').catch(() => {}); continue; }   // không nhận lấy nhiều 1 lần -> lấy như trang
+          if (UID79_WARN.test(err)) { const m = 'Quét UID: Facebook cảnh báo "' + err.slice(0, 140) + '" — tài khoản ' + accName(acct) + ' DỪNG quét UID để giữ an toàn.'; addLog('loi', m); try { tgNotify('alert', m); } catch (e) {} if (file && all.length) { await uid78Save(file, all).catch(() => {}); await keepRes(tab); addLog('tienich', 'Quét UID: đã ghi ' + all.length + ' UID lấy được của nhóm ' + name + ' vào ' + file + ' (lần sau quét tiếp từ đây).'); } throw new Error('Facebook cảnh báo: ' + err.slice(0, 140)); }
+          if (++apiFail >= 3) { apiOff = true; mode = 'scroll'; addLog('tienich', 'Quét UID (' + accName(acct) + '): nhóm ' + name + ' — gọi thẳng không được (' + err.slice(0, 100) + '), chuyển sang cuộn trang.'); }
+          await ti32Sleep(2000, 4000);
+        }
+      } else {
+        let r = null; try { r = JSON.parse(await tabEval71(acct, tab, UID79_SCAN_JS(true)) || 'null'); } catch (e) { r = null; }
+        if (!r) { idle++; await ti32Sleep(1500, 2500); continue; }
+        if (r.name && name === g) name = r.name; if (r.total) total = r.total;
+        let nw = take(r.add);
+        const until = Date.now() + (idle ? 6000 : 4000);
+        while (!nw && Date.now() < until && !ti49S(K)) { await sleep(350 + Math.random() * 150); let r2 = null; try { r2 = JSON.parse(await tabEval71(acct, tab, UID79_SCAN_JS(false)) || 'null'); } catch (e) { r2 = null; } if (r2) { nw += take(r2.add); r.q = r.q || r2.q; } }
+        idle = nw ? 0 : idle + 1; show();
+        if (!apiOff && r.q) {
+          mode = 'api'; if (!said) { said = true; addLog('tienich', 'Quét UID (' + accName(acct) + '): nhóm ' + name + ' — đọc thẳng danh sách (nhanh)' + (noimg ? ', không tải ảnh' : '') + '.'); }
+          await tabEval71(acct, tab, 'window.__cnt79 = 50; "ok"').catch(() => {});
+          if (resCur) { await tabEval71(acct, tab, 'window.__pi79 = { has_next_page: true, end_cursor: ' + JSON.stringify(resCur) + ' }; "ok"').catch(() => {}); resCur = ''; resUsed = true; pages = 0; }   // fix140: nhảy tới chỗ đọc dở
+        }
+        else if (nw) await ti32Sleep(300, 700);
+      }
+      if (cap && all.length >= cap) { done = true; break; }
+      if (file && all.length - saved >= 300) { path = await uid78Save(file, all); saved = all.length; await keepRes(tab); }
+    }
+    if (!ti49S(K) && idle >= 10) done = true;
+    if (!done && file && all.length) { await uid78Save(file, all).catch(() => {}); saved = all.length; await keepRes(tab); }
+    if (!all.length) { const d = await tabDiag72(acct, tab); throw new Error('không thấy thành viên nào (tài khoản chưa vào nhóm, hoặc nhóm ẩn danh sách thành viên)' + (d ? '. Mẫu trang: ' + d : '')); }
+  }, { park: true });
+  if (!file) file = 'UID_' + uid139Name(name) + '_' + g + '_' + uid78Stamp() + '.txt';
+  const list = cap ? all.slice(0, cap) : all;
+  path = await uid78Save(file, list);
+  if (done) delete R[g];
+  c.last[g] = { name, n: list.length, total, path, file, at: Date.now(), by: acct }; save();
+  return { name, n: list.length, total, path, resumed, done };
+}
+async function uid78Acct(acct, groups) {   // fix140: 2 nhóm song song mỗi tài khoản
+  const K = ti51K('uid', acct); let ok = 0, sum = 0, fatal = null; const errs = [], sub = {}, queue = groups.slice();
+  uid78Progs[acct] = { acct, n: 0, total: 0, gi: 0, gn: groups.length, msg: 'Đang mở nhóm...', started: Date.now() }; uid78P(acct);
+  const paint = () => { const S = Object.values(sub); uid78P(acct, { n: S.reduce((s, x) => s + (x.n || 0), 0), total: S.length && S.every(x => x.total) ? S.reduce((s, x) => s + (x.total || 0), 0) : 0, gi: ok + errs.length, msg: S.length ? 'Nhóm ' + (ok + errs.length + 1) + '/' + groups.length + ' · ' + S.map(x => (x.mode === 'api' ? '⚡ ' : '') + String(x.name).slice(0, 24) + ': ' + (x.n || 0) + (x.total ? '/' + x.total : '')).join(' · ') : 'Nhóm ' + (ok + errs.length) + '/' + groups.length }); };
+  const worker = async w => {
+    if (w) { ti32Say('<b>Quét UID</b> (' + esc(accName(acct)) + '): nhóm thứ 2 chạy song song sau ít giây...'); await ti32Sleep(15000, 30000); }
+    while (queue.length && !fatal) {
+      await ti50Hold(K); if (ti49S(K)) break;
+      const g = queue.shift(); sub[g] = { name: g, n: 0, total: 0 }; paint();
+      ti32Say('<b>Quét UID</b> (' + esc(accName(acct)) + '): nhóm ' + esc(g) + ' — đang đọc danh sách thành viên...');
+      try {
+        const r = await uid78Group(acct, g, K, x => { if (sub[g]) { Object.assign(sub[g], x); paint(); } }); ok++; sum += r.n;
+        addLog('tienich', 'Quét UID (' + accName(acct) + '): nhóm ' + r.name + ' — ' + r.n + ' UID' + (r.resumed ? ' (quét tiếp, ' + r.resumed + ' UID có từ trước)' : '') + (r.total ? ' (nhóm ghi ' + r.total + ' thành viên)' : '') + (!r.done ? ', dừng giữa chừng — lần sau quét tiếp từ chỗ này' : '') + '. File: ' + r.path);
+      } catch (e) {
+        if (/xác minh|mất đăng nhập|Facebook cảnh báo/.test(e.message)) { fatal = e; ti49Stop.add(K); }
+        else { errs.push(g); addLog('tienich', 'Quét UID (' + accName(acct) + '): nhóm ' + g + ' bỏ qua — ' + e.message + '.'); }
+      } finally { delete sub[g]; paint(); }
+      try { renderTi32(); } catch (e) {}
+    }
+  };
+  try { await Promise.all(Array.from({ length: Math.min(UID140_PAR, groups.length) }, (_, w) => worker(w))); }
+  finally { delete uid78Progs[acct]; try { renderProgStack83(); } catch (e) {} }
+  if (fatal) throw fatal;
+  return 'đã quét ' + ok + '/' + groups.length + ' nhóm, ' + sum + ' UID' + (errs.length ? ', bỏ qua ' + errs.length + ' nhóm' : '') + ' — file ở Downloads\\UID nhom';
+}
+function uid78Start(ids) {   // fix140: chia nhóm theo số thành viên (đã biết từ lần quét trước), nhóm to chia trước cho tài khoản đang nhẹ nhất
+  const c = ti32().uid, groups = gc68Groups(c.links), accts = ids || ti49Accts('uid');
+  if (!groups.length) return 'Chưa có link nhóm hợp lệ (mỗi dòng 1 link facebook.com/groups/...).';
+  const known = groups.map(uid140W).filter(x => x > 0).sort((x, y) => x - y), def = known.length ? known[Math.floor(known.length / 2)] : 1000, W = g => uid140W(g) || def;
+  const by = {}, load = {}; accts.forEach(a => { by[a] = []; load[a] = 0; });
+  for (const g of groups.slice().sort((x, y) => W(y) - W(x))) { const a = accts.slice().sort((x, y) => load[x] - load[y] || by[x].length - by[y].length)[0]; by[a].push(g); load[a] += W(g); }
+  const use = accts.filter(a => by[a].length), res = Object.keys(c.resume140 || {}).filter(g => groups.includes(g)).length;
+  ti49Multi('Quét UID thành viên nhóm', a => uid78Acct(a, by[a]), use, 'uid');
+  return 'Bắt đầu quét UID ' + groups.length + ' nhóm (mỗi tài khoản 2 nhóm song song' + (res ? ', ' + res + ' nhóm quét tiếp từ lần trước' : '') + '): ' + use.map(a => accName(a) + ' ' + by[a].length + ' nhóm' + (known.length ? ' (~' + Math.round(load[a]).toLocaleString('vi-VN') + ' thành viên)' : '')).join(', ') + '. File .txt (mỗi dòng 1 UID) lưu ở Downloads\\UID nhom.';
+}

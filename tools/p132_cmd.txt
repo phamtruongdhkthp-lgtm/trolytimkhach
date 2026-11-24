@@ -1,0 +1,16 @@
+  chap_nhan_ket_ban: { mo_ta: 'Chấp nhận / đồng ý / duyệt LỜI MỜI KẾT BẠN đang chờ của tài khoản (mở trang Lời mời kết bạn trong Chrome của tài khoản đó, bấm Xác nhận từng người, cách nhau vài giây; KHÔNG lướt bảng tin). tham_so: {tai_khoan: "tên" hoặc ["tên 1", "tên 2"] hoặc "tat_ca", so_luong: số tối đa mỗi tài khoản hoặc "tat_ca" (tối đa 1000)}', run: async a => {   // bản 5.90 fix132
+    const r = ag35Accs(/^(tất cả|tat ca|tat_ca|all|mọi)/i.test(String(a.tai_khoan || '').trim()) ? 'tat_ca' : a.tai_khoan); if (r.err) return r.err;
+    const n = !a.so_luong || /tat|tất|all|het|hết|toan|toàn/i.test(String(a.so_luong)) ? 1000 : Math.max(1, Math.min(1000, Math.round(+a.so_luong) || 1000));
+    const src = lastSrc41, go = [], busy = [];
+    for (const id of r.ids) {
+      if (ti32Busy.has(ti51K('nuoi', id))) { busy.push(accName(id)); continue; }
+      go.push(accName(id));
+      ti32Run('Chấp nhận kết bạn', id, async () => { try { const k = await ti132AcceptRun(id, n); chatPush('tool', '✓ Chấp nhận kết bạn (' + accName(id) + '): ' + k + '.', src); return k; } catch (e) { chatPush('tool', '✗ Chấp nhận kết bạn (' + accName(id) + ') dừng: ' + e.message, src); throw e; } }, 'nuoi');
+    }
+    return (go.length ? 'Đã bắt đầu chấp nhận ' + (n >= 1000 ? 'toàn bộ' : 'tối đa ' + n) + ' lời mời kết bạn bằng ' + go.join(', ') + '. Xong em báo số đã nhận.' : '') + (busy.length ? ' ' + busy.join(', ') + ' đang chạy Nuôi / chấp nhận kết bạn rồi, chờ xong.' : '');
+  } },
+  mo_cua_so_tai_khoan: { mo_ta: 'Mở (hiện) cửa sổ Chrome Facebook của 1 tài khoản to giữa màn hình máy tính để anh xem / tự làm tay — giống nút "Mở cửa sổ" ở trang Tài khoản. tham_so: {tai_khoan: "tên"}', run: async a => {   // bản 5.90 fix132
+    const ac = ag35Acc(Array.isArray(a.tai_khoan) ? a.tai_khoan[0] : a.tai_khoan); if (ac.err) return ac.err;
+    const w = await accOpen(ac.id, false).catch(() => null);
+    return w ? 'Đã mở cửa sổ Facebook của ' + accName(ac.id) + ' trên máy tính.' : 'Chưa mở được cửa sổ của ' + accName(ac.id) + ' (tài khoản đang quét / gửi tin / đăng bài, hoặc Chrome lỗi).';
+  } },

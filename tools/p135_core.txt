@@ -1,0 +1,13 @@
+// ===================== Bản 5.90 fix135 (anh 13/11 21:18 "Agent vẫn ngu lắm") =====================
+// Các tài khoản ChatGPT đang đăng nhập (gói miễn phí) chỉ có Luna -> não không thử Astra / Sol vô ích, Luna dùng suy luận của não (Cao), báo anh 1 lần là do gói.
+// Lệnh xem_ho_so_tai_khoan đọc số bạn bè + lời mời kết bạn trên Facebook (đã thử thật trên Phạm Trang: "1,1K người bạn", "4 lời mời kết bạn").
+function brainAvail135(m) { try { const K = keysOf('codex'); if (!K.length) return true; return K.some(id => gptCan48(keyAcct(id), m)); } catch (e) { return true; } }
+const PROF135_JS = `(() => { const main = document.querySelector('[role="main"]') || document.body; const t = (main.innerText || '').replace(/\\s+/g, ' ');
+  const f = t.match(/([\\d.,]+\\s*(?:[KkNn]|nghìn)?)\\s*(người bạn|bạn bè|friends)/i), fo = t.match(/([\\d.,]+\\s*(?:[KkNn]|nghìn)?)\\s*(người theo dõi|followers)/i);
+  return JSON.stringify({ friends: f ? f[1].trim() + ' người bạn' : '', followers: fo ? fo[1].trim() + ' người theo dõi' : '' }); })()`;
+const REQ135_JS = `(() => { const t = [...document.querySelectorAll('[role="navigation"]')].map(n => n.innerText || '').join(' | ').replace(/\\s+/g, ' ');
+  const m = t.match(/(\\d[\\d.,]*)\\s*(lời mời kết bạn|friend requests?)/i);
+  if (m) return JSON.stringify({ n: m[1] });
+  if (/Không có lời mời|No new requests|chưa có lời mời/i.test(t)) return JSON.stringify({ n: 0 });
+  const B = [...document.querySelectorAll('[role="button"]')].filter(x => x.getAttribute('aria-disabled') !== 'true' && /^(Xác nhận|Confirm)$/i.test((x.innerText || '').trim()) && /^(Xác nhận|Confirm)( |$)/i.test(x.getAttribute('aria-label') || '') && !x.closest('[role="dialog"]'));
+  return JSON.stringify(B.length ? { n: 'ít nhất ' + B.length } : {}); })()`;

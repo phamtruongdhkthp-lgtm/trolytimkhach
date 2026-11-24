@@ -1,0 +1,68 @@
+// bản 5.90 fix146 (anh 17/11): thẻ hiện LẦN LƯỢT từ trên xuống dưới ở MỌI trang, kể cả trang vẽ chậm (Kết nối AI, Tài khoản, Nhóm, Tiện ích...):
+// chạy ngay khi chuyển mục, rồi theo dõi trang ~1,8 giây — thẻ nào vẽ ra sau cũng xếp tiếp vào hàng (trên xuống, trái sang phải), không chạy lại thẻ đã chạy.
+let anim146 = null;
+function anim146Leaf(sec, st, vh) {
+  return [...sec.querySelectorAll(ANIM143_CARDS)].filter(c => {
+    if (st.done.has(c) || c.querySelector(ANIM143_CARDS)) return false;
+    const r = c.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.top < vh && r.bottom > -40;
+  });
+}
+function anim146Pass(st) {
+  const sec = st.sec, vh = innerHeight + 80, ease = 'cubic-bezier(.2,.7,.2,1)', now = performance.now();
+  if (st.n >= 60) return;
+  let cards = anim146Leaf(sec, st, vh);
+  const pos = new Map(cards.map(c => [c, c.getBoundingClientRect()]));
+  cards.sort((a, b) => { const ra = pos.get(a), rb = pos.get(b); return Math.abs(ra.top - rb.top) > 12 ? ra.top - rb.top : ra.left - rb.left; });
+  const fresh = [];
+  for (const c of cards) {
+    st.done.add(c);
+    const sig = c.className + '|' + (c.textContent || '').replace(/\s+/g, ' ').slice(0, 60);
+    // trang tự vẽ lại đúng thẻ cũ (VD Kết nối AI vẽ lại ngay sau khi mở): thẻ mới chạy tiếp đúng nhịp của thẻ cũ, không chạy lại từ đầu
+    if (st.sigs.has(sig)) { const s0 = st.sigs.get(sig); if (now - s0 < 750) { const d0 = s0 - now; c.animate([{ opacity: 0, transform: 'translateY(18px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 750, delay: d0, easing: ease, fill: 'backwards' }); } continue; }
+    if (st.n >= 60) break;
+    const start = Math.max(now, st.nextAt), delay = start - now; st.nextAt = start + 75; st.n++; st.sigs.set(sig, start);
+    c.animate([{ opacity: 0, transform: 'translateY(18px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 750, delay, easing: ease, fill: 'backwards' });
+    fresh.push([c, delay]);
+  }
+  // số lớn trong thẻ vừa hiện chạy từ 0 lên; thanh tiến trình trong thẻ chạy dần từ trái
+  for (const [c, delay] of fresh) {
+    let k = 0;
+    for (const el of c.querySelectorAll('b,strong,.num,[class*="val"],[class*="big"],h2,h3')) {
+      if (k >= 4) break; if (el.children.length || !/^[\d.,%\s]+$/.test(el.textContent || '')) continue;
+      if (parseFloat(getComputedStyle(el).fontSize) < 15) continue;
+      anim143Count(el, delay); k++;
+    }
+    let b = 0;
+    for (const el of c.querySelectorAll('[style*="width"]')) {
+      if (b >= 4) break; if (!/width:\s*[\d.]+%/.test(el.getAttribute('style') || '')) continue;
+      const r = el.getBoundingClientRect(); if (!r.width || r.height > 14) continue;
+      el.animate([{ transform: 'scaleX(0)', transformOrigin: 'left center' }, { transform: 'scaleX(1)', transformOrigin: 'left center' }], { duration: 1200, delay: delay + 150, easing: ease, fill: 'backwards' }); b++;
+    }
+  }
+}
+function anim143Run(sec) {
+  if (!sec || !anim143On() || typeof sec.animate !== 'function') return;
+  if (anim146) { try { anim146.obs && anim146.obs.disconnect(); } catch (e) { /* bỏ qua */ } clearTimeout(anim146.t); }
+  const st = { sec, done: new WeakSet(), sigs: new Map(), n: 0, nextAt: performance.now() + 100 };
+  anim146 = st;
+  sec.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 550, easing: 'cubic-bezier(.2,.7,.2,1)' });
+  const pass = () => { if (anim146 === st) { try { anim146Pass(st); } catch (e) { /* hiệu ứng lỗi thì thôi */ } } };
+  pass();
+  let q = 0;
+  try {
+    st.obs = new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; pass(); }); });
+    st.obs.observe(sec, { childList: true, subtree: true });
+  } catch (e) { /* bỏ qua */ }
+  st.t = setTimeout(() => { try { st.obs && st.obs.disconnect(); } catch (e) { /* bỏ qua */ } }, 1800);
+}
+function anim143Tab(tab) {
+  if (!anim143On()) return;
+  const sec = document.getElementById('tab-' + tab);
+  try { anim143Run(sec); } catch (e) { /* hiệu ứng lỗi thì thôi, không ảnh hưởng trang */ }
+}
+function init143() {
+  anim143Css();
+  document.documentElement.classList.toggle('anim143', anim143On());
+  anim143Intro();
+  const sec = document.querySelector('section.tab.on'); setTimeout(() => { try { anim143Run(sec); } catch (e) { /* bỏ qua */ } }, 250);
+}

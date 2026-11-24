@@ -1,0 +1,17 @@
+  xem_up: { mo_ta: 'XEM tình trạng UP BÀI hôm nay: bài nào đang bật up, đã up được bao nhiêu lần, lỗi gì (vd không thấy ô bình luận, chưa dọn được bình luận cũ). tham_so: {so_gio: số giờ gần nhất (mặc định: từ 0 giờ hôm nay)}', run: async a => {   // bản 5.90 fix137
+    const t0 = a.so_gio ? Date.now() - Math.min(168, +a.so_gio || 24) * 3600e3 : day0_136();
+    const L = (db.logs || []).filter(l => l.t >= t0 && l.kind === 'daybai'), ok = L.filter(l => /^✓ Đã up/.test(l.msg)), bad = L.filter(l => /^✗ Chưa up/.test(l.msg));
+    const why = {}; for (const l of bad) { const k = String(l.msg).replace(/^.*?:\s*/, '').replace(/\. Đã lưu mẫu trang.*$/, '').slice(0, 90); why[k] = (why[k] || 0) + 1; }
+    const on = posts41().filter(p => (upCfg73(p.id) || {}).on).map(p => postTitle72(p));
+    return 'Up ' + (a.so_gio ? a.so_gio + ' giờ qua' : 'hôm nay') + ': thành công ' + ok.length + ' lần, chưa được ' + bad.length + ' lần.' + (Object.keys(why).length ? '\nLý do chưa được: ' + Object.entries(why).sort((x, y) => y[1] - x[1]).map(([k, v]) => k + ' (' + v + ')').join('; ') : '') +
+      '\nBài đang bật Up: ' + (on.length ? on.join('; ') : 'không có') + (typeof upStop73 === 'function' && upStop73() ? '\nUp đang TẠM DỪNG toàn bộ: ' + JSON.stringify(upStop73()).slice(0, 160) : '') +
+      (L.filter(l => /Chưa dọn được/.test(l.msg)).length ? '\nChưa dọn được bình luận up cũ: ' + L.filter(l => /Chưa dọn được/.test(l.msg)).length + ' lần.' : '');
+  } },
+  nhan_tin_tai_khoan: { mo_ta: 'TẠM DỪNG hoặc BẬT LẠI tự nhắn tin cho khách bằng 1 tài khoản (bình luận vẫn chạy). Dùng khi Messenger của tài khoản đó bị kẹt / Facebook hạn chế nhắn tin. tham_so: {tai_khoan: "tên" hoặc "tat_ca", bat: true (bật lại) hoặc false (tạm dừng), gio: số giờ tạm dừng (mặc định 2, tối đa 48)}', run: async a => {   // bản 5.90 fix137
+    const r = ag35Accs(/^(tất cả|tat ca|tat_ca|all|mọi)/i.test(String(a.tai_khoan || '').trim()) ? 'tat_ca' : a.tai_khoan); if (r.err) return r.err;
+    const on = a.bat === true || /^(true|bat|bật|mo|mở|1)$/i.test(String(a.bat)), h = Math.max(1, Math.min(48, +a.gio || 2));
+    for (const id of r.ids) { if (on) delete dmPause137()[id]; else dmPause137()[id] = Date.now() + h * 3600e3; }
+    if (on) db.settings.dmStuck137 = (db.settings.dmStuck137 || []).filter(x => !r.ids.includes(x.acc));
+    save(); addLog('caidat', (on ? 'Bật lại' : 'Tạm dừng ' + h + ' giờ') + ' tự nhắn tin bằng ' + r.ids.map(accName).join(', ') + ' (theo lệnh Telegram).');
+    return on ? 'Đã bật lại tự nhắn tin bằng ' + r.ids.map(accName).join(', ') + '.' : 'Đã tạm dừng tự nhắn tin bằng ' + r.ids.map(accName).join(', ') + ' trong ' + h + ' giờ (bình luận vẫn chạy).';
+  } },
