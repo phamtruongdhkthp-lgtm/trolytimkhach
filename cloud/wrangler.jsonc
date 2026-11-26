@@ -12,6 +12,6 @@
   "durable_objects": { "bindings": [{ "name": "HUB", "class_name": "Hub" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hub"] }],
   // OWNER_EMAIL đặt bằng "wrangler secret put OWNER_EMAIL" (không ghi vào mã nguồn)
-  "vars": { "GOOGLE_CLIENT_ID": "" },
+  "vars": { "GOOGLE_CLIENT_ID": "284321180347-f03s664e8ctveb7p5ggurnquju536ndt.apps.googleusercontent.com" },
   "observability": { "enabled": true }
 }
