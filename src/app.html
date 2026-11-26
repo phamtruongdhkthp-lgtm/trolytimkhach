@@ -2096,7 +2096,7 @@ function cl166Reply(who, text, btns) { const ws = cl166.ws; if (ws && ws.readySt
 function cl166Status() {
   const ws = cl166.ws; if (!ws || ws.readyState !== 1) return;
   let text = ''; try { text = statusText41(); } catch (e) { text = 'Tool đang mở.'; }
-  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix160', text, sync: cl166.last } })); } catch (e) {}
+  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix161', text, sync: cl166.last } })); } catch (e) {}
 }
 // ---- đăng nhập / đăng xuất ----
 async function cl166Login() {
@@ -3668,7 +3668,7 @@ function logLineText(x) {
 }
 function allLogText() {
   const L = db.logs || [];
-  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix160)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
+  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix161)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
     '-----\n' + L.map(logLineText).join('\n');
 }
 function showLogTextFallback() {
@@ -3723,7 +3723,7 @@ $('logBody').addEventListener('click', async e => {
     const dk = cpd.dataset.logdaycopy, items = (db.logs || []).filter(x => new Date(x.t).toDateString() === dk);
     if (!items.length) { toast('Ngày này không còn dòng nào.'); return; }
     const d0 = new Date(items[0].t);
-    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix160)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
+    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix161)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
     if (await copy(txt)) toast('Đã sao chép nhật ký ngày ' + d0.toLocaleDateString('vi-VN') + ' (' + items.length + ' dòng).'); else toast('Chưa sao chép được, anh thử lại.');
     return;
   }
@@ -4122,10 +4122,11 @@ function renderProfGate529() {
     const conf = clusterConflicts529();
     gate.innerHTML = '<div class="card">' +
       (conf.length ? '<div style="border:1px solid #8a6d1a;background:rgba(245,158,11,.08);border-radius:10px;padding:10px 12px;margin-bottom:12px"><b style="color:#f59e0b">⚠ Có ' + conf.length + ' nhóm đang nằm ở 2 cụm khác ngành</b> <span class="hint">(dữ liệu gộp cũ — quét sẽ lẫn ngành)</span><div style="margin-top:8px"><button class="btn sm pri" data-wsclean="1">Xử lý ngay</button></div></div>' : '') +
-      '<div class="row" style="margin:0 0 12px;gap:8px;align-items:center"><button class="btn pri" style="flex:0 0 auto;width:auto" data-addprof55="1">＋ Thêm ngành</button><span class="hint">Tạo ngành mới (sản phẩm, khách lý tưởng, từ khóa…), tạo xong vào luôn ngành đó.</span></div>' +   /* bản 5.90 fix55 */
+      '<div class="row" style="margin:0 0 12px;gap:8px;align-items:center">' + scanBtn161() + '<span style="flex:1"></span><button class="btn" style="flex:0 0 auto;width:auto" data-addprof55="1" title="Tạo ngành mới (sản phẩm, khách lý tưởng, từ khóa…), tạo xong vào luôn ngành đó.">＋ Thêm ngành</button></div>' +   /* bản 5.90 fix161 */
       '<div class="prof-grid">' +
       profiles().map((p, pi) => { const gs = groupsOfProf529(p.id), cs = (db.clusters || []).filter(c => c.prof === p.id), pend = (db.leads || []).filter(l => l.prof === p.id && l.status === 'new' && l.tier !== 'X' && sameDay(l.createdAt, Date.now())).length;  /* bản 5.63: chờ duyệt chỉ hiện khách tạo trong ngày */
-        return '<article class="prof-card"><div class="prof-body"><b class="prof-title">' + esc(p.name) + '</b>' +
+        const on161 = pick161().includes(p.id);   /* bản 5.90 fix161: tick chọn ngành để quét */
+        return '<article class="prof-card pf161' + (on161 ? ' pf161on' : '') + '" data-pf161="' + esc(p.id) + '" title="Bấm vào thẻ để ' + (on161 ? 'bỏ chọn' : 'chọn') + ' ngành này khi Quét KH các ngành đã chọn"><span class="pf161tick">✓</span><div class="prof-body"><b class="prof-title">' + esc(p.name) + '</b>' +
         '<p class="prof-meta">' + pend + ' khách chờ duyệt</p>' +   /* bản 5.90 fix72: cụm nhóm không gắn ngành */
         '<div class="prof-btns"><button class="btn pri prof-btn" data-wsenter="' + p.id + '">Vào ngành này →</button></div></div></article>'; }).join('') + '</div></div>';
   } else if (bar) {
@@ -4194,14 +4195,14 @@ function splitGroups55(groups, accs) {
   return out;
 }
 // Chạy nhiều tài khoản cùng quét: tài khoản đang bận thì bỏ qua (nhóm chia cho tài khoản rảnh), mỗi tài khoản khởi động cách nhau 10–20 giây
-async function startScanMulti55(accs, groups, pids, src) {
+async function startScanMulti55(accs, groups, pids, src, quiet161) {
   const busy = a => a === 'main' ? (scanning || sending) : accBusy44(a);
   const free = accs.filter(a => !busy(a)), skipped = accs.filter(busy);
-  if (!free.length) { const m = 'Các tài khoản đã tick đều đang quét / gửi tin: ' + accs.map(accName).join(', ') + '. Chờ xong hoặc bấm Dừng.'; toast(m, 7000); return m; }
+  if (!free.length) { const m = 'Các tài khoản đã tick đều đang quét / gửi tin: ' + accs.map(accName).join(', ') + '. Chờ xong hoặc bấm Dừng.'; if (!quiet161) toast(m, 7000); else addLog('nhom', m); return m; }
   const parts = splitGroups55(groups, free), used = free.filter(a => parts[a].length);
   addLog('nhom', 'Quét ' + groups.length + ' nhóm bằng ' + used.length + ' tài khoản cùng lúc (chia đều nhóm): ' + used.map(a => accName(a) + ' ' + parts[a].length + ' nhóm').join(', ') + (skipped.length ? '. Bỏ qua ' + skipped.map(accName).join(', ') + ' (đang quét / gửi tin)' : '') + (src ? ' · ' + src : '') + '.');
   const msg = 'Bắt đầu quét ' + groups.length + ' nhóm bằng ' + used.length + ' tài khoản: ' + used.map(a => accName(a) + ' (' + parts[a].length + ' nhóm)').join(', ') + (skipped.length ? '; bỏ qua ' + skipped.map(accName).join(', ') + ' vì đang bận' : '') + '.';
-  toast(msg, 8000);
+  if (!quiet161) toast(msg, 8000);
   (async () => { for (let k = 0; k < used.length; k++) { if (k) await sleep(10000 + Math.random() * 10000); try { await startScan44(used[k], parts[used[k]], pids, true); } catch (e) { addLog('loi', 'Không bắt đầu quét được bằng ' + accName(used[k]) + ': ' + (e.message || e)); } } })();
   return msg;
 }
@@ -4219,6 +4220,59 @@ const MEM55_JS = `(() => { const vis = e => { const r = e.getBoundingClientRect(
   if (bs.some(b => t(b).some(s => /^(Đã tham gia|Joined)$/i.test(s)))) return 'member';
   if (bs.some(b => t(b).some(s => /^(Tham gia nhóm|Join group|Hủy yêu cầu|Cancel request)$/i.test(s)))) return 'notmember';
   return 'unknown'; })()`;
+
+// ===== bản 5.90 fix161: Quét KH các ngành đã chọn (cổng chọn ngành) =====
+// Tick lưu theo máy (db.settings.scanPick161). Mỗi ngành quét bằng tài khoản quét đã tick của ngành + nhóm đã chọn lần trước (schedGroups59).
+// Ngành dùng chung tài khoản với ngành đang quét -> xếp hàng, tài khoản rảnh thì tự quét tiếp.
+function pick161() { const L = (db.settings || {}).scanPick161; const ids = profiles().map(p => p.id); return Array.isArray(L) ? L.filter(id => ids.includes(id)) : []; }
+function scanBtn161() { const n = pick161().length;
+  return '<button class="btn pri" style="flex:0 0 auto;width:auto" data-scan161="1"' + (n ? '' : ' disabled') + ' title="' + (n ? 'Quét khách ' + n + ' ngành đã tick, dùng cài đặt đã lưu của từng ngành' : 'Tick ô góc phải trên thẻ ngành để chọn ngành cần quét') + '">▶ Quét KH các ngành đã chọn' + (n ? ' (' + n + ')' : '') + '</button>'; }
+let q161 = [], q161At = 0;
+const busy161 = a => a === 'main' ? (scanning || sending) : accBusy44(a);
+function start161(P, accs, gs) {
+  q161At = Date.now() + accs.length * 20000;
+  addLog('nhom', 'Quét KH các ngành đã chọn: ngành ' + pfShort(P) + ' — ' + gs.length + ' nhóm bằng ' + accs.map(accName).join(', ') + '.');
+  startScanMulti55(accs, gs, [P.id], 'quét các ngành đã chọn', true).catch(e => addLog('loi', 'Quét ngành ' + pfShort(P) + ': ' + (e.message || e)));
+}
+function scan161() {
+  const ids = pick161(); if (!ids.length) return;
+  const claimed = new Set(); q161 = [];
+  for (const pid of ids) {
+    const P = pfById(pid); if (!P) continue;
+    const accs = scanAccs55(pid), gs = schedGroups59(pid);
+    if (!accs.length) { addLog('nhom', 'Quét KH các ngành đã chọn: ngành ' + pfShort(P) + ' chưa tick tài khoản quét — bỏ qua.'); continue; }
+    if (!gs.length) { addLog('nhom', 'Quét KH các ngành đã chọn: ngành ' + pfShort(P) + ' chưa có nhóm nào — bỏ qua.'); continue; }
+    if (accs.some(a => claimed.has(a) || busy161(a))) { q161.push(pid); addLog('nhom', 'Quét KH các ngành đã chọn: ngành ' + pfShort(P) + ' chờ ' + accs.map(accName).join(', ') + ' rảnh rồi tự quét.'); continue; }
+    accs.forEach(a => claimed.add(a)); start161(P, accs, gs);
+  }
+}
+setInterval(() => {
+  try {
+    if (!q161.length || Date.now() < q161At + 15000) return;
+    const pid = q161[0], P = pfById(pid); if (!P) { q161.shift(); return; }
+    const accs = scanAccs55(pid); if (accs.some(busy161)) return;
+    q161.shift(); const gs = schedGroups59(pid);
+    if (accs.length && gs.length) start161(P, accs, gs);
+  } catch (e) { console.error(e); }
+}, 15000);
+document.addEventListener('click', e => {
+  const t = e.target; if (!t || !t.closest) return;
+  if (t.closest('[data-scan161]')) { e.preventDefault(); scan161(); return; }
+  const c = t.closest('[data-pf161]'); if (!c || t.closest('button,a,input,select,textarea,[data-wsenter]')) return;
+  e.preventDefault(); const id = c.dataset.pf161, L = pick161(), i = L.indexOf(id);
+  if (i >= 0) L.splice(i, 1); else L.push(id);
+  db.settings.scanPick161 = profiles().map(p => p.id).filter(x => L.includes(x)); save(); renderProfGate529();
+});
+(() => { const st = document.createElement('style'); st.textContent =
+  '.prof-card.pf161{position:relative;cursor:pointer;transition:border-color .15s,box-shadow .15s}' +
+  '.prof-card.pf161:hover{border-color:#3b82f6}' +
+  '.pf161tick{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:7px;border:1.5px solid #64748b;background:rgba(3,8,20,.55);color:transparent;display:flex;align-items:center;justify-content:center;font:900 13px/1 system-ui;z-index:2;transition:all .15s}' +
+  '.prof-card.pf161:hover .pf161tick{border-color:#93c5fd}' +
+  '.prof-card.pf161on{border-color:#3b82f6;box-shadow:0 0 0 1px #3b82f6,0 6px 22px rgba(59,130,246,.25)}' +
+  '.prof-card.pf161on .pf161tick{background:#3b82f6;border-color:#3b82f6;color:#fff}' +
+  '.prof-card.pf161 .prof-title{padding-right:28px}' +
+  'html.theme-light .pf161tick{background:#fff}';
+  document.head.appendChild(st); })();
 
 function enterWs529(pid) {
   if (!profiles().some(p => p.id === pid)) return;
@@ -11211,6 +11265,7 @@ const TOOL_GUIDE42 = 'CÁCH TOOL HOẠT ĐỘNG (chỉ anh đúng tên mục, KH
   '- (bản fix157) Up bài / Đẩy bài: chỉ bình luận trong KHUNG BÀI của mình (cửa sổ bài hoặc trang 1 bài); trước đây link bài mở thành cửa sổ nổi đè lên bảng tin làm tool bình luận nhầm vào bài người khác phía sau. Không thấy ô bình luận trong khung bài thì bỏ lượt và lưu mẫu trang.\n' +
   '- (bản fix158) Tool nhẹ hơn: Chrome của tài khoản rảnh 10 phút thì trang chính về trang nhẹ, rảnh 30 phút thì tạm đóng, có việc tool tự mở lại (không đụng Chrome đang hiện trên màn hình hoặc đang ở trang xác minh); tab Up / Đẩy bài / Kết bạn / Tham gia nhóm / Tìm nhóm / Quét tương tác không tải ảnh, video (đăng bài, Nuôi tài khoản, Bình luận nhóm vẫn tải); Tra SĐT lưu file riêng sdt158.json; mỗi ngày dọn chỉ mục link cũ và Up của bài tắt quá 14 ngày; sao lưu giữ 5 bản mới nhất.\n' +
   '- (bản fix159) Đăng nhập Google + đồng bộ: nút "Đăng nhập Google" cuối menu trái. Đăng nhập rồi thì kho bài (kèm ảnh/video), nhóm, cụm, ngành, khách, đối thủ tự đồng bộ giữa các máy (máy A thêm bài, máy B có ngay). Cài đặt, lịch đăng / Up, tài khoản Facebook ở lại từng máy; máy mới đăng nhập lần đầu được hỏi có chép cài đặt từ máy khác 1 lần không. Dashboard web: https://facebookmilkyway.phamtruong.pro.vn (số liệu, khách, kho bài, nhóm, điều khiển tool bằng nút hoặc nhắn như Telegram). Lệnh dong_bo.\n' +
+  '- (bản fix161) Quét nhóm & khách: ở cổng chọn ngành, bấm vào thẻ ngành để tick (ô góc phải trên), rồi bấm "▶ Quét KH các ngành đã chọn" (bên trái; "＋ Thêm ngành" ở mép phải): quét ngay, không hỏi, mỗi ngành dùng tài khoản quét + nhóm đã lưu của ngành đó; ngành trùng tài khoản thì chờ rồi tự quét tiếp. Lệnh quet_nganh_da_chon. Đăng bài > Đăng lại từ trang cá nhân: chỉ còn nút "▶ Đăng lại từ trang cá nhân" dưới bước 3 (đang chạy thì thành ■ Dừng).\n' +
   '- Mã PIN Messenger (mục "Tài khoản" > Mã PIN Messenger): anh lưu mã PIN của từng tài khoản 1 lần, mã hoá trên máy; khi gửi tin mà Messenger hỏi PIN thì tool tự nhập 1 lần, sai thì dừng và báo anh, không thử lại. Mã PIN KHÔNG bao giờ nhận qua tin nhắn.\n' +
   '- Anh điều khiển tool bằng tin nhắn Telegram, nói chuyện tự nhiên với trợ lý như với người (không có lệnh nào phải nhớ). Việc an toàn trợ lý làm luôn; việc lộ ra Facebook / đụng khách thì trợ lý hỏi anh 1 câu trước.\n';
 const chat41 = () => (db.chat = db.chat || []);
@@ -11286,6 +11341,7 @@ const CMD41 = {
   liet_ke_kho: { mo_ta: 'Liệt kê bài trong Kho bài viết. tham_so: {so_luong: Số}', run: async a => { const P = posts41(); const L = P.map((p, i) => (i + 1) + '. ' + (p.text || '').slice(0, 80) + ((p.files || []).length ? ' (' + p.files.length + ' file)' : '')); return L.length ? L.slice(-(a.so_luong || 10)).join('\n') : 'Kho chưa có bài nào.'; } },
   trang_thai_chien_dich: { mo_ta: 'Liệt kê trạng thái chiến dịch đăng bài, đánh số theo thứ tự (dùng số này cho /chay). tham_so: {}', run: async a => { const C = camps41(); return C.length ? C.map((c, i) => campLine41(c, i)).join('\n') : 'Chưa có chiến dịch nào.'; } },
   dong_bo: { mo_ta: 'Đồng bộ dữ liệu (kho bài, nhóm, khách...) với các máy khác qua tài khoản Google, hoặc xem tình trạng đồng bộ. tham_so: {}', run: async () => { if (!cl166.tok) return 'Máy này chưa đăng nhập đồng bộ. Anh bấm "Đăng nhập Google" ở cuối menu trái của tool.'; await cl166Sync('agent'); return cl166.err ? 'Đồng bộ lỗi: ' + cl166.err : 'Đã đồng bộ xong (' + (cl166cfg().email || '') + '). Dashboard: ' + CL166_BASE; } },
+  quet_nganh_da_chon: { mo_ta: 'Quét khách các ngành đã tick ở cổng chọn ngành (trang Quét nhóm & khách), mỗi ngành dùng tài khoản quét + nhóm đã lưu của ngành đó. tham_so: {}', run: async () => { const ids = pick161(); if (!ids.length) return 'Chưa tick ngành nào. Anh vào Quét nhóm & khách, bấm vào thẻ ngành để tick rồi bảo em quét.'; scan161(); return 'Đã bắt đầu quét ' + ids.length + ' ngành: ' + ids.map(id => pfShort(pfById(id))).join(', ') + '. Chi tiết ở Nhật ký.'; } },
 };
 function statusText41() {
   const c = agentCtx41();
@@ -15032,7 +15088,7 @@ function rp126Start(ids) {
 async function rp126Run(L, links) {
   const c = rp126C(), key = ti51K('rp126', L[0]), stop = () => ti49S(key);
   const total = links.length + 2 + L.length * 2; let n = 0, posted = 0;
-  const say = (msg, inc) => { if (inc) n++; p95('rp126', L[0], { n: Math.min(n, total), total, msg }); ti32Say('<b>Đăng lại từ trang cá nhân</b>: ' + esc(msg)); try { rp126Status(); } catch (e) {} };
+  const say = (msg, inc) => { if (inc) n++; p95('rp126', L[0], { n: Math.min(n, total), total, msg }); ti32Say('<b>Đăng lại từ trang cá nhân</b>: ' + esc(msg)); };
   const hist = (msg, extra) => { c.hist = [{ at: Date.now(), msg, ...(extra || {}) }, ...(c.hist || [])].slice(0, 30); save(); };
   rp126Live = { key, at: Date.now() }; try { rp126Render(); } catch (e) {}
   try {
@@ -15093,14 +15149,13 @@ async function rp126Run(L, links) {
   } finally { rp126Live = null; p95('rp126', L[0], null); save(); try { rp126Render(); } catch (e) {} }
 }
 // --- giao diện ---
-function rp126Status() { const el = $('rp126st'); if (!el) return; const c = rp126C(), h = (c.hist || [])[0]; el.innerHTML = rp126Live ? '● Đang chạy…' : h ? 'Lần gần nhất ' + esc(new Date(h.at).toLocaleString('vi-VN')) + ': ' + esc(h.msg) + (h.url ? ' · <a href="#" data-rp126go="' + esc(h.url) + '">mở bài</a>' : '') : 'Chưa chạy lần nào.'; }
 function rp126Render() {
   const el = $('rp126card'); if (!el) return; const c = rp126C(), sel = new Set(c.accts || []), A = accounts41(), AV = ['#2b4c9b', '#0e7a5f', '#8a5a00', '#7c3aed', '#b91c1c', '#0369a1'];
   const card = (x, xi) => { const on = sel.has(x.id), nm = String(x.name || x.id), u = x.uid || '';
     const img = x.avatar ? '<img src="/api/avatar?id=' + encodeURIComponent(x.id) + '&v=' + (x.avAt590 || 0) + '&token=' + encodeURIComponent(window.__TLK_TOKEN || '') + '" alt="" onerror="this.remove()">' : '';
     return '<label class="ws82acc' + (on ? ' on' : '') + '" title="' + esc(nm) + '"><input type="checkbox" data-rp126a="' + esc(x.id) + '"' + (on ? ' checked' : '') + '><span class="ws82av" style="background:' + AV[xi % AV.length] + '">' + esc(nm.trim().charAt(0).toUpperCase() || '?') + img + '<i class="ws82ok">✓</i></span><span class="ws82t"><span class="ws82n">' + esc(nm) + '</span><span class="ws82u">' + esc(u) + '</span></span></label>'; };
-  // bản 5.90 fix154 (anh chọn phương án B): trái 3 bước (Trang nguồn · Đăng bằng · Lịch chạy), phải cột chạy (vòng đếm ngược · Chạy ngay · bài gần nhất · Lịch sử)
-  const H = (c.hist || []).slice(0, 8), links = rp126Links(c.links), h0 = (c.hist || [])[0];
+  // bản 5.90 fix154 (anh chọn phương án B): 3 bước (Trang nguồn · Đăng bằng · Lịch chạy) + nút Đăng lại ở dưới (fix161 bỏ cột phải)
+  const links = rp126Links(c.links);
   const lnk = (u, i) => { let t = u.replace(/^https?:\/\/(www\.|m\.)?/i, ''); const lt = (t.split(/[/?]/)[1] || t).charAt(0).toUpperCase() || '?';
     return '<div class="rp154row"><span class="rp154av" style="background:' + AV[i % AV.length] + '">' + esc(lt) + '</span><span class="rp154u" title="' + esc(u) + '">' + esc(t) + '</span><button class="rp154x" data-rp154del="' + i + '" title="Xóa trang này">✕</button></div>'; };
   const done = Object.keys(c.done || {}).length;
@@ -15122,32 +15177,15 @@ function rp126Render() {
           '<div class="rp154tile"><small>Cách nhau (phút)</small><span class="rp154gap"><input type="text" id="rp126g1" class="rp154in" value="' + esc(String(c.gapFrom)) + '"><b>–</b><input type="text" id="rp126g2" class="rp154in" value="' + esc(String(c.gapTo)) + '"></span></div>' +
           '<div class="rp154tile"><small>Bài đã lấy</small><span><b class="rp154big">' + done + '</b> <a href="#" data-rp126forget="1" class="rp154forget" title="Quên danh sách bài đã lấy (lần sau có thể lấy lại bài cũ trong 72 giờ)">· quên</a></span></div>' +
         '</div></div></div>' +
-    '</div><div class="rp154side">' +
-      '<div class="rp154g rp155tank"><div class="rp160st" id="rp154ring"><b id="rp154cd">—</b><small id="rp154cdl">tới lượt ' + esc(c.time || '08:00') + '</small></div>' +
-        '<div class="rp155ctrl">' + (rp126Live ? '<button class="btn rp154go" style="background:linear-gradient(90deg,#7f1d1d,#b91c1c)" data-rp126stop="1">■ Dừng</button>' : '<button class="btn rp154go" data-rp126run="1">▶ Chạy ngay</button>') +
-        (h0 && h0.url ? '<button class="btn rp154ghost" data-rp126go="' + esc(h0.url) + '">Xem bài lần gần nhất</button>' : '') +
-        '<p class="hint" id="rp126st" style="margin:8px 0 0;text-align:center"></p></div></div>' +
+      '<div class="rp161run">' + (rp126Live ? '<button class="btn rp154go" style="background:linear-gradient(90deg,#7f1d1d,#b91c1c)" data-rp126stop="1">■ Dừng</button>' : '<button class="btn rp154go" data-rp126run="1">▶ Đăng lại từ trang cá nhân</button>') + '</div>' +   /* bản 5.90 fix161 */
     '</div></div>';
-  rp126Status(); rp154Tick();
 }
-// bản 5.90 fix154: vòng đếm ngược tới lượt chạy tới (chỉ cập nhật chữ + vòng, không vẽ lại cả khung)
-function rp154Tick() {
-  const r = $('rp154ring'), cd = $('rp154cd'), lb = $('rp154cdl'); if (!r || !cd) return; const c = rp126C();
-  if (rp126Live) { cd.textContent = '● Đang chạy'; cd.style.fontSize = '20px'; cd.style.color = '#5eead4'; if (lb) lb.textContent = 'xong sẽ báo ở dưới'; return; }
-  if (!c.auto) { cd.textContent = 'Tắt'; if (lb) lb.textContent = 'tự chạy đang tắt'; r.style.setProperty('--p154', '0%'); return; }
-  const [hh, mm] = String(c.time || '08:00').split(':').map(Number), now = new Date(), nx = new Date(now); nx.setHours(hh || 0, mm || 0, 0, 0);
-  if (nx <= now || c.ranDay === now.toDateString()) nx.setDate(nx.getDate() + 1);
-  const left = Math.max(0, nx - now), hL = Math.floor(left / 3600000), mL = Math.floor(left % 3600000 / 60000);
-  cd.textContent = hL + ':' + String(mL).padStart(2, '0'); if (lb) lb.textContent = 'tới lượt ' + (c.time || '08:00') + (nx.toDateString() !== now.toDateString() ? ' mai' : '');
-  r.style.setProperty('--p154', Math.round((1 - left / 864e5) * 100) + '%');
-}
-setInterval(() => { try { rp154Tick(); } catch (e) { /* bỏ qua */ } }, 30000);
 document.addEventListener('click', e => {
   const t = e.target; if (!t || !t.closest) return;
   const d = t.closest('[data-rp154del]'); if (d) { e.preventDefault(); const c = rp126C(), L = rp126Links(c.links), i = +d.dataset.rp154del; if (L[i] === undefined) return; L.splice(i, 1); c.links = L.join('\n'); save(); addLog('caidat', 'Đăng lại từ trang cá nhân: xóa 1 trang (còn ' + L.length + ').'); rp126Render(); return; }
   if (t.closest('[data-rp154add]')) { e.preventDefault(); rp154Add(); }
 });
-document.addEventListener('change', e => { const t = e.target; if (!t || !t.closest || !t.closest('#rp126card')) return; if (t.id === 'rp126auto') setTimeout(() => { try { rp126Render(); } catch (er) { /* bỏ qua */ } }, 0); else if (t.id === 'rp126time') setTimeout(() => { try { rp154Tick(); } catch (er) { /* bỏ qua */ } }, 0); });   // bản 5.90 fix154: công tắc Bật/Tắt + vòng đếm cập nhật ngay
+document.addEventListener('change', e => { const t = e.target; if (!t || !t.closest || !t.closest('#rp126card')) return; if (t.id === 'rp126auto') setTimeout(() => { try { rp126Render(); } catch (er) { /* bỏ qua */ } }, 0); });   // bản 5.90 fix154: công tắc Bật/Tắt + vòng đếm cập nhật ngay
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'rp154new') { e.preventDefault(); rp154Add(); } });
 function rp154Add() {
   const inp = $('rp154new'); if (!inp) return; const v = String(inp.value || '').trim(); if (!v) { toast('Dán link trang cá nhân Facebook vào ô rồi bấm Thêm.'); return; }
@@ -15157,8 +15195,8 @@ function rp154Add() {
   setTimeout(() => { const n = $('rp154new'); if (n) n.focus(); }, 50);
 }
 try { document.head.insertAdjacentHTML('beforeend', '<style id="fix154css">' +
-  '#rp126card .rp154wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;margin-top:12px;align-items:start}' +
-  '#rp126card .rp154steps,#rp126card .rp154side{display:flex;flex-direction:column;gap:12px;min-width:0}' +
+  '#rp126card .rp154wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}' +
+  '#rp126card .rp154steps{display:flex;flex-direction:column;gap:12px;min-width:0}' +
   '#rp126card .rp154g{background:rgba(16,26,48,.84);border:1px solid var(--line2);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}' +
   '#rp126card .rp154st{display:grid;grid-template-columns:46px minmax(0,1fr);gap:14px;padding:16px 18px;border-left:4px solid #14b8a6}' +
   '#rp126card .rp154n{width:42px;height:42px;border-radius:12px;background:rgba(20,184,166,.15);border:1px solid rgba(20,184,166,.5);color:#5eead4;font:800 17px var(--mono,Consolas);display:flex;align-items:center;justify-content:center}' +
@@ -15181,21 +15219,9 @@ try { document.head.insertAdjacentHTML('beforeend', '<style id="fix154css">' +
   '#rp126card .rp154sw{display:flex;align-items:center;gap:8px;cursor:pointer}#rp126card .rp154sw input{display:none}' +
   '#rp126card .rp154sw i{position:relative;width:40px;height:22px;border-radius:999px;background:#334155;transition:background .2s}#rp126card .rp154sw i:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}' +
   '#rp126card .rp154sw input:checked+i{background:#14b8a6}#rp126card .rp154sw input:checked+i:after{left:21px}#rp126card .rp154sw b{font-size:13px;color:var(--muted)}' +
-  '#rp126card .rp154run{padding:18px;text-align:center;background:linear-gradient(160deg,rgba(20,184,166,.16),rgba(59,130,246,.10)),rgba(16,26,48,.84);border-color:rgba(20,184,166,.45)}' +
-  '#rp126card .rp154ring{--p154:0%;width:150px;height:150px;border-radius:50%;margin:2px auto 14px;background:conic-gradient(#14b8a6 0 var(--p154),rgba(148,163,184,.15) var(--p154) 100%);display:flex;align-items:center;justify-content:center}' +
-  '#rp126card .rp154ring>div{width:122px;height:122px;border-radius:50%;background:#0b1428;display:flex;flex-direction:column;align-items:center;justify-content:center}' +
-  '#rp126card .rp154ring b{font:800 26px var(--mono,Consolas);color:#fff}#rp126card .rp154ring small{color:var(--muted);font-size:11.5px}' +
-  '#rp126card .rp154go,#rp126card .rp154ghost{display:flex;justify-content:center;align-items:center;text-align:center}' +
+  '#rp126card .rp161run{display:flex;justify-content:flex-end}#rp126card .rp161run .rp154go{width:auto;min-width:300px;padding:12px 26px}' +   /* bản 5.90 fix161 */
+  '#rp126card .rp154go{display:flex;justify-content:center;align-items:center;text-align:center}' +
   '#rp126card .rp154go{width:100%;background:linear-gradient(90deg,#3b82f6,#14b8a6);border:0;color:#fff;font-weight:800;font-size:15px;padding:12px;border-radius:12px;box-shadow:0 6px 22px rgba(20,184,166,.32)}' +
-  '#rp126card .rp154ghost{margin-top:8px;width:100%;background:transparent;border:1px solid #334155;color:#cbd5e1;padding:8px;border-radius:10px;font-size:13px}' +
-  '#rp126card .rp154hist{padding:14px 16px}#rp126card .rp154hist h4{margin:0 0 6px;font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}' +
-  '#rp126card .rp154h{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #1e2a44;font-size:12.5px}#rp126card .rp154h:last-child{border:0}#rp126card .rp154h span{color:var(--muted)}' +
-  '#rp126card .rp154dot{width:9px;height:9px;border-radius:50%;background:#14b8a6;margin-top:5px;flex:none}#rp126card .rp154dot.bad{background:#ef4444}' +
-  '#rp126card .rp154wrap{align-items:stretch}#rp126card .rp154side{min-height:0}' +   /* bản 5.90 fix155: thẻ đại dương cao đúng bằng 3 bước */
-  '#rp126card .rp155tank{flex:1 1 auto;display:flex;flex-direction:column;overflow:hidden;padding:0;border-color:rgba(94,234,212,.5);box-shadow:0 0 0 1px rgba(20,184,166,.2),0 12px 34px rgba(8,47,73,.55)}' +
-  '#rp126card .rp160st{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:120px;padding:18px;text-align:center;background:linear-gradient(160deg,rgba(20,184,166,.14),rgba(59,130,246,.08))}' +   /* bản 5.90 fix160: bỏ bể cá */
-  '#rp126card .rp160st b{font:800 30px var(--mono,Consolas);color:#fff}#rp126card .rp160st small{color:var(--muted);font-size:12px}html.theme-light #rp126card .rp160st b{color:#0f172a}' +
-  '#rp126card .rp155ctrl{padding:14px 16px;background:rgba(8,18,38,.94);border-top:1px solid rgba(94,234,212,.25)}' +
   '@media (max-width:1250px){#rp126card .rp154wrap{grid-template-columns:minmax(0,1fr)}#rp126card .rp154tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}' +
   'html.theme-light #rp126card .rp154g{background:rgba(255,255,255,.95)}html.theme-light #rp126card .rp154row,html.theme-light #rp126card .rp154tile{background:#f1f5f9;border-color:#cbd5e1}html.theme-light #rp126card .rp154big,html.theme-light #rp126card .rp154in,html.theme-light #rp126card .rp154ring b{color:#0f172a}html.theme-light #rp126card .rp154ring>div{background:#fff}html.theme-light #rp126card .rp154in{background:#fff}' +
   '</style>'); } catch (e) { /* bỏ qua */ }
@@ -15213,7 +15239,7 @@ document.addEventListener('click', e => {
   if (t.closest('[data-rp126run]')) { e.preventDefault(); const ta = $('rp126links'); if (ta) rp126C().links = ta.value; save(); toast(rp126Start(null), 8000); setTimeout(rp126Render, 300); return; }
   if (t.closest('[data-rp126stop]')) { e.preventDefault(); if (rp126Live) { ti49Stop.add(rp126Live.key); ti32Say('Đang dừng Đăng lại từ trang cá nhân sau bước hiện tại...'); toast('Đang dừng sau bước hiện tại...'); } return; }   // bản 5.90 fix123
   if (t.closest('[data-rp126forget]')) { e.preventDefault(); if (!confirm('Quên danh sách bài đã lấy? Lần sau tool có thể lấy lại các bài cũ còn trong 72 giờ.')) return; rp126C().done = {}; save(); rp126Render(); return; }
-  const g = t.closest('[data-rp126go]'); if (g) { e.preventDefault(); openLink(g.dataset.rp126go); }
+
 });
 { const st122 = window.showTab; window.showTab = tab => { st122(tab); if (tab === 'dangcanhan') { try { rp126Render(); } catch (e) { console.error(e); } } }; }
 setTimeout(() => { try { rp126Render(); } catch (e) {} }, 0);
