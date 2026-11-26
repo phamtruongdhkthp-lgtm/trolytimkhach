@@ -15,3 +15,7 @@ port*/
 *.zip
 *.pdb
 node_modules/
+
+# máy chủ Cloudflare
+cloud/node_modules/
+cloud/.wrangler/

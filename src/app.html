@@ -1045,6 +1045,10 @@ html.theme-light .clk103d .lu,html.theme-light .clk103d .lu b{color:#7c3aed}
         <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg></span>
         <span class="nav-txt"><b id="navProduct">Cloud Server / VPS</b><small>Từ khóa, mẫu câu, dữ liệu</small></span>
       </button>
+      <button class="nav-item" id="nav166" type="button" style="margin-top:10px" title="Đăng nhập Google để đồng bộ dữ liệu giữa các máy và điều khiển tool trên web">
+        <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 18a5 5 0 1 1 .9-9.9A6 6 0 0 1 19 10a4 4 0 0 1 0 8z"/></svg></span>
+        <span class="nav-txt"><b>Đăng nhập Google</b><small>Mang dữ liệu sang máy khác, điều khiển từ web</small></span><span class="badge">Chưa</span>
+      </button>
     </nav>
   </div>
   <div class="side-foot">
@@ -1883,6 +1887,7 @@ async function saveNow() {
     const r = await api('/api/state/save', dbJson158(), { 'Content-Type': 'application/json' });
     if (!r.ok) { showBanner(r.error, 'save'); return false; }
     if (bannerKind === 'save') hideBanner();
+    try { cloudAfterSave166(); } catch (e) { /* bản 5.90 fix159 */ }
     return true;
   } catch (e) { return false; }
 }
@@ -1897,6 +1902,292 @@ function save() {
   saveTimer = setTimeout(saveNow, Math.max(300, 2500 - (Date.now() - saveLast144)));
 }
 let saveLast144 = 0;
+// ===== bản 5.90 fix159: ĐĂNG NHẬP GOOGLE + ĐỒNG BỘ giữa các máy qua máy chủ Milky Way (facebookmilkyway.phamtruong.pro.vn) =====
+// Đồng bộ NỘI DUNG theo từng mục: kho bài (kèm ảnh/video), nhóm, cụm nhóm, ngành (trừ ô cài đặt của ngành), khách, đối thủ, danh sách đã liên hệ.
+// KHÔNG đồng bộ cài đặt (db.settings, lịch đăng / Up / quét, Tiện ích, tài khoản Facebook...): mỗi máy giữ cài đặt gần nhất của nó.
+// Cài đặt của mỗi máy được gửi lên làm "bản chép" — máy mới đăng nhập lần đầu có thể chép 1 lần từ máy khác (anh chọn).
+const CL166_BASE = 'https://facebookmilkyway.phamtruong.pro.vn';
+const CL166_LOCAL = { group: ['lastOpened', 'lastScanned', 'lastFound', 'lastLeads', 'mem55'], prof: ['set59', 'cmt39', 'cmtAi39', 'cmtMedia39', 'dm80', 'offer27', 'sheet96', 'vpsOnly'], lead: ['sendQueued'] };
+const CL166_ARR = { post: () => (db.posts = db.posts || []), group: () => (db.groups = db.groups || []), cluster: () => (db.clusters = db.clusters || []), prof: () => profiles(), lead: () => (db.leads = db.leads || []), comp: () => (db.competitors = db.competitors || []) };
+const CL166_NOCOPY = ['cloud166', 'tgChat', 'tgWho', 'fbAccount', 'codexAccounts', 'codexActive', 'sdt158', 'wiped558', 'slim111At', 'bak112At', 'prune158', 'lastPostAcct72', 'scanOnceAcc28', 'scanPick28', 'scanAccsByProf55', 'scanAccByProf', 'lastWs71', 'ui590', 'lastPostCfg590', 'lastPost41'];
+const cl166 = { tok: '', machine: '', ws: null, wsTry: 0, busy: false, again: false, st: null, last: 0, err: '', pushT: null, n: 0, failed: new Set(), cfgs: {}, offered: false, statT: null };
+const cl166cfg = () => { db.settings = db.settings || {}; return (db.settings.cloud166 = db.settings.cloud166 || {}); };
+function cl166Hash(s) { let h = 5381, g = 7; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h = ((h << 5) + h + c) | 0; g = (Math.imul(g, 31) + c) | 0; } return (h >>> 0).toString(36) + (g >>> 0).toString(36) + s.length.toString(36); }
+async function cl166Api(path, body) {
+  let r;
+  try { r = await fetch(CL166_BASE + path, { method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + cl166.tok, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined }); }
+  catch (e) { throw new Error('Không kết nối được máy chủ đồng bộ (mạng?).'); }
+  const j = await r.json().catch(() => ({ ok: false, error: 'Máy chủ trả lời lạ (' + r.status + ')' }));
+  if (r.status === 401) { const e = new Error('Phiên đăng nhập đã hết — bấm ☁ để đăng nhập Google lại.'); e.auth = true; throw e; }
+  if (!j.ok) throw new Error(j.error || 'Lỗi máy chủ đồng bộ');
+  return j;
+}
+async function cl166LoadSt() {
+  if (cl166.st) return cl166.st;
+  const r = await api('/api/side158', '', { 'X-Name': 'cloud', 'X-Op': 'get' }).catch(() => null);
+  let o = null; try { o = r && r.ok && r.text ? JSON.parse(r.text) : null; } catch (e) { o = null; }
+  cl166.st = o && o.seen && typeof o.seen === 'object' ? o : { rev: 0, seen: {} };
+  return cl166.st;
+}
+async function cl166SaveSt() { if (cl166.st) await api('/api/side158', JSON.stringify(cl166.st), { 'X-Name': 'cloud', 'X-Op': 'save', 'Content-Type': 'application/json' }).catch(() => {}); }
+function cl166Proj(k, x) {
+  if (k === 'ct') return { v: x };
+  const o = {}, loc = CL166_LOCAL[k] || [];
+  for (const key of Object.keys(x)) { if (key[0] === '_' || loc.includes(key)) continue; o[key] = x[key]; }
+  if (k === 'post') o.files = (x.files || []).map(f => ({ sha: (f && f.sha) || null, name: (f && f.name) || '', size: (f && f.size) || 0 }));
+  return o;
+}
+function cl166CfgItem() {
+  const c = cl166cfg(), s = {};
+  for (const k of Object.keys(db.settings || {})) if (!CL166_NOCOPY.includes(k)) s[k] = db.settings[k];
+  const prof = {}; for (const p of profiles()) { const o = {}; for (const k of CL166_LOCAL.prof) if (k in p) o[k] = p[k]; prof[p.id] = o; }
+  return { name: c.name || cl166.machine || 'Máy tính', settings: s, prof };
+}
+function cl166Items() {
+  const out = [];
+  for (const k of Object.keys(CL166_ARR)) for (const x of CL166_ARR[k]()) if (x && x.id != null && String(x.id).length <= 500) out.push({ k, id: String(x.id), x });
+  for (const key of Object.keys(db.contacted || {})) if (key.length <= 500) out.push({ k: 'ct', id: key, x: db.contacted[key] });
+  return out;
+}
+// tải ảnh/video của bài lên máy chủ (file chưa có mã sha)
+async function cl166PostFiles(p) {
+  let ch = false;
+  for (let i = 0; i < (p.files || []).length; i++) {
+    const f = p.files[i]; if (!f || f.sha || !f.path || cl166.failed.has(f.path)) continue;
+    const r = await api('/api/cloud166', '', { 'X-Op': 'up', 'X-Post': String(p.id), 'X-I': String(i) }).catch(e => ({ ok: false, error: e.message }));
+    if (r && r.ok && r.sha && r.path === f.path) { f.sha = r.sha; ch = true; }
+    else { cl166.failed.add(f.path); addLog('dulieu', 'Đồng bộ: chưa tải lên được file "' + (f.name || f.path) + '" của bài ' + (p.name || p.id) + ' — ' + ((r && r.error) || 'lỗi') + '. Máy khác sẽ thiếu file này.', true); }
+  }
+  return ch;
+}
+async function cl166Push() {
+  const st = await cl166LoadSt(), dev = cl166cfg().dev, ch = [], present = new Set();
+  let filesCh = false;
+  for (const it of cl166Items()) {
+    const key = it.k + '|' + it.id; present.add(key);
+    if (it.k === 'post' && await cl166PostFiles(it.x)) filesCh = true;
+    const d = cl166Proj(it.k, it.x), h = cl166Hash(JSON.stringify(d));
+    if (st.seen[key] !== h) ch.push({ k: it.k, id: it.id, d, h });
+  }
+  if (filesCh) save();
+  if (dev) { const d = cl166CfgItem(), h = cl166Hash(JSON.stringify(d)), key = 'cfg|' + dev; present.add(key); if (st.seen[key] !== h) ch.push({ k: 'cfg', id: dev, d: { ...d, at: Date.now() }, h }); }
+  for (const key of Object.keys(st.seen)) if (!present.has(key) && !key.startsWith('cfg|')) { const i = key.indexOf('|'); ch.push({ k: key.slice(0, i), id: key.slice(i + 1), d: null, h: null }); }
+  for (let i = 0; i < ch.length; i += 150) {
+    const b = ch.slice(i, i + 150);
+    await cl166Api('/api/sync/push', { items: b.map(x => ({ k: x.k, id: x.id, d: x.d })) });
+    for (const x of b) { const key = x.k + '|' + x.id; if (x.h) st.seen[key] = x.h; else delete st.seen[key]; }
+    if (ch.length > 150) cl166Pill('Đang gửi lên ' + Math.min(i + 150, ch.length) + '/' + ch.length + '…');
+  }
+  if (ch.length) { cl166.n += ch.length; await cl166SaveSt(); }
+  return ch.length;
+}
+async function cl166DownFiles(files, old) {
+  const out = [];
+  for (const f of files || []) {
+    if (!f) continue;
+    const o = (old || []).find(x => x && x.sha && x.sha === f.sha && x.path);
+    if (o) { out.push({ ...o, name: f.name || o.name, size: f.size || o.size }); continue; }
+    if (!f.sha) { out.push({ path: '', name: f.name || '', size: f.size || 0 }); continue; }
+    const r = await api('/api/cloud166', '', { 'X-Op': 'down', 'X-Sha': f.sha, 'X-Name': encodeURIComponent(f.name || 'file') }).catch(e => ({ ok: false, error: e.message }));
+    if (r && r.ok) out.push({ path: r.path, name: f.name || '', size: f.size || r.size || 0, sha: f.sha });
+    else { out.push({ path: '', name: f.name || '', size: f.size || 0, sha: f.sha }); addLog('dulieu', 'Đồng bộ: chưa tải về được file "' + (f.name || f.sha) + '" — ' + ((r && r.error) || 'lỗi'), true); }
+  }
+  return out;
+}
+async function cl166Apply(it) {
+  const st = cl166.st, key = it.k + '|' + it.id;
+  if (it.k === 'ct') {
+    db.contacted = db.contacted || {};
+    if (it.del || !it.d) { if (!(it.id in db.contacted)) return false; delete db.contacted[it.id]; delete st.seen[key]; return true; }
+    db.contacted[it.id] = it.d.v; st.seen[key] = cl166Hash(JSON.stringify(cl166Proj('ct', it.d.v))); return true;
+  }
+  const arr = CL166_ARR[it.k] ? CL166_ARR[it.k]() : null; if (!arr) return false;
+  const i = arr.findIndex(x => x && String(x.id) === it.id);
+  if (it.del || !it.d) {
+    delete st.seen[key];
+    if (i < 0 || (it.k === 'prof' && arr.length <= 1)) return false;
+    arr.splice(i, 1); return true;
+  }
+  const d = it.d;
+  if (it.k === 'post') d.files = await cl166DownFiles(d.files, i >= 0 ? arr[i].files : []);
+  let x;
+  if (i >= 0) {
+    x = arr[i]; const keep = {};
+    for (const k2 of CL166_LOCAL[it.k] || []) if (k2 in x) keep[k2] = x[k2];
+    for (const k2 of Object.keys(x)) if (k2[0] !== '_') delete x[k2];
+    Object.assign(x, d, keep);
+  } else { x = d; arr.push(x); }
+  st.seen[key] = cl166Hash(JSON.stringify(cl166Proj(it.k, x)));
+  return true;
+}
+async function cl166Pull() {
+  const st = await cl166LoadSt(), dev = cl166cfg().dev; let n = 0;
+  for (let guard = 0; guard < 500; guard++) {
+    const r = await cl166Api('/api/sync/pull?since=' + (st.rev || 0) + '&limit=400');
+    for (const it of r.items || []) {
+      if (it.k === 'cfg') { if (it.id !== dev && it.d) cl166.cfgs[it.id] = it.d; else if (it.del) delete cl166.cfgs[it.id]; continue; }
+      if (it.by && it.by === dev && (it.k + '|' + it.id) in st.seen) continue;   // của chính máy này gửi lên
+      if (await cl166Apply(it)) n++;
+    }
+    st.rev = r.rev;
+    if (r.more) cl166Pill('Đang tải về… (' + (st.rev || 0) + '/' + (r.head || '?') + ')'); else break;
+  }
+  await cl166SaveSt();
+  if (n) {
+    save(); try { updateCount(); } catch (e) {}
+    try { cl166Rerender(); } catch (e) { console.error(e); }
+    addLog('dulieu', 'Đồng bộ: nhận ' + n + ' thay đổi từ máy khác / dashboard.');
+  }
+  return n;
+}
+function cl166Rerender() {
+  const t = currentTab;
+  if (t === 'tongquan') renderOverview();
+  else if (t === 'nhom') { renderGroups(); }
+  else if (t === 'khach') renderLeads();
+  else if (t === 'theodoi') renderTrack();
+  else if (t === 'profile') renderProfiles();
+  else if (t === 'caidat') { renderProfBar(); renderCompetitors(); }
+  else if (POSTF.includes(t)) renderPostTab(t);
+}
+async function cl166Sync(why) {
+  if (!cl166.tok || LANE) return;
+  if (cl166.busy) { cl166.again = true; return; }
+  cl166.busy = true; cl166Pill('Đang đồng bộ…');
+  let first = false;
+  try {
+    const st = await cl166LoadSt(); first = !st.rev;
+    if (first) {
+      await cl166Pull();
+      // máy mới cài tự tạo cụm trống mặc định — đã có cụm của máy khác cùng ngành thì bỏ cụm trống đó, không đẩy lên làm các máy khác thừa cụm
+      const C = db.clusters || [];
+      for (let i = C.length - 1; i >= 0; i--) { const c = C[i]; if (!(c.gids || []).length && !(('cluster|' + c.id) in st.seen) && C.some(o => o !== c && o.prof === c.prof && ('cluster|' + o.id) in st.seen)) C.splice(i, 1); }
+      await cl166Push();
+    } else { await cl166Push(); await cl166Pull(); }
+    cl166.last = Date.now(); cl166.err = '';
+  } catch (e) {
+    cl166.err = e.message || String(e);
+    if (e.auth) { await cl166Logout(true); showBanner('Đồng bộ: ' + cl166.err, 'cloud'); }
+  } finally {
+    cl166.busy = false; cl166Pill();
+    if (cl166.again) { cl166.again = false; setTimeout(() => cl166Sync('again'), 1500); }
+  }
+  if (first && !cl166.err) { addLog('dulieu', 'Đồng bộ lần đầu xong: dữ liệu máy này đã lên máy chủ, dữ liệu máy khác đã về máy này.'); cl166OfferCopy(); }
+}
+function cloudAfterSave166() { if (!cl166.tok || LANE || cl166.pushT) return; cl166.pushT = setTimeout(() => { cl166.pushT = null; cl166Sync('save'); }, 8000); }
+// ---- kết nối trực tiếp: báo có dữ liệu mới, gửi trạng thái máy, nhận lệnh từ dashboard ----
+function cl166Ws() {
+  if (!cl166.tok || LANE) return;
+  try { if (cl166.ws) cl166.ws.close(); } catch (e) {}
+  let ws; try { ws = new WebSocket(CL166_BASE.replace('https://', 'wss://') + '/api/ws?token=' + encodeURIComponent(cl166.tok)); } catch (e) { return; }
+  cl166.ws = ws;
+  ws.onopen = () => { cl166.wsTry = 0; cl166Status(); cl166Pill(); };
+  ws.onclose = () => { if (cl166.ws === ws) { cl166.ws = null; cl166Pill(); if (cl166.tok) setTimeout(cl166Ws, Math.min(60000, 2000 * Math.pow(2, cl166.wsTry++))); } };
+  ws.onmessage = async e => {
+    if (e.data === 'pong') return;
+    let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+    if (m.t === 'rev') { clearTimeout(cl166.revT); cl166.revT = setTimeout(() => cl166Sync('rev'), 1200); }
+    else if (m.t === 'cmd' && m.text) { addLog('agent', 'Dashboard (' + (m.by || '?') + '): ' + m.text.slice(0, 120)); try { await agentAsk(m.text, 'web'); } catch (x) { cl166Reply('tool', 'Lỗi: ' + x.message); } setTimeout(cl166Status, 1500); }
+    else if (m.t === 'act' && m.act) { try { await handleAct41(m.act, 'web'); } catch (x) { cl166Reply('tool', 'Lỗi: ' + x.message); } setTimeout(cl166Status, 1500); }
+    else if (m.t === 'logout') { await cl166Logout(true); showBanner('Máy này đã được đăng xuất khỏi đồng bộ (trên dashboard).', 'cloud'); }
+  };
+}
+function cl166Reply(who, text, btns) { const ws = cl166.ws; if (ws && ws.readyState === 1) try { ws.send(JSON.stringify({ t: 'reply', who, text: String(text || ''), btns: btns || null })); } catch (e) {} }
+function cl166Status() {
+  const ws = cl166.ws; if (!ws || ws.readyState !== 1) return;
+  let text = ''; try { text = statusText41(); } catch (e) { text = 'Tool đang mở.'; }
+  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix159', text, sync: cl166.last } })); } catch (e) {}
+}
+// ---- đăng nhập / đăng xuất ----
+async function cl166Login() {
+  const c = cl166cfg(); if (!c.dev) { c.dev = (uid() + uid()).replace(/[^A-Za-z0-9]/g, ''); save(); }
+  const tg = await api('/api/cloud166', '', { 'X-Op': 'tok-get' }).catch(() => ({})); cl166.machine = (tg && tg.machine) || cl166.machine;
+  let r; try { r = await fetch(CL166_BASE + '/api/device/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: c.name || cl166.machine || 'Máy tính', dev: c.dev }) }).then(x => x.json()); }
+  catch (e) { toast('Không kết nối được máy chủ đồng bộ. Kiểm tra mạng rồi thử lại.'); return; }
+  if (!r || !r.ok) { toast((r && r.error) || 'Máy chủ đồng bộ lỗi.'); return; }
+  await api('/api/open', r.url).catch(() => {});
+  const box = cl166Modal('<b style="font-size:16px">☁ Đăng nhập bằng Google</b><p style="margin:10px 0">Trình duyệt vừa mở trang đăng nhập. Anh chọn tài khoản Google, rồi bấm <b>Cho phép</b> cho máy <b>' + esc(c.name || cl166.machine || 'này') + '</b>.</p><p class="muted" style="font-size:13px">Mã máy: <b>' + esc(r.code) + '</b> · chờ tối đa 15 phút. Trình duyệt không mở? <a href="#" data-cl166open>Bấm để mở lại</a>.</p><p data-cl166st class="muted" style="font-size:13px">Đang chờ anh đăng nhập…</p><div style="display:flex;justify-content:flex-end"><button class="btn" data-cl166x>Huỷ</button></div>');
+  let stop = false; box.querySelector('[data-cl166x]').onclick = () => { stop = true; box.remove(); };
+  box.querySelector('[data-cl166open]').onclick = e => { e.preventDefault(); api('/api/open', r.url).catch(() => {}); };
+  const t0 = Date.now();
+  while (!stop && Date.now() - t0 < 900e3) {
+    await new Promise(x => setTimeout(x, 3000)); if (stop) return;
+    let p; try { p = await fetch(CL166_BASE + '/api/device/poll', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ poll: r.poll }) }).then(x => x.json()); } catch (e) { continue; }
+    if (p && p.token) {
+      const w = await api('/api/cloud166', p.token, { 'X-Op': 'tok-set' }).catch(e => ({ ok: false, error: e.message }));
+      if (!w.ok) { box.querySelector('[data-cl166st]').textContent = 'Không lưu được phiên đăng nhập: ' + w.error; return; }
+      cl166.tok = p.token; c.email = p.email; c.name = p.name || c.name; c.on = 1; c.at = Date.now(); save();
+      box.remove(); toast('Đã đăng nhập ' + p.email + ' — đang đồng bộ dữ liệu…');
+      addLog('dulieu', 'Đăng nhập đồng bộ bằng Google: ' + p.email + ' (máy ' + (c.name || '') + ').');
+      cl166Start(); return;
+    }
+    if (p && p.gone) { box.querySelector('[data-cl166st]').textContent = p.error || 'Mã hết hạn, bấm đăng nhập lại.'; return; }
+  }
+  if (!stop) box.querySelector('[data-cl166st]').textContent = 'Hết 15 phút chờ, bấm Huỷ rồi đăng nhập lại.';
+}
+async function cl166Logout(silent) {
+  if (!silent && cl166.tok) await fetch(CL166_BASE + '/api/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + cl166.tok } }).catch(() => {});
+  cl166.tok = ''; await api('/api/cloud166', '', { 'X-Op': 'tok-del' }).catch(() => {});
+  try { if (cl166.ws) cl166.ws.close(); } catch (e) {} cl166.ws = null;
+  const c = cl166cfg(); c.on = 0; save(); cl166Pill();
+  if (!silent) addLog('dulieu', 'Đã đăng xuất đồng bộ trên máy này (dữ liệu trên máy giữ nguyên).');
+}
+function cl166Start() { cl166Pill(); cl166Sync('start'); cl166Ws(); clearInterval(cl166.statT); cl166.statT = setInterval(() => { cl166Status(); try { cl166.ws && cl166.ws.readyState === 1 && cl166.ws.send('ping'); } catch (e) {} }, 60000); clearInterval(cl166.syncT); cl166.syncT = setInterval(() => cl166Sync('timer'), 300000); }
+async function cloudBoot166() {
+  if (LANE || !DESKTOP) return;
+  cl166Pill();
+  const tg = await api('/api/cloud166', '', { 'X-Op': 'tok-get' }).catch(() => null);
+  if (tg && tg.ok) { cl166.machine = tg.machine || ''; if (tg.tok) { cl166.tok = tg.tok; cl166Start(); } }
+  cl166Pill();
+}
+// ---- chép cài đặt từ máy khác (1 lần, khi máy này mới đăng nhập) ----
+function cl166OfferCopy() {
+  if (cl166.offered) return; cl166.offered = true;
+  const L = Object.entries(cl166.cfgs).filter(([, d]) => d && d.settings).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
+  if (!L.length) return;
+  const box = cl166Modal('<b style="font-size:16px">Chép cài đặt từ máy khác?</b><p style="margin:10px 0">Dữ liệu (kho bài, nhóm, khách…) đã đồng bộ xong. <b>Cài đặt</b> thì mỗi máy giữ riêng. Anh có muốn chép cài đặt của máy khác sang máy này <b>một lần</b> không? (Lịch đăng bài / Up, tài khoản Facebook vẫn cài riêng trên máy này.)</p><div style="display:grid;gap:8px">' +
+    L.map(([id, d]) => '<button class="btn" data-cl166cp="' + esc(id) + '">Chép từ máy <b>' + esc(d.name || id) + '</b> <span class="muted" style="font-size:12px">· ' + (d.at ? fmtTime(d.at) : '') + '</span></button>').join('') +
+    '<button class="btn pri" data-cl166x>Không, giữ cài đặt của máy này</button></div>');
+  box.querySelector('[data-cl166x]').onclick = () => box.remove();
+  box.querySelectorAll('[data-cl166cp]').forEach(b => b.onclick = () => { cl166CopyFrom(b.dataset.cl166cp); box.remove(); });
+}
+function cl166CopyFrom(id) {
+  const d = cl166.cfgs[id]; if (!d || !d.settings) return;
+  for (const k of Object.keys(d.settings)) if (!CL166_NOCOPY.includes(k)) db.settings[k] = d.settings[k];
+  for (const p of profiles()) { const o = d.prof && d.prof[p.id]; if (o) for (const k of CL166_LOCAL.prof) if (k in o) p[k] = o[k]; }
+  save(); toast('Đã chép cài đặt từ máy ' + (d.name || id) + '.'); addLog('dulieu', 'Chép cài đặt từ máy ' + (d.name || id) + ' (1 lần). Từ giờ cài đặt máy này độc lập.');
+  try { showTab(currentTab); } catch (e) {}
+}
+// ---- giao diện: nút ☁ ở menu trái + hộp thông tin ----
+function cl166Modal(html) {
+  const w = document.createElement('div');
+  w.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(3,6,15,.6);display:grid;place-items:center;padding:16px';
+  w.innerHTML = '<div style="width:min(460px,100%);background:var(--card);color:var(--ink);border:1px solid var(--line2);border-left:4px solid #14b8a6;border-radius:12px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.45);line-height:1.5">' + html + '</div>';
+  document.body.appendChild(w); return w;
+}
+function cl166Pill(msg) {
+  const b = $('nav166'); if (!b) return;
+  const c = (db && db.settings && db.settings.cloud166) || {}, on = !!cl166.tok;
+  const live = cl166.ws && cl166.ws.readyState === 1;
+  b.querySelector('b').textContent = on ? 'Đồng bộ: ' + (c.email || 'đã đăng nhập') : 'Đăng nhập Google';
+  b.querySelector('small').textContent = msg || (!on ? 'Mang dữ liệu sang máy khác, điều khiển từ web' : cl166.err ? '⚠ ' + cl166.err.slice(0, 60) : cl166.busy ? 'Đang đồng bộ…' : cl166.last ? 'Đồng bộ lúc ' + new Date(cl166.last).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + (live ? ' · trực tiếp' : '') : 'Đang kết nối…');
+  b.querySelector('.badge').textContent = on ? (cl166.err ? 'Lỗi' : live ? '●' : '○') : 'Chưa';
+  b.querySelector('.badge').style.color = on && !cl166.err && live ? '#14b8a6' : '';
+}
+async function cl166Menu() {
+  if (!DESKTOP) { toast('Chỉ dùng được trong bản .exe.'); return; }
+  if (!cl166.tok) { cl166Login(); return; }
+  const c = cl166cfg(), st = await cl166LoadSt();
+  const box = cl166Modal('<b style="font-size:16px">☁ Đồng bộ & dashboard</b><div style="margin:10px 0;display:grid;gap:4px;font-size:14px"><div>Tài khoản: <b>' + esc(c.email || '') + '</b></div><div>Máy này: <b>' + esc(c.name || cl166.machine || '') + '</b></div><div>Lần đồng bộ gần nhất: ' + (cl166.last ? fmtTime(cl166.last) : 'chưa') + (cl166.err ? ' · <span style="color:var(--bad)">' + esc(cl166.err) + '</span>' : '') + '</div><div class="muted" style="font-size:13px">' + Object.keys(st.seen || {}).length + ' mục đã đồng bộ · kết nối trực tiếp: ' + (cl166.ws && cl166.ws.readyState === 1 ? 'có' : 'không') + '</div></div><p class="muted" style="font-size:13px;margin:0 0 12px">Đồng bộ: kho bài, nhóm, cụm, ngành, khách, đối thủ. Cài đặt, lịch đăng / Up, tài khoản Facebook ở lại từng máy.</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn" data-a="web">Mở dashboard</button><button class="btn" data-a="sync">Đồng bộ ngay</button><button class="btn" data-a="out">Đăng xuất</button><button class="btn pri" data-a="x">Đóng</button></div>');
+  box.onclick = async e => {
+    const a = e.target.closest('[data-a]'); if (!a) return; const k = a.dataset.a;
+    if (k === 'web') api('/api/open', CL166_BASE + '/').catch(() => {});
+    if (k === 'sync') { box.remove(); await cl166Sync('manual'); toast(cl166.err ? 'Đồng bộ lỗi: ' + cl166.err : 'Đã đồng bộ.'); return; }
+    if (k === 'out') { box.remove(); if (await ask('Đăng xuất đồng bộ trên máy này? Dữ liệu trên máy giữ nguyên, chỉ ngừng gửi / nhận với máy khác.', { ok: 'Đăng xuất' })) { await cl166Logout(false); toast('Đã đăng xuất đồng bộ.'); } return; }
+    box.remove();
+  };
+}
+{ const b166 = document.getElementById('nav166'); if (b166) b166.onclick = () => cl166Menu(); }
 
 /* ---------- tiện ích chữ ---------- */
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
@@ -3377,7 +3668,7 @@ function logLineText(x) {
 }
 function allLogText() {
   const L = db.logs || [];
-  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix158)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
+  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix159)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
     '-----\n' + L.map(logLineText).join('\n');
 }
 function showLogTextFallback() {
@@ -3432,7 +3723,7 @@ $('logBody').addEventListener('click', async e => {
     const dk = cpd.dataset.logdaycopy, items = (db.logs || []).filter(x => new Date(x.t).toDateString() === dk);
     if (!items.length) { toast('Ngày này không còn dòng nào.'); return; }
     const d0 = new Date(items[0].t);
-    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix158)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
+    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix159)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
     if (await copy(txt)) toast('Đã sao chép nhật ký ngày ' + d0.toLocaleDateString('vi-VN') + ' (' + items.length + ' dòng).'); else toast('Chưa sao chép được, anh thử lại.');
     return;
   }
@@ -7862,6 +8153,7 @@ $('btnWipe').onclick = async () => {
   // bản 4.4: luồng chạy của tài khoản phụ: dùng chung dữ liệu với cửa sổ chính, không tự nạp / lưu, không chạy Telegram / lịch đăng bài
   if (LANE) { if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r)); try { await laneBoot44(); } catch (e) { console.error(e); } return; }
   try { await load(); } catch (e) { /* lỗi đã hiện trên thanh báo */ }
+  setTimeout(() => { cloudBoot166().catch(e => console.error(e)); }, 4000);   // bản 5.90 fix159: đồng bộ (chỉ cửa sổ chính)
   try { migrateProfiles(db); } catch (e) { /* máy mới cài: tạo hồ sơ đầu tiên + hồ sơ đang xem */ }
   try { purgeSelfCompetitors(); for (const l of db.leads || []) delete l.sendQueued; migrateContacted44(); seedContacted42(); } catch (e) { /* bỏ qua */ }
   try { migrateOffer27(); } catch (e) { console.error(e); }   // bản 5.90 fix27: câu ưu đãi MIỄN PHÍ cho hồ sơ Cloud Server, bỏ luật chỉ-nhắn-riêng (1 lần)
@@ -10918,6 +11210,7 @@ const TOOL_GUIDE42 = 'CÁCH TOOL HOẠT ĐỘNG (chỉ anh đúng tên mục, KH
   '- (bản fix156) Kết bạn với khách: các tài khoản ĐƯỢC mời trùng 1 người (mỗi tài khoản chỉ bỏ qua người chính nó đã mời); danh sách thành viên nhóm cuộn sâu hơn (đếm theo số người, thu gọn hàng đã lướt cho trang nhẹ, Facebook chưa tải thì đẩy lại tới 10 lần), lần sau lướt nhanh qua số người đã xét.\n' +
   '- (bản fix157) Up bài / Đẩy bài: chỉ bình luận trong KHUNG BÀI của mình (cửa sổ bài hoặc trang 1 bài); trước đây link bài mở thành cửa sổ nổi đè lên bảng tin làm tool bình luận nhầm vào bài người khác phía sau. Không thấy ô bình luận trong khung bài thì bỏ lượt và lưu mẫu trang.\n' +
   '- (bản fix158) Tool nhẹ hơn: Chrome của tài khoản rảnh 10 phút thì trang chính về trang nhẹ, rảnh 30 phút thì tạm đóng, có việc tool tự mở lại (không đụng Chrome đang hiện trên màn hình hoặc đang ở trang xác minh); tab Up / Đẩy bài / Kết bạn / Tham gia nhóm / Tìm nhóm / Quét tương tác không tải ảnh, video (đăng bài, Nuôi tài khoản, Bình luận nhóm vẫn tải); Tra SĐT lưu file riêng sdt158.json; mỗi ngày dọn chỉ mục link cũ và Up của bài tắt quá 14 ngày; sao lưu giữ 5 bản mới nhất.\n' +
+  '- (bản fix159) Đăng nhập Google + đồng bộ: nút "Đăng nhập Google" cuối menu trái. Đăng nhập rồi thì kho bài (kèm ảnh/video), nhóm, cụm, ngành, khách, đối thủ tự đồng bộ giữa các máy (máy A thêm bài, máy B có ngay). Cài đặt, lịch đăng / Up, tài khoản Facebook ở lại từng máy; máy mới đăng nhập lần đầu được hỏi có chép cài đặt từ máy khác 1 lần không. Dashboard web: https://facebookmilkyway.phamtruong.pro.vn (số liệu, khách, kho bài, nhóm, điều khiển tool bằng nút hoặc nhắn như Telegram). Lệnh dong_bo.\n' +
   '- Mã PIN Messenger (mục "Tài khoản" > Mã PIN Messenger): anh lưu mã PIN của từng tài khoản 1 lần, mã hoá trên máy; khi gửi tin mà Messenger hỏi PIN thì tool tự nhập 1 lần, sai thì dừng và báo anh, không thử lại. Mã PIN KHÔNG bao giờ nhận qua tin nhắn.\n' +
   '- Anh điều khiển tool bằng tin nhắn Telegram, nói chuyện tự nhiên với trợ lý như với người (không có lệnh nào phải nhớ). Việc an toàn trợ lý làm luôn; việc lộ ra Facebook / đụng khách thì trợ lý hỏi anh 1 câu trước.\n';
 const chat41 = () => (db.chat = db.chat || []);
@@ -10928,6 +11221,7 @@ function chatPush(who, text, src, btns) {
   save(); renderChat41();
   const _cb548 = $('chatBox'); if (_cb548 && _cb548.hidden && who !== 'me') { const _dot548 = $('chatDot'); if (_dot548) _dot548.hidden = false; }  // 5.48: khung chat da go o 5.0, agent Telegram van dung chatPush nen phai null-safe
   if (src === 'tg' && who !== 'me') tgSend(text, btns && btns.map(b => ({ text: b.label, data: b.act })));
+  if (src === 'web' && who !== 'me' && typeof cl166Reply === 'function') cl166Reply(who, text, btns);   // bản 5.90 fix159: trả lời lệnh từ dashboard
   return m;
 }
 function renderChat41() {
@@ -10990,7 +11284,8 @@ const CMD41 = {
   chay_tiep_chien_dich: { mo_ta: 'Chạy tiếp chiến dịch. tham_so: {ten: "..."}', outward: true, run: async a => campBulk41(a.ten, 'run') },
   chay_chien_dich: { mo_ta: 'Chạy chiến dịch theo số trong /chiendich hoặc theo tên/ngày. tham_so: {so: số} hoặc {ten: "tên hoặc ngày, ví dụ 25/10"} — CHỈ dùng lệnh này để chạy chiến dịch (kể cả chiến dịch đã dừng); không dùng chay_tiep_chien_dich cho chiến dịch đã dừng. paused thì chạy tiếp, stopped thì xếp lại lịch các bài xếp lại được (bài đã đăng giữ nguyên, không đăng trùng), running thì báo đang chạy, done thì báo đã xong. Trùng nhiều chiến dịch thì hỏi lại, không đoán; không khớp thì báo không thấy, không tự tạo chiến dịch mới.', outward: true, run: async a => { const C = camps41(); let c = null; if (a && a.so !== undefined && a.so !== null && String(a.so) !== '') { c = findCampByNum41(a.so); if (!c) return 'Không thấy chiến dịch số ' + a.so + ' trong /chiendich.'; if (a.ten && !norm(c.name).includes(norm(a.ten))) return 'Chiến dịch số ' + a.so + ' là "' + c.name + '", không khớp tên "' + a.ten + '". Nhắn /chiendich rồi chọn lại số cho đúng.'; } else if (a && a.ten) { const matches = findCampsByName41(a.ten); if (!matches.length) return 'Không thấy chiến dịch nào khớp "' + a.ten + '". Nhắn /chiendich rồi nhắn /chay <số> để chọn.'; if (matches.length > 1) return 'Có ' + matches.length + ' chiến dịch khớp "' + a.ten + '":\n' + matches.map(m => campLine41(m, C.indexOf(m))).join('\n') + '\nAnh nhắn lại /chay <số> để chọn đúng 1 chiến dịch.'; c = matches[0]; } else return 'Chưa rõ chạy chiến dịch nào. Nhắn /chiendich rồi nhắn /chay <số>, hoặc nhắn tên/ngày của chiến dịch.'; if (c.status === 'running') return 'Chiến dịch "' + c.name + '" đang chạy rồi, không chạy trùng.'; if (c.status === 'done') return 'Chiến dịch "' + c.name + '" đã xong. Muốn đăng lại thì mở trang Đăng bài, bật công tắc ở bài trong Kho.'; if (c.status === 'paused') { const n = (c.items || []).filter(x => x.status === 'pending').length; campAct41(c.id, 'run'); return 'Đã chạy tiếp chiến dịch "' + c.name + '" (tạm dừng -> đang chạy): xếp lại ' + n + ' bài chờ, bài đã đăng giữ nguyên.'; } if (c.status === 'stopped') { const n = campReplanCount41(c); campAct41(c.id, 'replan'); return 'Đã chạy lại chiến dịch "' + c.name + '" (đã dừng -> đang chạy): xếp lại ' + n + ' bài (chờ / bỏ qua / lỗi thiếu file), bài đã đăng giữ nguyên, không đăng trùng.'; } return 'Chiến dịch "' + c.name + '" đang ở trạng thái ' + campStatusVN41(c.status) + ', chưa chạy được.'; } },
   liet_ke_kho: { mo_ta: 'Liệt kê bài trong Kho bài viết. tham_so: {so_luong: Số}', run: async a => { const P = posts41(); const L = P.map((p, i) => (i + 1) + '. ' + (p.text || '').slice(0, 80) + ((p.files || []).length ? ' (' + p.files.length + ' file)' : '')); return L.length ? L.slice(-(a.so_luong || 10)).join('\n') : 'Kho chưa có bài nào.'; } },
-  trang_thai_chien_dich: { mo_ta: 'Liệt kê trạng thái chiến dịch đăng bài, đánh số theo thứ tự (dùng số này cho /chay). tham_so: {}', run: async a => { const C = camps41(); return C.length ? C.map((c, i) => campLine41(c, i)).join('\n') : 'Chưa có chiến dịch nào.'; } }
+  trang_thai_chien_dich: { mo_ta: 'Liệt kê trạng thái chiến dịch đăng bài, đánh số theo thứ tự (dùng số này cho /chay). tham_so: {}', run: async a => { const C = camps41(); return C.length ? C.map((c, i) => campLine41(c, i)).join('\n') : 'Chưa có chiến dịch nào.'; } },
+  dong_bo: { mo_ta: 'Đồng bộ dữ liệu (kho bài, nhóm, khách...) với các máy khác qua tài khoản Google, hoặc xem tình trạng đồng bộ. tham_so: {}', run: async () => { if (!cl166.tok) return 'Máy này chưa đăng nhập đồng bộ. Anh bấm "Đăng nhập Google" ở cuối menu trái của tool.'; await cl166Sync('agent'); return cl166.err ? 'Đồng bộ lỗi: ' + cl166.err : 'Đã đồng bộ xong (' + (cl166cfg().email || '') + '). Dashboard: ' + CL166_BASE; } },
 };
 function statusText41() {
   const c = agentCtx41();

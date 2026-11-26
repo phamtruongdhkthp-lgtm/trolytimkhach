@@ -773,6 +773,12 @@ internal static class App
 				}
 				switch (text2)
 				{
+				case "/api/cloud166":   // bản 5.90 fix159: đăng nhập Google + đồng bộ (phiên DPAPI, tải ảnh bài lên / về)
+				{
+					dictionary.TryGetValue("X-Op", out var op166);
+					SendJson(stream, Cloud166.Handle(op166, dictionary, array5, DataDir, StateFile, fileLock));
+					break;
+				}
 				case "/api/side158":   // bản 5.90 fix158: file dữ liệu phụ (Tra SĐT) — đọc / ghi riêng, không nằm trong data.json
 				{
 					dictionary.TryGetValue("X-Name", out var n158);
@@ -2715,7 +2721,7 @@ internal static class App
 	// bản 5.90 fix111: tự dọn mẫu trang chẩn đoán (diag-*.html) và bản sao lưu cũ hơn 30 ngày (luôn giữ 5 bản sao lưu mới nhất)
 	private static Dictionary<string, object> Side158(string name, string op, byte[] body)
 	{
-		if (name != "sdt") return Fail("Tên file không hợp lệ.");
+		if (name != "sdt" && name != "cloud") return Fail("Tên file không hợp lệ.");   // fix159: cloud158.json = trạng thái đồng bộ
 		string f = Path.Combine(DataDir, name + "158.json");
 		try
 		{

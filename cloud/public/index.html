@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Milky Way</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23111827'/%3E%3Cpath d='M5 20c6-8 16-12 22-9' stroke='%238b5cf6' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='22' cy='11' r='2.5' fill='%232dd4bf'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<!-- đăng nhập -->
+<main id="vLogin" class="center" hidden>
+  <div class="login card">
+    <div class="brand big"><span class="logo"></span><div><b>Milky Way</b><small>Trợ Lý Tìm Khách</small></div></div>
+    <p class="muted" id="loginMsg">Đăng nhập bằng Google để xem và điều khiển tool trên mọi máy.</p>
+    <div id="gbtn"></div>
+    <p class="err" id="loginErr" hidden></p>
+  </div>
+</main>
+
+<!-- duyệt máy cài tool -->
+<main id="vDevice" class="center" hidden>
+  <div class="login card">
+    <div class="brand big"><span class="logo"></span><div><b>Milky Way</b><small>Đăng nhập máy cài tool</small></div></div>
+    <p id="devMsg">Máy <b id="devName">…</b> đang xin đăng nhập vào tool bằng Gmail <b id="devEmail"></b>.</p>
+    <div class="row gap"><button class="btn pri" id="devOk">Cho phép</button><button class="btn" id="devNo">Không phải tôi</button></div>
+    <p class="err" id="devErr" hidden></p>
+  </div>
+</main>
+
+<!-- ứng dụng -->
+<div id="vApp" hidden>
+  <header class="top">
+    <div class="brand"><span class="logo"></span><div><b>Milky Way</b><small>Trợ Lý Tìm Khách</small></div></div>
+    <nav id="tabs">
+      <button data-t="home" class="on">Tổng quan</button>
+      <button data-t="leads">Khách</button>
+      <button data-t="posts">Kho bài</button>
+      <button data-t="groups">Nhóm</button>
+      <button data-t="ctrl">Điều khiển</button>
+      <button data-t="users">Người dùng</button>
+    </nav>
+    <div class="me"><span class="dot" id="wsDot" title="Kết nối trực tiếp"></span><span id="meEmail" class="muted"></span><button class="btn sm" id="btnTheme" title="Đổi sáng / tối">◐</button><button class="btn sm" id="btnOut">Đăng xuất</button></div>
+  </header>
+
+  <section id="t-home" class="tab on">
+    <div class="tiles" id="tiles"></div>
+    <div class="grid2">
+      <div class="card"><h3>Khách mới 14 ngày</h3><div id="chart" class="chart"></div><details class="tbl"><summary>Xem dạng bảng</summary><div id="chartTbl"></div></details></div>
+      <div class="card"><h3>Máy đang dùng tool</h3><div id="devList" class="devs"></div></div>
+    </div>
+  </section>
+
+  <section id="t-leads" class="tab">
+    <div class="bar"><input id="lq" placeholder="Tìm theo tên, nội dung, nhóm…"><select id="lt"><option value="">Mọi hạng</option><option>S</option><option>A</option><option>B</option><option>C</option></select></div>
+    <div id="leadList" class="list"></div>
+    <div class="more"><button class="btn" id="leadMore" hidden>Xem thêm</button></div>
+  </section>
+
+  <section id="t-posts" class="tab">
+    <div class="bar"><input id="pq" placeholder="Tìm bài…"><button class="btn pri" id="btnNewPost">＋ Thêm bài</button></div>
+    <p class="muted small">Bài thêm ở đây (hoặc ở máy nào) sẽ tự có ở mọi máy. Lịch đăng thì mỗi máy cài riêng.</p>
+    <div id="postList" class="posts"></div>
+  </section>
+
+  <section id="t-groups" class="tab">
+    <div class="bar"><input id="gq" placeholder="Tìm nhóm…"></div>
+    <div id="groupList" class="list"></div>
+  </section>
+
+  <section id="t-ctrl" class="tab">
+    <div class="bar"><select id="cDev"></select><span id="cDevState" class="muted"></span></div>
+    <div class="quick" id="quick">
+      <button data-q="/trangthai">📊 Trạng thái</button>
+      <button data-q="/quet">🔭 Quét tất cả nhóm</button>
+      <button data-q="/dung">■ Dừng quét</button>
+      <button data-q="/khach">👥 Khách mới</button>
+      <button data-q="/kho">🗂 Kho bài</button>
+      <button data-q="/chiendich">📣 Chiến dịch</button>
+      <button data-q="/nhatky">📜 Nhật ký</button>
+    </div>
+    <div class="card chat"><div id="chatLog" class="chatlog"></div>
+      <form id="chatForm" class="row gap"><input id="chatIn" placeholder="Nhắn trợ lý như trên Telegram, vd: quét nhóm VPS đi, hôm nay được bao nhiêu khách…" autocomplete="off"><button class="btn pri">Gửi</button></form>
+    </div>
+  </section>
+
+  <section id="t-users" class="tab">
+    <div class="grid2">
+      <div class="card"><h3>Gmail được dùng tool</h3><div id="userList" class="list"></div>
+        <form id="userForm" class="row gap"><input id="userIn" type="email" placeholder="Gmail cần thêm"><button class="btn pri">Thêm</button></form>
+        <p class="muted small">Chỉ những Gmail trong danh sách này đăng nhập được dashboard và tool.</p></div>
+      <div class="card"><h3>Máy đã đăng nhập</h3><div id="devAdmin" class="list"></div></div>
+    </div>
+  </section>
+</div>
+
+<!-- sửa / thêm bài -->
+<dialog id="dlgPost">
+  <form method="dialog" id="postForm" class="card">
+    <h3 id="postTitle">Thêm bài</h3>
+    <label>Tên bài<input id="fName" maxlength="120"></label>
+    <label>Nội dung<textarea id="fText" rows="9"></textarea></label>
+    <div id="fFiles" class="thumbs"></div>
+    <label class="btn file">＋ Ảnh / video<input id="fPick" type="file" accept="image/*,video/*" multiple hidden></label>
+    <p class="err" id="postErr" hidden></p>
+    <div class="row gap end"><button type="button" class="btn danger" id="postDel" hidden>Xoá bài</button><span class="grow"></span><button type="button" class="btn" id="postCancel">Huỷ</button><button class="btn pri" id="postSave">Lưu</button></div>
+  </form>
+</dialog>
+<div id="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

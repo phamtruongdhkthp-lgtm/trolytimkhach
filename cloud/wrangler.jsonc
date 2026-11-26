@@ -1,0 +1,17 @@
+{
+  // Milky Way: máy chủ đồng bộ + dashboard của Trợ Lý Tìm Khách
+  "name": "milkyway-sync",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "account_id": "deae8564bee6f4fa390f66da6a0216ca",
+  "workers_dev": false,
+  "routes": [{ "pattern": "facebookmilkyway.phamtruong.pro.vn", "custom_domain": true }],
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "milkyway-sync", "database_id": "a51861bc-bb48-4751-bd77-a46f01e41482" }],
+  "kv_namespaces": [{ "binding": "MEDIA", "id": "6878f58a27b04a55b75a3dc949546d89" }],
+  "durable_objects": { "bindings": [{ "name": "HUB", "class_name": "Hub" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hub"] }],
+  // OWNER_EMAIL đặt bằng "wrangler secret put OWNER_EMAIL" (không ghi vào mã nguồn)
+  "vars": { "GOOGLE_CLIENT_ID": "" },
+  "observability": { "enabled": true }
+}
