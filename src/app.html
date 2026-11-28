@@ -2096,7 +2096,7 @@ function cl166Reply(who, text, btns) { const ws = cl166.ws; if (ws && ws.readySt
 function cl166Status() {
   const ws = cl166.ws; if (!ws || ws.readyState !== 1) return;
   let text = ''; try { text = statusText41(); } catch (e) { text = 'Tool đang mở.'; }
-  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix161', text, sync: cl166.last } })); } catch (e) {}
+  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix162', text, sync: cl166.last } })); } catch (e) {}
 }
 // ---- đăng nhập / đăng xuất ----
 async function cl166Login() {
@@ -3668,7 +3668,7 @@ function logLineText(x) {
 }
 function allLogText() {
   const L = db.logs || [];
-  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix161)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
+  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix162)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
     '-----\n' + L.map(logLineText).join('\n');
 }
 function showLogTextFallback() {
@@ -3723,7 +3723,7 @@ $('logBody').addEventListener('click', async e => {
     const dk = cpd.dataset.logdaycopy, items = (db.logs || []).filter(x => new Date(x.t).toDateString() === dk);
     if (!items.length) { toast('Ngày này không còn dòng nào.'); return; }
     const d0 = new Date(items[0].t);
-    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix161)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
+    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix162)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
     if (await copy(txt)) toast('Đã sao chép nhật ký ngày ' + d0.toLocaleDateString('vi-VN') + ' (' + items.length + ' dòng).'); else toast('Chưa sao chép được, anh thử lại.');
     return;
   }
@@ -7160,11 +7160,13 @@ const autoNeedD = l => autoFlag('autoDM', l) && dmNeed45(l) && !(typeof dmPaused
 function autoEligible(l) { return autoBase45(l) && (autoNeedC(l) || autoNeedD(l)); }
 // Nhắn tin riêng cho một khách (tự nhắn bù / gửi kèm sau bình luận đã duyệt). Trả về { ok } | { stop } | {}
 async function dmAfter45(l, why) {
+  { const a162 = leadAcc(l); if (dmLimited162(a162) && dmPaused137(a162)) return { err: accName(a162) + ' đang nghỉ nhắn tin tới ' + hhmm(dmLim162()[a162]) + ' (Facebook giới hạn tin nhắn chờ 24 giờ)', limit: true }; }   // bản 5.90 fix162
   const fresh80 = l.dm === undefined;   // bản 5.90 fix80: chưa sửa tay -> soạn theo cấu trúc mới nhất (+ AI biến tấu)
   let text = dmText(l).trim();
   if (fresh80 && typeof dmVary80 === 'function') text = (await dmVary80(l, text)) || text; l.dmTries = (l.dmTries || 0) + 1; l.dmTriedAt = Date.now();
   const r = await postDM(l, text);
   if (r.stop) return r;
+  if (r.limit) { l.dmTries = Math.max(0, (l.dmTries || 1) - 1); delete l.dmTriedAt; l.dmError = r.err; dmLimitHit162(l, r.err); return { err: r.err, limit: true }; }   // bản 5.90 fix162: không phải lỗi của khách
   if (r.ok && r.already) { l.dmAt = Date.now(); l.dm = '(đã nhắn từ trước, tool không gửi lại)'; delete l.dmError; addLog('duyet', 'Đoạn chat với ' + (l.author || '?') + ' đã có tin nhắn của mình từ trước: không gửi lại.'); return { ok: true, already: true }; }
   if (r.ok) { l.dmAt = Date.now(); l.dm = r.text || text; delete l.dmError; addLog('duyet', 'Đã nhắn tin cho ' + (l.author || '?') + ' (' + why + ').');
     const m80 = typeof dmMedia80 === 'function' ? dmMediaOf80(l) : ''; if (m80) { const e80 = await dmMedia80(l, m80).catch(er => er.message); if (e80 === 'ok') addLog('duyet', 'Đã gửi ảnh/video kèm tin nhắn cho ' + (l.author || '?') + '.'); else { l.dmMediaErr80 = e80; addLog('loi', 'Tin nhắn cho ' + (l.author || '?') + ' đã gửi nhưng chưa gửi được ảnh/video: ' + e80 + '.'); } }   // bản 5.90 fix80
@@ -7220,6 +7222,7 @@ const DM_BOX_JS = (outside, name) => `(() => { ${PAGE_NORM}
   let b;
   if (labeled.length) { b = labeled.find(x => { const n = named(x); return !!N && (n === N || n.includes(N) || N.includes(n)); }); if (!b) return 'wrongchat'; }
   else b = boxes.find(x => /Tin nhắn|Nhắn tin|Soạn tin|Message|Aa/i.test(lab(x))) || boxes.filter(x => x.getAttribute('role') === 'textbox').pop();
+  if (/đạt giới hạn về số tin nhắn đang chờ|Số yêu cầu bạn có thể gửi trong 24 giờ|reached the limit (on|for) (the number of )?(pending messages|message requests)|limit (on|to) (the number of )?message requests/i.test(txt)) return 'limit';   // bản 5.90 fix162: Facebook giới hạn tin nhắn chờ 24 giờ
   if (!b) {
     if (/mã PIN|nhập mã|khôi phục (lịch sử )?(tin nhắn|đoạn chat)|Enter your PIN|restore (your )?(chat|message)/i.test(txt)) return 'pin';
     if (/không thể nhắn tin|không nhận tin nhắn|can.t message|cannot message|isn.t receiving/i.test(txt)) return 'blocked';
@@ -7276,7 +7279,7 @@ async function postDMRaw(l, text) {
   if (!hasChat && !l.profileUrl) return { err: 'không có link trang cá nhân để nhắn tin' };
   // chờ ô gõ hiện ra (Messenger mã hóa tải chậm): thử lại mỗi 2 giây
   // bản 5.90 fix40: còn "Đang tải tin nhắn" thì chờ thêm tối đa 30 giây
-  const waitBox = async (sec, outside) => { let v = 'nobox'; for (let w = 0; w < sec + (v === 'loading' ? 30 : 0) && !sendStop; w += 2) { const b = await api('/api/cdp/eval', DM_BOX_JS(!!outside, l.author)); v = b.ok ? b.value : 'nobox'; if (['ok', 'pin', 'blocked'].includes(v)) return v; await sleep(2000); } return v; };
+  const waitBox = async (sec, outside) => { let v = 'nobox'; for (let w = 0; w < sec + (v === 'loading' ? 30 : 0) && !sendStop; w += 2) { const b = await api('/api/cdp/eval', DM_BOX_JS(!!outside, l.author)); v = b.ok ? b.value : 'nobox'; if (['ok', 'pin', 'blocked', 'limit'].includes(v)) return v; await sleep(2000); } return v; };
   if (isNick40(l.author)) return { err: 'khách dùng biệt danh trong nhóm (Facebook giấu tài khoản thật), không nhắn tin được, chỉ bình luận được', final: true };
   const steps40 = [], stTxt40 = v => v === 'loading' ? 'Messenger đang tải mãi chưa hiện ô gõ' : 'không hiện ô gõ';
   let diag40 = '';
@@ -7319,6 +7322,7 @@ async function postDMRaw(l, text) {
     // đang quét: không đổi cửa sổ (sẽ tắt cả lượt quét); quét xong anh tự mở cửa sổ quét nhập PIN
     if (!scanning) await needWindow('https://www.facebook.com/messages/').catch(() => {});
     return { err: 'Messenger đang hỏi mã PIN để mở tin nhắn mã hóa. ' + (scanning ? 'Quét xong anh bấm "Mở cửa sổ quét", vào facebook.com/messages' : 'Tool đã mở cửa sổ quét (có giao diện) ở trang tin nhắn: anh') + ' nhập mã PIN Messenger một lần (Facebook nhớ cho hồ sơ này), rồi bấm Gửi tin nhắn lại' + (file ? '. Mẫu trang: ' + file : '') }; }
+  if (st === 'limit') { const file = await saveDiag(); return { err: 'Facebook báo tài khoản đã đạt giới hạn số tin nhắn đang chờ trong 24 giờ (nhắn cho người chưa kết bạn)' + (file ? '. Mẫu trang: ' + file : ''), limit: true }; }   // bản 5.90 fix162
   if (st === 'blocked') return { err: 'người này không nhận tin nhắn từ người lạ' };
   if (st === 'wrongchat') { const file = await saveDiag(); return { err: 'chỉ thấy khung chat của người khác, không thấy khung chat của ' + (l.author || 'khách') + ': KHÔNG gửi để tránh nhắn nhầm người' + (file ? '. Mẫu trang: ' + file : '') }; }
   if (st !== 'ok') { const file = await saveDiag(); return { err: 'không mở được ô nhắn tin (' + (steps40.join('; ') || 'không hiện ô gõ') + ')' + (file || diag40 ? '. Đã lưu mẫu trang: ' + [diag40, file].filter(Boolean).join(' và ') : '') }; }
@@ -9546,6 +9550,16 @@ function auto136() {   // gọi từ tick72, tối đa 5 phút 1 lần
 // Tạm dừng tự nhắn tin theo tài khoản (Messenger kẹt tải ở nhiều khách liền -> dừng 2 giờ, báo anh 1 lần; anh bật lại bằng lệnh nhan_tin_tai_khoan)
 const dmPause137 = () => ((db.settings = db.settings || {}).dmPause137 = db.settings.dmPause137 || {});
 const dmPaused137 = acc => (dmPause137()[acc || 'main'] || 0) > Date.now();
+// bản 5.90 fix162: Facebook giới hạn tin nhắn chờ (người chưa kết bạn) -> nghỉ nhắn tin bằng tài khoản đó 24 giờ
+const dmLim162 = () => ((db.settings = db.settings || {}).dmLimit162 = db.settings.dmLimit162 || {});
+const dmLimited162 = acc => (dmLim162()[acc || 'main'] || 0) > Date.now();
+function dmLimitHit162(l, err) {
+  const acc = leadAcc(l) || 'main'; if (dmLimited162(acc) && dmPaused137(acc)) return;
+  const until = Date.now() + 24 * 3600e3; dmLim162()[acc] = until; dmPause137()[acc] = Math.max(dmPause137()[acc] || 0, until); save();
+  const when = hhmm(until) + ' ngày ' + new Date(until).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
+  addLog('loi', 'Facebook báo ' + accName(acc) + ' đã ĐẠT GIỚI HẠN số tin nhắn đang chờ (nhắn cho người chưa kết bạn, tính theo 24 giờ): tool NGHỈ tự nhắn tin bằng tài khoản này tới ' + when + ' (bình luận vẫn chạy, khách chưa nhắn được giữ lại để nhắn sau). Lúc gặp: ' + (l.author || '?') + '.');
+  if (db.settings.tgChat) chatPush('sol', 'Anh ơi, Facebook báo nick ' + accName(acc) + ' đã chạm giới hạn tin nhắn gửi người lạ trong 24 giờ, nên em cho nick này nghỉ nhắn tin tới ' + when + ' (bình luận vẫn chạy). Cố gửi tiếp dễ bị Facebook hạn chế nặng hơn. Muốn em nhắn lại sớm thì anh bảo "bật lại nhắn tin cho ' + accName(acc) + '".', 'tg');
+}
 function dmStuck137(l, err) {
   if (!/đang tải mãi|Đã xóa đoạn chat/i.test(String(err || ''))) return;
   const acc = leadAcc(l), s = db.settings; s.dmStuck137 = (s.dmStuck137 || []).filter(x => Date.now() - x.t < 2 * 3600e3);
@@ -11266,6 +11280,7 @@ const TOOL_GUIDE42 = 'CÁCH TOOL HOẠT ĐỘNG (chỉ anh đúng tên mục, KH
   '- (bản fix158) Tool nhẹ hơn: Chrome của tài khoản rảnh 10 phút thì trang chính về trang nhẹ, rảnh 30 phút thì tạm đóng, có việc tool tự mở lại (không đụng Chrome đang hiện trên màn hình hoặc đang ở trang xác minh); tab Up / Đẩy bài / Kết bạn / Tham gia nhóm / Tìm nhóm / Quét tương tác không tải ảnh, video (đăng bài, Nuôi tài khoản, Bình luận nhóm vẫn tải); Tra SĐT lưu file riêng sdt158.json; mỗi ngày dọn chỉ mục link cũ và Up của bài tắt quá 14 ngày; sao lưu giữ 5 bản mới nhất.\n' +
   '- (bản fix159) Đăng nhập Google + đồng bộ: nút "Đăng nhập Google" cuối menu trái. Đăng nhập rồi thì kho bài (kèm ảnh/video), nhóm, cụm, ngành, khách, đối thủ tự đồng bộ giữa các máy (máy A thêm bài, máy B có ngay). Cài đặt, lịch đăng / Up, tài khoản Facebook ở lại từng máy; máy mới đăng nhập lần đầu được hỏi có chép cài đặt từ máy khác 1 lần không. Dashboard web: https://facebookmilkyway.phamtruong.pro.vn (số liệu, khách, kho bài, nhóm, điều khiển tool bằng nút hoặc nhắn như Telegram). Lệnh dong_bo.\n' +
   '- (bản fix161) Quét nhóm & khách: ở cổng chọn ngành, bấm vào thẻ ngành để tick (ô góc phải trên), rồi bấm "▶ Quét KH các ngành đã chọn" (bên trái; "＋ Thêm ngành" ở mép phải): quét ngay, không hỏi, mỗi ngành dùng tài khoản quét + nhóm đã lưu của ngành đó; ngành trùng tài khoản thì chờ rồi tự quét tiếp. Lệnh quet_nganh_da_chon. Đăng bài > Đăng lại từ trang cá nhân: chỉ còn nút "▶ Đăng lại từ trang cá nhân" dưới bước 3 (đang chạy thì thành ■ Dừng).\n' +
+  '- (bản fix162) Nhắn tin khách: khi Facebook báo "đạt giới hạn số tin nhắn đang chờ" (nhắn người chưa kết bạn quá nhiều trong 24 giờ), tool tự cho tài khoản đó nghỉ nhắn tin 24 giờ (bình luận vẫn chạy, khách giữ lại để nhắn sau) và báo anh; bật lại sớm bằng lệnh nhan_tin_tai_khoan bat=true.\n' +
   '- Mã PIN Messenger (mục "Tài khoản" > Mã PIN Messenger): anh lưu mã PIN của từng tài khoản 1 lần, mã hoá trên máy; khi gửi tin mà Messenger hỏi PIN thì tool tự nhập 1 lần, sai thì dừng và báo anh, không thử lại. Mã PIN KHÔNG bao giờ nhận qua tin nhắn.\n' +
   '- Anh điều khiển tool bằng tin nhắn Telegram, nói chuyện tự nhiên với trợ lý như với người (không có lệnh nào phải nhớ). Việc an toàn trợ lý làm luôn; việc lộ ra Facebook / đụng khách thì trợ lý hỏi anh 1 câu trước.\n';
 const chat41 = () => (db.chat = db.chat || []);
@@ -16583,7 +16598,7 @@ Object.assign(CMD41, {
   nhan_tin_tai_khoan: { mo_ta: 'TẠM DỪNG hoặc BẬT LẠI tự nhắn tin cho khách bằng 1 tài khoản (bình luận vẫn chạy). Dùng khi Messenger của tài khoản đó bị kẹt / Facebook hạn chế nhắn tin. tham_so: {tai_khoan: "tên" hoặc "tat_ca", bat: true (bật lại) hoặc false (tạm dừng), gio: số giờ tạm dừng (mặc định 2, tối đa 48)}', run: async a => {   // bản 5.90 fix137
     const r = ag35Accs(/^(tất cả|tat ca|tat_ca|all|mọi)/i.test(String(a.tai_khoan || '').trim()) ? 'tat_ca' : a.tai_khoan); if (r.err) return r.err;
     const on = a.bat === true || /^(true|bat|bật|mo|mở|1)$/i.test(String(a.bat)), h = Math.max(1, Math.min(48, +a.gio || 2));
-    for (const id of r.ids) { if (on) delete dmPause137()[id]; else dmPause137()[id] = Date.now() + h * 3600e3; }
+    for (const id of r.ids) { if (on) { delete dmPause137()[id]; delete dmLim162()[id]; } else dmPause137()[id] = Date.now() + h * 3600e3; }
     if (on) db.settings.dmStuck137 = (db.settings.dmStuck137 || []).filter(x => !r.ids.includes(x.acc));
     save(); addLog('caidat', (on ? 'Bật lại' : 'Tạm dừng ' + h + ' giờ') + ' tự nhắn tin bằng ' + r.ids.map(accName).join(', ') + ' (theo lệnh Telegram).');
     return on ? 'Đã bật lại tự nhắn tin bằng ' + r.ids.map(accName).join(', ') + '.' : 'Đã tạm dừng tự nhắn tin bằng ' + r.ids.map(accName).join(', ') + ' trong ' + h + ' giờ (bình luận vẫn chạy).';
