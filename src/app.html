@@ -2096,7 +2096,7 @@ function cl166Reply(who, text, btns) { const ws = cl166.ws; if (ws && ws.readySt
 function cl166Status() {
   const ws = cl166.ws; if (!ws || ws.readyState !== 1) return;
   let text = ''; try { text = statusText41(); } catch (e) { text = 'Tool đang mở.'; }
-  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix163', text, sync: cl166.last } })); } catch (e) {}
+  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix164', text, sync: cl166.last } })); } catch (e) {}
 }
 // ---- đăng nhập / đăng xuất ----
 async function cl166Login() {
@@ -2853,7 +2853,7 @@ function applyTabDefaults533(tab) {   // bản 5.33 (anh chốt 24/10): bấm v�
 // 1) mở tool: vệt mờ lan từ trái sang phải để lộ giao diện; 2) chuyển mục: trang mờ dần hiện lên, thẻ hiện lần lượt (trượt nhẹ lên);
 // 3) số trong ô thống kê chạy từ 0 lên, thanh tiến trình chạy dần; 4) rê chuột lên thẻ: thẻ nhích lên.
 // Chỉ chạy lúc mở tool / bấm chuyển mục (không chạy lại khi trang tự vẽ lại mỗi giây). Tắt bằng lệnh hieu_ung_chuyen_dong hoặc khi Windows bật "giảm chuyển động".
-const ANIM143_CARDS = '.rp154g,.rp154row,.rp154tile,.rp154h,.g151,#logBody tr.log-day,.cd103nav a,.ai89acc,.cl73-list>.cl73,.o98c,.stat,.ov-stats .stat,.tile-grid>.card,.prof-card,.kho-card,.camp-card,.post-card76,.ws76card,.p41-box,.ti74c,.ai89card,.ai89stat,.ws82acc,.card';
+const ANIM143_CARDS = '.rp154g,.rp161run,.rp154row,.rp154tile,.rp154h,.g151,#logBody tr.log-day,.cd103nav a,.ai89acc,.cl73-list>.cl73,.o98c,.stat,.ov-stats .stat,.tile-grid>.card,.prof-card,.kho-card,.camp-card,.post-card76,.ws76card,.p41-box,.ti74c,.ai89card,.ai89stat,.ws82acc,.card';
 function anim143On() {
   try { if (db && db.settings && db.settings.anim143off) return false; } catch (e) { /* chưa có db */ }
   try { return !matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; }
@@ -3668,7 +3668,7 @@ function logLineText(x) {
 }
 function allLogText() {
   const L = db.logs || [];
-  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix163)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
+  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix164)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
     '-----\n' + L.map(logLineText).join('\n');
 }
 function showLogTextFallback() {
@@ -3723,7 +3723,7 @@ $('logBody').addEventListener('click', async e => {
     const dk = cpd.dataset.logdaycopy, items = (db.logs || []).filter(x => new Date(x.t).toDateString() === dk);
     if (!items.length) { toast('Ngày này không còn dòng nào.'); return; }
     const d0 = new Date(items[0].t);
-    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix163)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
+    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix164)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
     if (await copy(txt)) toast('Đã sao chép nhật ký ngày ' + d0.toLocaleDateString('vi-VN') + ' (' + items.length + ' dòng).'); else toast('Chưa sao chép được, anh thử lại.');
     return;
   }
@@ -9737,7 +9737,7 @@ async function savePostCfg72() {
 // ---- Ảnh thật đầu tiên của bài (dùng route media như Kho 5.67; không có ảnh thì giữ khối màu) ----
 // ===== bản 5.90 fix163: thẻ bài nhỏ dùng chung cho Kho bài viết + Đăng bài =====
 (() => { const st = document.createElement('style'); st.id = 'c163css'; st.textContent =
-  '.c163g{grid-template-columns:repeat(auto-fill,184px)!important;gap:10px!important;align-items:stretch;justify-content:start}' +
+  '.c163g{grid-template-columns:repeat(auto-fill,minmax(172px,1fr))!important;gap:10px!important;align-items:stretch;justify-content:start}' +
   '.c163 .camp-body>*,.c163 .kho-body>*{flex-shrink:0}' +
   '.c163g>.c163{height:150px;min-height:0;display:flex;flex-direction:column;overflow:hidden;border-radius:10px}' +
   '.c163 .c163im{position:relative;flex:none;height:46px;overflow:hidden}' +
@@ -15262,7 +15262,7 @@ try { document.head.insertAdjacentHTML('beforeend', '<style id="fix154css">' +
   '#rp126card .rp154sw{display:flex;align-items:center;gap:8px;cursor:pointer}#rp126card .rp154sw input{display:none}' +
   '#rp126card .rp154sw i{position:relative;width:40px;height:22px;border-radius:999px;background:#334155;transition:background .2s}#rp126card .rp154sw i:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}' +
   '#rp126card .rp154sw input:checked+i{background:#14b8a6}#rp126card .rp154sw input:checked+i:after{left:21px}#rp126card .rp154sw b{font-size:13px;color:var(--muted)}' +
-  '#rp126card .rp161run{display:flex;justify-content:flex-end}#rp126card .rp161run .rp154go{width:auto;min-width:300px;padding:12px 26px}' +   /* bản 5.90 fix161 */
+  '#rp126card .rp161run{display:flex;justify-content:center}#rp126card .rp161run .rp154go{width:auto;min-width:300px;padding:12px 26px}' +   /* bản 5.90 fix161 */
   '#rp126card .rp154go{display:flex;justify-content:center;align-items:center;text-align:center}' +
   '#rp126card .rp154go{width:100%;background:linear-gradient(90deg,#3b82f6,#14b8a6);border:0;color:#fff;font-weight:800;font-size:15px;padding:12px;border-radius:12px;box-shadow:0 6px 22px rgba(20,184,166,.32)}' +
   '@media (max-width:1250px){#rp126card .rp154wrap{grid-template-columns:minmax(0,1fr)}#rp126card .rp154tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}' +
