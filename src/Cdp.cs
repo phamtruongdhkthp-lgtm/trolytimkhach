@@ -1141,7 +1141,7 @@ internal class Cdp
 		{
 			if (p.ContainsKey("url") && Hold158(p["url"] as string)) return;   // Facebook cần anh xác minh / đăng nhập: giữ nguyên trang
 		}
-		if (idle >= 30)
+		if (idle >= 20)   // bản 5.90 fix166: rảnh 20 phút thì tạm đóng (trước 30)
 		{
 			asleep158 = true;
 			Log("Chrome " + Profile + ": rảnh " + (int)idle + " phút — tạm đóng cho nhẹ máy, có việc tool tự mở lại.");
