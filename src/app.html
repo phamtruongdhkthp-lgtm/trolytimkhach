@@ -1374,7 +1374,7 @@ html.theme-light .clk103d .lu,html.theme-light .clk103d .lu b{color:#7c3aed}
   <div class="card cd103" id="cd103f">
     <h2 class="cd103h"><span class="cd103n">6</span>Lọc người bán / đối thủ <span class="hint" id="compInfo"></span></h2>
     <div id="comp103">Tool tự nhớ người bán / đối thủ để loại ngay ở các lần quét sau (không tốn lượt AI chấm lại).</div>
-    <p class="hint">Bản 5.90 fix103: không hiện danh sách nữa cho nhẹ máy. Mỗi người chỉ giữ tên + link để nhận ra; người agent tự thêm được giữ 30 ngày, người anh tự bấm "Đây là đối thủ" giữ mãi. Agent nhận nhầm ai thì bấm "Không phải đối thủ" trên khách đó.</p>
+    <p class="hint">Bản 5.90 fix103: không hiện danh sách nữa cho nhẹ máy. Mỗi người chỉ giữ tên + link để nhận ra; người agent tự thêm được giữ 14 ngày, người anh tự bấm "Đây là đối thủ" giữ mãi. Agent nhận nhầm ai thì bấm "Không phải đối thủ" trên khách đó.</p>
     <div id="compBody" class="tile-grid" style="max-height:340px;overflow-y:auto"></div>
   </div>
   <div class="card cd103" id="cd103g">
@@ -2096,7 +2096,7 @@ function cl166Reply(who, text, btns) { const ws = cl166.ws; if (ws && ws.readySt
 function cl166Status() {
   const ws = cl166.ws; if (!ws || ws.readyState !== 1) return;
   let text = ''; try { text = statusText41(); } catch (e) { text = 'Tool đang mở.'; }
-  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix164', text, sync: cl166.last } })); } catch (e) {}
+  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix165', text, sync: cl166.last } })); } catch (e) {}
 }
 // ---- đăng nhập / đăng xuất ----
 async function cl166Login() {
@@ -3044,6 +3044,7 @@ function acc148Id(el) {
   return '';
 }
 function acc148Tick() {
+  if ((typeof LANE !== 'undefined' && LANE) || document.hidden) return;   // bản 5.90 fix165
   const els = document.querySelectorAll(ACC148_SEL); if (!els.length) return;
   const memo = {};
   els.forEach(el => { const id = acc148Id(el); if (!(id in memo)) memo[id] = accActive148(id); el.classList.toggle('acc-run148', memo[id]); });
@@ -3066,6 +3067,7 @@ function style148() {
     '@media (prefers-reduced-motion:reduce){.acc-run148::after{animation:none}}';
   document.head.appendChild(st);
 }
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; try { acc148Tick(); clk103Tick(); run112(); renderLanes44(); } catch (e) { /* bỏ qua */ } });   // bản 5.90 fix165: hiện lại thì vẽ ngay
 function init148() { style148(); acc148Tick(); setInterval(() => { try { acc148Tick(); } catch (e) { /* bỏ qua */ } }, 1000); }
 
 function showTab(tab) {
@@ -3440,6 +3442,7 @@ const CAN103 = ['Canh', 'Tân', 'Nhâm', 'Quý', 'Giáp', 'Ất', 'Bính', 'Đin
 const THU103 = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 let clk103Day = '';
 function clk103Tick() {
+  if ((typeof LANE !== 'undefined' && LANE) || document.hidden) return;   // bản 5.90 fix165
   const t = document.getElementById('clk103t'); if (!t) return;
   const d = new Date(), z = n => String(n).padStart(2, '0');
   t.innerHTML = z(d.getHours()) + ':' + z(d.getMinutes()) + '<small>:' + z(d.getSeconds()) + '</small>';
@@ -3472,13 +3475,13 @@ document.addEventListener('input', e => { if (e.target && e.target.tagName === '
 document.addEventListener('change', e => { if (e.target && e.target.id === 'profSel') setTimeout(cd103Fit, 60); });
 setTimeout(cd103Init, 0);
 { const st103 = window.showTab; window.showTab = tab => { st103(tab); if (tab === 'caidat') { cd103Init(); setTimeout(cd103Fit, 30); } }; }
-// mục 2: danh sách đối thủ gọn (tên + link; người agent thêm giữ 30 ngày)
+// mục 2: danh sách đối thủ gọn (tên + link; người agent thêm giữ 14 ngày — fix165)
 function comp103Compact() {
   const L = db.competitors || []; if (!L.length) return;
-  const cut = Date.now() - 30 * 864e5, n0 = L.length, b0 = JSON.stringify(L).length;
+  const cut = Date.now() - 14 * 864e5, n0 = L.length, b0 = JSON.stringify(L).length;   // bản 5.90 fix165: 14 ngày
   db.competitors = L.filter(c => c && (c.source === 'anh' || (c.at || 0) >= cut)).map(c => { const o = { id: c.id, name: c.name, profileUrl: c.profileUrl || '', at: c.at || Date.now(), prof: c.prof }; if (c.source === 'anh') o.source = 'anh'; return o; });
   const b1 = JSON.stringify(db.competitors).length;
-  if (b1 < b0) { save(); addLog('dulieu', 'Gọn danh sách đối thủ: ' + n0 + ' → ' + db.competitors.length + ' người (bỏ người agent thêm quá 30 ngày, bỏ phần lý do), ' + Math.round(b0 / 1024) + ' KB → ' + Math.round(b1 / 1024) + ' KB.'); }
+  if (b1 < b0) { save(); addLog('dulieu', 'Gọn danh sách đối thủ: ' + n0 + ' → ' + db.competitors.length + ' người (bỏ người agent thêm quá 14 ngày, bỏ phần lý do), ' + Math.round(b0 / 1024) + ' KB → ' + Math.round(b1 / 1024) + ' KB.'); }
 }
 renderCompetitors = function () { const n = (db.competitors || []).filter(inView).length; const i = document.getElementById('compInfo'); if (i) i.textContent = '· đang nhớ ' + n.toLocaleString('vi-VN') + ' người'; const b = document.getElementById('compBody'); if (b) b.innerHTML = ''; };
 setTimeout(() => { try { comp103Compact(); renderCompetitors(); } catch (e) {} }, 8000);
@@ -3668,7 +3671,7 @@ function logLineText(x) {
 }
 function allLogText() {
   const L = db.logs || [];
-  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix164)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
+  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix165)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
     '-----\n' + L.map(logLineText).join('\n');
 }
 function showLogTextFallback() {
@@ -3723,7 +3726,7 @@ $('logBody').addEventListener('click', async e => {
     const dk = cpd.dataset.logdaycopy, items = (db.logs || []).filter(x => new Date(x.t).toDateString() === dk);
     if (!items.length) { toast('Ngày này không còn dòng nào.'); return; }
     const d0 = new Date(items[0].t);
-    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix164)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
+    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix165)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
     if (await copy(txt)) toast('Đã sao chép nhật ký ngày ' + d0.toLocaleDateString('vi-VN') + ' (' + items.length + ' dòng).'); else toast('Chưa sao chép được, anh thử lại.');
     return;
   }
@@ -6745,12 +6748,6 @@ const VERIFY_JS = text => `(() => { ${PAGE_NORM}
   return shown && !box ? 'ok' : box ? 'still-in-box' : 'missing'; })()`;
 
 // Gắn thẻ: sau khi gõ "@Tên", chọn đúng gợi ý có tên người đó trong danh sách Facebook hiện ra
-const PICK_MENTION_JS = name => `(() => { ${PAGE_NORM}
-  const N = nz(${JSON.stringify(name || '')});
-  const opt = [...document.querySelectorAll('[role="option"],[role="listbox"] li,[role="listbox"] [role="row"]')].find(o => nz(o.innerText).includes(N));
-  if (!opt) return 'none';
-  ['mousedown', 'mouseup', 'click'].forEach(ev => opt.dispatchEvent(new MouseEvent(ev, { bubbles: true })));
-  return 'ok'; })()`;
 // bản 5.90 fix56 (anh báo 04/11: tên gắn thẻ không xanh = chưa tag thật): gõ "@Tên" bằng phím thật (typehuman) cho Facebook bật danh sách gợi ý,
 // tìm đúng dòng gợi ý của người đó rồi BẤM CHUỘT THẬT (CDP) — cú bấm giả bằng JS trước đây Facebook bỏ qua nên chỉ còn chữ "@Tên".
 // Tag thật thì Facebook đổi "@Tên" thành tên xanh (mất ký tự @) -> MENTION_OK56_JS kiểm tra đúng điều đó.
@@ -6854,23 +6851,6 @@ async function postReplyRaw(l, opts) {
 }
 // Tìm bài trên feed theo người đăng + đầu nội dung. mode 'find': chỉ tìm (đánh dấu bài); mode 'box': đặt con trỏ vào ô bình luận
 // của CHÍNH bài đó (feed thật có sẵn ô "Bình luận dưới tên …" dưới mỗi bài), chưa có ô thì bấm "Viết bình luận".
-const FEED_POST_JS = (author, text, mode) => `(() => { ${PAGE_NORM}
-  const T = nz(${JSON.stringify((text || '').replace(/xem thêm|see more/gi, '').slice(0, 60))}).slice(0, 45), A = nz(${JSON.stringify(author || '')});
-  let posts = [...document.querySelectorAll('div[aria-posinset]')];
-  if (!posts.length) posts = [...document.querySelectorAll('div[role="article"]')].filter(a => !a.parentElement || !a.parentElement.closest('div[role="article"]'));
-  const ownTxt = p => { let s = ''; p.querySelectorAll('[data-ad-rendering-role="story_message"],[data-ad-comet-preview="message"],[data-ad-preview="message"]').forEach(m => s += ' ' + m.innerText); return nz(s || p.innerText); };
-  const p = posts.find(x => ownTxt(x).includes(T) && (!A || /ẩn danh|anonymous/i.test(A) || nz(x.innerText).includes(A))) || posts.find(x => ownTxt(x).includes(T));
-  if (!p) return 'notfound';
-  document.querySelectorAll('[data-tlk-post]').forEach(x => x.removeAttribute('data-tlk-post')); p.setAttribute('data-tlk-post', '1');
-  p.scrollIntoView({ block: 'center' });
-  if ('${mode}' === 'find') return 'found';
-  const RE = /Bình luận dưới tên|Viết bình luận|Bình luận công khai|Write a comment|Comment as|Write a public comment/i;
-  const vis = b => { const r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0; };   // ô bị ẩn thì chưa dùng được
-  const box = [...p.querySelectorAll('[contenteditable="true"]')].find(b => vis(b) && RE.test((b.getAttribute('aria-label') || '') + ' ' + (b.getAttribute('aria-placeholder') || '')));
-  if (box) { box.scrollIntoView({ block: 'center' }); box.click(); box.focus(); if (document.activeElement === box || box.contains(document.activeElement)) return 'ok'; }
-  const btn = [...p.querySelectorAll('[role="button"]')].find(x => !x.closest('div[role="article"][aria-label]') && (/^(Viết bình luận|Leave a comment|Comment|Bình luận)$/i.test((x.getAttribute('aria-label') || '').trim()) || /^(Bình luận|Comment)$/i.test((x.innerText || '').trim())));
-  if (btn) { btn.click(); return 'clicked'; }
-  return 'nobox'; })()`;
 // Đọc link bài đã đánh dấu (sau khi rê chuột vào chữ giờ đăng)
 // Bài chưa lấy được link: mở nhóm, cuộn tìm đúng bài theo người đăng + đầu nội dung rồi bình luận ngay trên feed.
 // Gắn link bài cho khách + các khách khác cùng bài + dòng Kết quả đọc của bài đó
@@ -8393,7 +8373,6 @@ let lastPostAcct568 = null;   // bản 5.68: tài khoản đăng gần nhất tr
 const busy41 = () => scanning || sending || posting41;
 const P41 = () => { const c = (db.settings.post41 = Object.assign({ from: '08:00', to: '20:00', gap: 30, daily: 10, spin: true, upload: 8, window: true, dailyFrom: 10, dailyTo: 10 }, db.settings.post41 || {})); if (c.gapTo == null) c.gapTo = c.gap; if (c.uploadTo == null) c.uploadTo = c.upload; return c; };   // bản 5.12: giãn cách + chờ tải ảnh là KHOẢNG từ–đến, tool chọn ngẫu nhiên trong khoảng // bản 5.90 fix21: bỏ Hàng ngày/ngày chạy/ngày trong tuần
 const uidShort = () => Math.random().toString(36).slice(2, 8);
-const shuffle41 = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 // ---------------- 1. Tài khoản ----------------
 function accounts41() {
@@ -8769,11 +8748,6 @@ const BUMP_SUBMIT_JS = text => `(() => { const nz = x => (x || '').normalize('NF
   if (!btn) { const s = document.getElementById('focused-state-composer-submit'); if (s) btn = s.querySelector('[role="button"]') || s; }
   if (!btn) return 'nobtn';
   btn.click(); return 'clicked'; })()`;
-const BUMP_DUP_JS = text => `(() => { const nz = x => (x || '').normalize('NFC').toLowerCase().replace(/\\s+/g, ' ').trim();
-  const T = nz(${JSON.stringify((text || '').slice(0, 40))}); if (!T) return 'unknown';
-  const arts = [...document.querySelectorAll('div[role="article"]')]; if (!arts.length) return 'unknown';
-  for (const a of arts) { let s = ''; a.querySelectorAll('div[dir="auto"]').forEach(d => { if (d.closest('div[role="article"]') === a) s += ' ' + d.innerText; }); if (nz(s).includes(T)) return 'found'; }
-  return 'notfound'; })()`;
 // ===== bản 5.90 fix157: các script Up / Đẩy bài CHỈ làm trong khung bài (R157) — không bao giờ bình luận ra bài trên bảng tin phía sau =====
 const UP_ROOT157 = `const R157 = (() => { const big = e => { const r = e.getBoundingClientRect(); return r.width > 300 && r.height > 200; };
     const ds = [...document.querySelectorAll('[role="dialog"]')].filter(d => big(d) && !d.closest('[data-tlk-hid63]') && (d.querySelector('[role="article"],[contenteditable="true"]') || /^(Bài viết của|Bài viết|.{1,80}'s post)/i.test(((d.getAttribute('aria-label') || '') + ' ' + (d.innerText || '').slice(0, 100)).trim())));
@@ -8953,10 +8927,8 @@ function normD590(s) {
 const showD590 = iso => { const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; };
 // đọc ô giờ / ngày (đã chuẩn hóa); sai dạng thì trả null để nơi lưu báo lỗi
 const t590Val = el => el ? normT590(el.value) : '';
-const d590Val = el => el ? normD590(el.value) : '';
 // HTML ô giờ / ngày dùng chung
 const t590Html = (attrs, val, ph) => '<input type="text" class="t590" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="' + (ph || 'HH:MM') + '" value="' + esc(normT590(val) || '') + '" ' + attrs + '>';
-const d590Html = (attrs, iso) => '<input type="text" class="d590" autocomplete="off" maxlength="12" placeholder="dd/mm/yyyy" value="' + esc(showD590(iso)) + '" ' + attrs + '>';
 (() => {
   const fix = el => {
     if (el.classList.contains('t590')) { const n = normT590(el.value); if (n !== null) { el.value = n; el.classList.remove('bad590'); } else el.classList.add('bad590'); }
@@ -10998,8 +10970,6 @@ function campAct41(id, a) {
   addLog('dangbai', { pause: 'Tạm dừng', run: 'Chạy tiếp', replan: 'Xếp lại lịch', stop: 'Dừng', del: 'Xóa' }[a] + ' chiến dịch ' + c.name + '.'); save(); rerenderPost41(); try { updPostProg41(); } catch (e) { /* bản 5.66: tắt là cập nhật tiến độ ngay, không đợi nhịp tick */ }
 }
 // Bản 5.66 (lồng từ FB post v1.9.10/v1.3 Linux): chế độ Hàng ngày cho đăng bài — giữ mô hình Tìm Khách (1 chiến dịch nhiều bài).
-const dayStr41 = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-const startOfDay41 = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 function dailyRange41(cfg) {
   const clamp100 = n => Math.max(1, Math.min(100, n || 0));
   let from = Number.isInteger(cfg.dailyFrom) ? cfg.dailyFrom : parseInt(cfg.dailyFrom, 10);
@@ -11011,9 +10981,6 @@ function dailyRange41(cfg) {
   const okDate = s => { if (typeof s !== 'string') return ''; const m = s.match(/^\d{4}-\d{2}-\d{2}$/); if (!m) return ''; const d = new Date(+m[1], +m[2] - 1, +m[3]); return (d.getFullYear() === +m[1] && d.getMonth() === +m[2] - 1 && d.getDate() === +m[3]) ? s : ''; };
   return { from, to, dateFrom: okDate(cfg.dateFrom), dateTo: okDate(cfg.dateTo) };
 }
-const distinctTargets41 = items => { const seen = new Set(), out = []; for (const it of items || []) { const t = it.target; if (t && !seen.has((t.type || '') + '|' + t.id)) { seen.add((t.type || '') + '|' + t.id); out.push(t); } } return out; };
-const distinctPostIds41 = items => [...new Set((items || []).map(x => x.postId).filter(Boolean))];
-const distinctAccts41 = items => [...new Set((items || []).map(x => x.acct).filter(Boolean))];
 // ----- Thao tác trên Facebook (mục 3 tài liệu): mở khung soạn -> ảnh trước -> chữ -> Đăng -> chờ đóng -> lấy link -----
 const COMPOSER_OPEN_JS = `(() => { const RE = /^(bạn viết gì đi|viết gì đó|viết nội dung|bạn đang nghĩ gì|tạo bài viết|write something|what's on your mind|create (a )?post)/i;
   const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
@@ -11148,7 +11115,6 @@ const SWITCH_PAGE_JS = `(() => { const vis = e => { const r = e.getBoundingClien
   const b = [...document.querySelectorAll('[role="button"],a[role="link"]')].find(x => vis(x) && /^(chuyển ngay|chuyển sang trang|chuyển|switch now|switch into page|switch)$/i.test((x.innerText || x.getAttribute('aria-label') || '').trim()));
   if (!b) return 'none'; b.click(); return 'clicked'; })()`;
 // bản 4.4: mọi lệnh đăng bài gửi tới trình duyệt của TÀI KHOẢN ĐĂNG BÀI (không đụng cửa sổ quét đang chạy)
-const apiP41 = (path, body, h) => api(path, body, { 'X-Profile': postAcct41 || 'main', ...(h || {}) });
 // thông báo đăng bài: không ghi đè dòng tiến độ khi tài khoản quét đang quét / gửi tin
 let postOwnsProg = false, postProgToken = 0, postProgLast = -1;
 function postMsg41(h) { postMsg41.last = h; if (!scanning && !sending) scanMsg(h); try { updPostProg41(); } catch (e) { /* chưa ở trang Đăng bài */ } }
@@ -11868,7 +11834,7 @@ function init41() {
   }
   if (nOff88 || nTrial88 || nRun88) { save(); if (nOff88) addLog('dangbai', 'Mở tool: đã tắt ' + nOff88 + ' công tắc chạy bài theo quy tắc 5.88 (mở lên không tự chạy lại, bật lại từng bài để chạy; công tắc Up giữ nguyên).'); if (nTrial88) addLog('dangbai', 'Mở tool: đã bỏ ' + nTrial88 + ' lượt đăng thử dở dang khi tắt tool (anh bấm Đăng thử lại nếu cần).'); if (nRun88) addLog('dangbai', 'Mở tool: ' + nRun88 + ' lượt đăng bị gián đoạn khi tắt phần mềm đã ghi lỗi — anh kiểm tra xem bài đã lên chưa.'); }
   try { reopen116(); } catch (e) { console.error(e); }   // bản 5.90 fix116
-  setInterval(() => { tick72(); try { updPostProg41(); } catch (e) { /* bỏ qua */ } }, 15000);
+  setInterval(() => { tick72(); try { if (!document.hidden) updPostProg41(); } catch (e) { /* bỏ qua */ } }, 15000);   // bản 5.90 fix165: tick72 (lịch đăng) luôn chạy
   setInterval(tgPoll41, 2500);
   setInterval(tgStatus41, 60000);
   setInterval(checkScanSched560, 60000);
@@ -12042,7 +12008,7 @@ function laneRender44(n) {
 // ---------- Bên trong một luồng (khung chạy của tài khoản phụ) ----------
 function laneInfo44() {
   const t = (($('gpTxt') && $('gpTxt').textContent) || ($('scanProgress') && $('scanProgress').textContent) || '').trim();
-  return { scanning, sending, msg: t, pct: (($('gpPct') || {}).textContent || ''), send: sendQueue().length, scanCur: (typeof scanCur !== 'undefined' ? scanCur : null), scanStartAt: (typeof scanStartAt !== 'undefined' ? scanStartAt : 0) };
+  return { scanning, sending, msg: t, pct: (($('gpPct') || {}).textContent || ''), get send() { return sendQueue().length; }, scanCur: (typeof scanCur !== 'undefined' ? scanCur : null), scanStartAt: (typeof scanStartAt !== 'undefined' ? scanStartAt : 0) };
 }
 function laneSync44() {
   if (!LANE) return;
@@ -12074,15 +12040,15 @@ async function laneBoot44() {
 
 // ---------- Bảng "Đang chạy" (mục Tài khoản) ----------
 function laneRows44() {
-  const all = sendQueueAll();
+  let all = null; const allQ = () => all || (all = sendQueueAll());   // bản 5.90 fix165: hàng chờ chỉ tính khi có chỗ hỏi
   return accounts41().map(a => {
     const i = laneInfoOf44(a.id) || {}, post = isPostingAcc590(a.id);
     const st = i.scanning ? 'Đang quét' : i.sending ? 'Đang gửi tin' : post ? 'Đang đăng bài' : 'Rảnh';
-    return { a, i, st, post, busy: !!(i.scanning || i.sending || post), q: all.filter(l => leadAcc(l) === a.id).length };
+    return { a, i, st, post, busy: !!(i.scanning || i.sending || post), get q() { return allQ().filter(l => leadAcc(l) === a.id).length; } };
   });
 }
 function renderLanes44() {
-  if (LANE) return;
+  if (LANE || document.hidden) return;   // bản 5.90 fix165
   const R = laneRows44(), n = R.filter(r => r.busy).length;
   const ss = $('ssLanes'); if (ss) { ss.hidden = n < 2 && !R.some(r => r.busy && r.a.id !== 'main'); ss.querySelector('b').textContent = n + ' tài khoản đang chạy'; }
   // Bản 5.17: bỏ bảng "Đang chạy" riêng vì trùng danh sách tài khoản — trạng thái + nút chạy nằm ngay trong bảng Tài khoản (renderAccounts); hàm này chỉ cập nhật tại chỗ 2 ô của mỗi tài khoản
@@ -13800,20 +13766,6 @@ setInterval(() => { try { if (!DESKTOP || !window.__tlkReady || typeof db === 'u
   if (ti32Busy.has(ti51K('nuoi', a)) || Date.now() - (c.last[a] || 0) < Math.max(15, +c.every || 120) * 60000) continue; ti32Run('Nuôi tài khoản (tự động)', a, () => ti32Nuoi(a), 'nuoi'); } } catch (e) {} }, 60000);
 
 // ---- 2. Trả lời bình luận trên bài MÌNH đã đăng (bài có link trong lịch sử đăng bài của tài khoản) ----
-const TI32_CMTS_JS = me => `(() => { ${TI32_PT}
-  const me = ${JSON.stringify(me || '')}.toLowerCase();
-  const out = [], seen = new Set();
-  for (const a of document.querySelectorAll('[role="article"][aria-label]')) {
-    if (!vis(a)) continue; const m = (a.getAttribute('aria-label') || '').match(/^(?:Bình luận|Phản hồi) (?:dưới tên|của) (.+?)(?: vào| \\d|$)/i) || (a.getAttribute('aria-label') || '').match(/^Comment by (.+?)(?: \\d|$)/i);
-    if (!m) continue; const name = m[1].trim(); if (!name || name.toLowerCase() === me || seen.has(name)) continue; seen.add(name);
-    const t = [...a.querySelectorAll('div[dir="auto"]')].map(x => x.innerText.trim()).filter(Boolean)[0] || '';
-    out.push({ name, text: t.slice(0, 300) });
-  }
-  return JSON.stringify(out); })()`;
-const TI32_REPLYBTN_JS = name => `(() => { ${TI32_PT}
-  const a = [...document.querySelectorAll('[role="article"][aria-label]')].filter(vis).find(x => (x.getAttribute('aria-label') || '').includes(${JSON.stringify(name)}));
-  if (!a) return ''; const b = [...a.querySelectorAll('[role="button"],span,div')].filter(vis).find(x => /^(Phản hồi|Trả lời|Reply)$/i.test((x.innerText || '').trim()));
-  if (!b) return ''; return pt(b); })()`;
 
 // ---- 3. Quét người tương tác (bình luận) ở bài / Page đối thủ ----
 const TI32_HARVEST_JS = `(() => { ${TI32_PT}
@@ -14237,6 +14189,7 @@ function nav112() {   // 17. gom menu: Tìm khách · Đăng bài · Tiện ích
 // 18. nút "Việc đang chạy" trên thanh trên cùng: đếm mọi việc của mọi tài khoản, bấm để hiện / ẩn chồng thanh tiến trình
 let run112Off = false; try { run112Off = localStorage.getItem('run112off') === '1'; } catch (e) {}
 function run112() {
+  if ((typeof LANE !== 'undefined' && LANE) || document.hidden) return;   // bản 5.90 fix165
   const tb = $('statusStrip'); if (!tb) return;   // dải trên cùng (trang nào cũng có)
   let b = $('run112'); if (!b) { b = document.createElement('div'); b.id = 'run112'; b.innerHTML = '<button class="run112b" id="run112b"></button><button class="run112b run112hc" id="hc112b" title="Kiểm tra hệ thống">🩺 Kiểm tra hệ thống</button>'; const th = tb.querySelector(':scope > .thm103'); if (th) tb.insertBefore(b, th); else tb.appendChild(b); }
   let bars = []; try { bars = (renderProgStack83.last || []).filter(x => !x.done77); } catch (e) {}
@@ -14325,16 +14278,16 @@ try { document.head.insertAdjacentHTML('beforeend', '<style id="fix112css">' +
 setTimeout(() => { try { nav112(); run112(); } catch (e) {} }, 0);
 setInterval(() => { try { run112(); } catch (e) {} }, 1500);
 // ---------- bản 5.90 fix111 (mục 14): data.json gọn ----------
-// Người hạng X (người bán / môi giới) cũ hơn 7 ngày: chuyển sang file lưu trữ riêng (C# /api/arch111, nối thêm, không mất);
+// Người hạng X (người bán / môi giới) cũ hơn 2 ngày (fix165; trước 7): chuyển sang file lưu trữ riêng (C# /api/arch111, nối thêm, không mất);
 // vẫn nhớ link bài / bình luận của họ trong db.xSeen111 để không quét lại. Lịch sử cũ hơn 30 ngày: cắt bớt.
 function h111(s) { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; s = String(s); for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); }
 function ex111(keys) { const S = new Set(keys), X = (typeof db !== 'undefined' && db.xSeen111) || {}; return { has: k => S.has(k) || !!X[h111(k)], add: k => { S.add(k); return S; } }; }   // khóa trùng gồm cả người hạng X đã chuyển sang lưu trữ
 async function slim111(force) {
   if (!DESKTOP || typeof db === 'undefined' || !db || !Array.isArray(db.leads)) return '';
-  const S = db.settings = db.settings || {}; if (!force && Date.now() - (S.slim111At || 0) < 20 * 3600e3) return '';
+  const S = db.settings = db.settings || {}; if (!force && Date.now() - (S.slim111At || 0) < 6 * 3600e3) return '';   // bản 5.90 fix165: 6 giờ dọn 1 lần
   if (typeof scanning !== 'undefined' && scanning) return '';
-  const now = Date.now(), D7 = now - 7 * 864e5, D30 = now - 30 * 864e5, before = JSON.stringify(db).length;
-  const keep = [], move = [], D1 = now - 864e5, thin = [];
+  const now = Date.now(), D7 = now - 2 * 864e5, D30 = now - 30 * 864e5, before = JSON.stringify(db).length;
+  const keep = [], move = [], D1 = now - 6 * 3600e3, thin = [];   // bản 5.90 fix165: thu gọn sau 6 giờ, chuyển lưu trữ sau 2 ngày (D7 nay = 2 ngày)
   for (const l of db.leads) { const t = +l.createdAt || +l.at || 0; if (l && l.tier === 'X' && t && t < D7 && !l.pinned && l.status !== 'sent' && !l.sentAt) move.push(l); else { keep.push(l); if (l && l.tier === 'X' && t && t < D1 && !l.slim111 && !l.sentAt) thin.push(l); } }
   // người hạng X quá 1 ngày: cất bản đầy đủ vào file lưu trữ, trong danh sách chỉ giữ phần gọn (bỏ bài gốc, lý do chấm, chi tiết AI)
   if (thin.length) {
@@ -14358,7 +14311,7 @@ async function slim111(force) {
   let cutN = 0;
   for (const key of ['readLog', 'postRuns72', 'upFbLast590']) { try { cutN += cut(db[key], T); } catch (e) {} }
   const after = JSON.stringify(db).length; S.slim111At = now;
-  const m = 'Dọn dữ liệu: ' + (thin.length ? 'thu gọn ' + thin.length.toLocaleString('vi-VN') + ' người hạng X quá 1 ngày (bản đầy đủ cất ở file lưu trữ), ' : '') + (move.length ? 'chuyển ' + move.length.toLocaleString('vi-VN') + ' người hạng X cũ hơn 7 ngày sang file lưu trữ (vẫn nhớ để không quét lại)' : 'không có người hạng X cũ') + (cutN ? ', bỏ ' + cutN.toLocaleString('vi-VN') + ' mục lịch sử cũ hơn 30 ngày' : '') + ' — dữ liệu ' + (before / 1048576).toFixed(1) + ' MB → ' + (after / 1048576).toFixed(1) + ' MB.';
+  const m = 'Dọn dữ liệu: ' + (thin.length ? 'thu gọn ' + thin.length.toLocaleString('vi-VN') + ' người hạng X quá 6 giờ (bản đầy đủ cất ở file lưu trữ), ' : '') + (move.length ? 'chuyển ' + move.length.toLocaleString('vi-VN') + ' người hạng X cũ hơn 2 ngày sang file lưu trữ (vẫn nhớ để không quét lại)' : 'không có người hạng X cũ') + (cutN ? ', bỏ ' + cutN.toLocaleString('vi-VN') + ' mục lịch sử cũ hơn 30 ngày' : '') + ' — dữ liệu ' + (before / 1048576).toFixed(1) + ' MB → ' + (after / 1048576).toFixed(1) + ' MB.';
   if (move.length || cutN || thin.length) { save(); addLog('caidat', m); }
   return m;
 }
@@ -16159,7 +16112,6 @@ function ti74Grid() {
 }
 function ti74Head() {
   const key103 = ti74Open, ac = new Set(key103 ? ti49Accts(key103) : []), A = accounts41(), it103 = TI74.find(x => x.k === key103);
-  const tail = x => { const u = String(x.uid || x.id || ''); return u.length > 4 ? '…' + u.slice(-4) : u; };
   return '<div id="ti74Top">' + ti74Top() + '</div>' +
     (ti74Help ? '<div class="card ti74help"><p class="hint" style="margin:0"><b>Tick nhiều tài khoản:</b> Kết bạn, Tham gia nhóm và Bình luận bài nhóm chạy CÙNG LÚC bằng mọi tài khoản đã tick (mỗi tài khoản Chrome riêng, bắt đầu lệch nhau 20–40 giây, mỗi tài khoản 1 thanh tiến trình + nút Dừng riêng). Quét UID chia nhóm cho các tài khoản đã tick. Mục 1 và 3 chạy bằng tài khoản tick đầu tiên. Danh mục thử nghiệm, tách riêng hoàn toàn: các tính năng quét / đăng / up cũ không đổi. Mỗi việc mở 1 cửa sổ riêng trong Chrome chính của tài khoản (đậu ngoài màn hình), chỉ chạy khi anh bấm. Facebook hỏi xác minh hoặc mất đăng nhập thì tool dừng ngay, không tự vượt.</p></div>' : '') +
     (() => {   // bản 5.90 fix85: giống thanh Tài khoản quét (fix82)
@@ -16197,6 +16149,7 @@ document.addEventListener('click', e => {
     ti32Say('Đang dừng ' + esc(TI51_NAME[kind] || kind) + ' sau bước hiện tại...'); ti74Live(true); return; }
 });
 function ti74Live(force) {   // cập nhật lưới thẻ (đang chạy / tiến độ) mà không vẽ lại khung cài đặt đang gõ dở
+  if (!force && ((typeof LANE !== 'undefined' && LANE) || document.hidden)) return;   // bản 5.90 fix165
   const g = $('ti74Grid'); if (!g || !g.offsetParent) return;
   const html = ti74Grid(), sig = html + '|' + ti32Busy.size;
   if (!force && sig === ti74Sig) return; ti74Sig = sig; g.innerHTML = html;
