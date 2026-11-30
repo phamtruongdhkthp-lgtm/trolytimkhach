@@ -994,24 +994,23 @@ html.theme-light .clk103d .lu,html.theme-light .clk103d .lu b{color:#7c3aed}
     <nav id="nav">
       <button class="nav-item" data-tab="tongquan">
         <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/></svg></span>
-        <span class="nav-txt"><b>Tổng quan</b><small>Số liệu và việc cần làm</small></span><span class="badge" id="cntLeads">0 khách</span>
+        <span class="nav-txt"><b>Hôm nay</b><small>Việc đang chạy, việc cần xử lý</small></span><span class="badge" id="cntLeads">0 khách</span>
       </button>
       <!-- Bản 5.17 (anh chốt 06:14 23/10 + lệnh sắp xếp lại toàn bộ giao diện): bỏ phân loại cha/con "Tìm khách hàng" — gộp thành 1 mục bấm thẳng vào trang Quét nhóm & khách -->
       <button class="nav-item on" data-tab="nhom">
         <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></span>
-        <span class="nav-txt"><b>Quét nhóm &amp; khách</b><small>Quét, gửi tin, theo dõi</small></span><span class="badge" id="cntGroups">0 nhóm</span>
+        <span class="nav-txt"><b>Quét khách</b><small>Quét nhóm, duyệt, gửi tin</small></span><span class="badge" id="cntGroups">0 nhóm</span>
       </button>
       <!-- Bản 3.7: Đăng bài (giao diện trước; anh bổ sung tính năng chi tiết sau) -->
       <div class="nav-group closed" id="postGroup">
         <button class="nav-item" data-tab="dangcanhan" data-group="post">
           <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
-          <span class="nav-txt"><b>Đăng bài</b><small>Đăng vào nhóm</small></span>
+          <span class="nav-txt"><b>Lịch đăng</b><small>Đăng theo lịch, Up, Đăng lại</small></span>
           <span class="chev tri"></span>
         </button>
         <div class="subs">
           <button class="sub" data-tab="dangcanhan"><span><span class="num">👤</span>Tài khoản cá nhân</span><span class="meta" id="cntPostMe"></span></button>
-          <button class="sub" data-tab="dangfanpage"><span><span class="num">🏳</span>Fanpage</span><span class="meta" id="cntPostPage"></span></button>
-        </div>
+                  </div>
       </div>
       <!-- Bản 4.1: danh mục Tài khoản (nhiều tài khoản Facebook, tick tài khoản dùng để đăng bài) -->
       <button class="nav-item" data-tab="taikhoan">
@@ -1025,27 +1024,31 @@ html.theme-light .clk103d .lu,html.theme-light .clk103d .lu b{color:#7c3aed}
       </button>
       <button class="nav-item" data-tab="khobai">
         <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg></span>
-        <span class="nav-txt"><b>Kho bài viết</b><small>Soạn, sửa bài đăng</small></span><span class="badge" id="khoBadge">0 bài</span>
+        <span class="nav-txt"><b>Kho bài</b><small>Soạn, sửa bài đăng</small></span><span class="badge" id="khoBadge">0 bài</span>
       </button>
       <!-- Bản 5.90 fix32: danh mục Tiện ích (thử nghiệm, tách riêng) -->
-      <button class="nav-item" data-tab="tienich32">
+      <button class="nav-item" data-tab="tienich32" data-ti167="nuoi">
+        <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21V11"/><path d="M12 11C12 6 8 4 4 4c0 4 2 7 8 7z"/><path d="M12 13c0-4 3-6 8-6 0 4-3 6-8 6z"/></svg></span>
+        <span class="nav-txt"><b>Nuôi tài khoản</b><small>Lướt, kết bạn, tham gia nhóm</small></span>
+      </button>
+<button class="nav-item" data-tab="tienich32" data-ti167="congcu">
         <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>
-        <span class="nav-txt"><b>Tiện ích</b><small>Nuôi nick, kết bạn, tìm nhóm (thử)</small></span>
+        <span class="nav-txt"><b>Công cụ</b><small>UID, tương tác, SĐT, viết bài</small></span>
       </button>
       <button class="nav-item" data-tab="ai">
         <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span>
-        <span class="nav-txt"><b>Kết nối AI</b><small>ChatGPT (nhiều tài khoản)</small></span><span class="badge" id="aiBadge">Chưa</span>
+        <span class="nav-txt"><b>AI và Telegram</b><small>ChatGPT, Gemini, trợ lý Telegram</small></span><span class="badge" id="aiBadge">Chưa</span>
       </button>
       <button class="nav-item" data-tab="log">
         <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg></span>
-        <span class="nav-txt"><b>Nhật ký hoạt động</b><small>Mọi thao tác của phần mềm</small></span><span class="badge" id="logBadge">0 dòng</span>
+        <span class="nav-txt"><b>Nhật ký</b><small>Mọi thao tác của phần mềm</small></span><span class="badge" id="logBadge">0 dòng</span>
       </button>
       <div class="navlabel" style="margin-top:10px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:4px"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>HỒ SƠ SẢN PHẨM</div>
       <button class="nav-item" data-tab="caidat">
         <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg></span>
-        <span class="nav-txt"><b id="navProduct">Cloud Server / VPS</b><small>Từ khóa, mẫu câu, dữ liệu</small></span>
+        <span class="nav-txt"><b>Cài đặt</b><small id="navProduct">Cloud Server / VPS</small></span>
       </button>
-      <button class="nav-item" id="nav166" type="button" style="margin-top:10px" title="Đăng nhập Google để đồng bộ dữ liệu giữa các máy và điều khiển tool trên web">
+      <button class="nav-item" id="nav166" type="button" title="Đăng nhập Google để đồng bộ dữ liệu giữa các máy và điều khiển tool trên web">
         <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 18a5 5 0 1 1 .9-9.9A6 6 0 0 1 19 10a4 4 0 0 1 0 8z"/></svg></span>
         <span class="nav-txt"><b>Đăng nhập Google</b><small>Mang dữ liệu sang máy khác, điều khiển từ web</small></span><span class="badge">Chưa</span>
       </button>
@@ -1133,16 +1136,6 @@ html.theme-light .clk103d .lu,html.theme-light .clk103d .lu b{color:#7c3aed}
   </div>
 </section>
 
-<section class="tab" id="tab-profile">
-  <div class="note">Mở trang cá nhân của từng khách trên Facebook, tự xem rồi tích vào các tiêu chí. Tích đủ 4 tiêu chí tài khoản thật thì khách được cộng điểm. Tài khoản ảo thì bấm "Tài khoản ảo → loại".</div>
-  <div class="card" style="margin-top:14px">
-    <div class="row">
-      <div><label>Hiển thị</label>
-        <select id="pfFilter"><option value="todo">Chưa kiểm tra đủ</option><option value="all">Tất cả khách S/A/B</option></select></div>
-    </div>
-  </div>
-  <div id="profileList"></div>
-</section>
 
 <section class="tab" id="tab-nhom">
   <div id="profGate529"></div>
@@ -1226,71 +1219,10 @@ html.theme-light .clk103d .lu,html.theme-light .clk103d .lu b{color:#7c3aed}
   </div>
 </section>
 
-<section class="tab" id="tab-nhap">
-  <div class="note">Anh lướt nhóm như bình thường. Gặp bài có người hỏi về server/VPS/cloud thì copy bài đó cùng phần bình luận rồi dán vào đây. Công cụ sẽ chấm điểm và soạn sẵn câu trả lời. <b>Không có gì được gửi tự động</b>: anh duyệt từng câu, công cụ chép sẵn vào bộ nhớ tạm và mở bài viết để anh tự đăng.</div>
-  <div class="card" style="margin-top:14px">
-    <h2>Bài viết gốc</h2>
-    <div class="row">
-      <div><label>Link bài viết <span class="hint">(để bấm duyệt là mở đúng bài)</span></label><input type="url" id="inUrl" placeholder="https://www.facebook.com/groups/.../posts/..."></div>
-      <div><label>Tên nhóm <span class="hint">(không bắt buộc)</span></label><input type="text" id="inGroup" list="groupNames" placeholder="VD: Cộng đồng DevOps Việt Nam"><datalist id="groupNames"></datalist></div>
-    </div>
-    <div class="row">
-      <div><label>Người đăng bài</label><input type="text" id="inPostAuthor" placeholder="Tên người đăng"></div>
-    </div>
-    <label>Nội dung bài viết</label>
-    <textarea id="inPostText" rows="4" placeholder="Dán nội dung bài viết..."></textarea>
-  </div>
-
-  <div class="card">
-    <h2>Bình luận</h2>
-    <div class="row">
-      <div><label>Cách dán</label>
-        <select id="inMode">
-          <option value="auto">Copy nguyên khối từ Facebook (tự tách tên và nội dung)</option>
-          <option value="pipe">Mỗi dòng một bình luận: Tên | nội dung</option>
-        </select></div>
-    </div>
-    <label>Dán bình luận <span class="hint">(bôi đen cả khu bình luận trên Facebook rồi Ctrl+C, Ctrl+V)</span></label>
-    <textarea id="inComments" rows="8" placeholder="Nguyễn Văn A&#10;ib giá vps cho mình nhé&#10;2 giờ&#10;Thích&#10;Trả lời&#10;Trần Thị B&#10;Bên mình đang cần server chạy ERP 200 user..."></textarea>
-    <div class="btns">
-      <button class="btn" id="btnParse">Tách bình luận</button>
-      <button class="btn del" id="btnClear">Xóa ô nhập</button>
-    </div>
-  </div>
-
-  <div class="card" id="previewCard" style="display:none">
-    <h2>Kiểm tra trước khi lưu <span class="hint" id="previewInfo"></span></h2>
-    <p class="hint">Sửa lại nếu công cụ tách tên sai. Bỏ dòng nào thì bấm ✕.</p>
-    <table><thead><tr><th style="width:28%">Người viết</th><th>Nội dung</th><th style="width:40px"></th></tr></thead><tbody id="previewBody"></tbody></table>
-  </div>
-
-  <div class="btns">
-    <button class="btn pri" id="btnSave">Lưu &amp; chấm điểm</button>
-  </div>
-</section>
 
 <!-- TAB 2: KHÁCH TIỀM NĂNG -->
-<section class="tab" id="tab-khach">
-  <div class="card">
-    <div class="row">
-      <div><label>Hạng</label>
-        <select id="fTier"><option value="SAB">S + A + B</option><option value="SA">Chỉ S + A</option><option value="S">Chỉ S</option><option value="X">Đã loại</option><option value="all">Tất cả</option></select></div>
-      <div><label>Trạng thái</label>
-        <select id="fStatus"><option value="new">Chờ duyệt</option><option value="approved">Đã duyệt, chưa đăng</option><option value="all">Tất cả</option></select></div>
-      <div><label>Tìm</label><input type="text" id="fSearch" placeholder="Tên, nội dung..."></div>
-    </div>
-  </div>
-  <div id="leadList"></div>
-</section>
 
 <!-- TAB 3: THEO DÕI -->
-<section class="tab" id="tab-theodoi">
-  <div class="stats" id="stats"></div>
-  <div class="card">
-    <h2>Danh sách khách đã liên hệ</h2>
-    <div id="trackBody" class="tile-grid"></div>
-  </div>
-</section>
 
 <!-- TAB 4: CÀI ĐẶT -->
 <section class="tab" id="tab-caidat">
@@ -1451,7 +1383,6 @@ html.theme-light .clk103d .lu,html.theme-light .clk103d .lu b{color:#7c3aed}
 
 <!-- Bản 3.7: Đăng bài (giao diện trước, anh bổ sung tính năng chi tiết sau) -->
 <section class="tab" id="tab-dangcanhan"><div class="card" id="rp126card"></div><div class="card"><div id="pbody-dangcanhan"></div></div></section>
-<section class="tab" id="tab-dangfanpage"><div class="card"><div id="pbody-dangfanpage"></div></div></section>
 
 <section class="tab" id="tab-log">
   <div class="card">
@@ -2096,7 +2027,7 @@ function cl166Reply(who, text, btns) { const ws = cl166.ws; if (ws && ws.readySt
 function cl166Status() {
   const ws = cl166.ws; if (!ws || ws.readyState !== 1) return;
   let text = ''; try { text = statusText41(); } catch (e) { text = 'Tool đang mở.'; }
-  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix166', text, sync: cl166.last } })); } catch (e) {}
+  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix167', text, sync: cl166.last } })); } catch (e) {}
 }
 // ---- đăng nhập / đăng xuất ----
 async function cl166Login() {
@@ -2823,21 +2754,23 @@ $('bannerClose').onclick = hideBanner;
 
 // [tiêu đề, nhãn nhỏ cạnh tiêu đề, mô tả]
 const PAGES = {
-  tongquan: ['Tổng quan tìm khách hàng', 'TỔNG QUAN', 'Số liệu hôm nay và nhóm cần mở.'],
+  tongquan: ['Hôm nay', 'TỔNG QUAN', 'Số liệu hôm nay và nhóm cần mở.'],
   nhom: ['Quét nhóm', 'BƯỚC 01', 'Nhập file link nhóm, mở lần lượt từng nhóm trên trình duyệt anh đang đăng nhập Facebook.'],
   nhap: ['Chấm hạng khách', 'BƯỚC 02', 'Dán bài viết và bình luận, phần mềm tách người viết và chấm hạng S/A/B.'],
   profile: ['Kiểm tra trang cá nhân', 'BƯỚC 02', 'Anh mở trang cá nhân, tích tiêu chí tài khoản thật và cộng điểm.'],
   khach: ['Soạn & duyệt', 'BƯỚC 03', 'Sửa câu trả lời đề xuất, bấm Duyệt để chép câu và mở đúng bài.'],
   theodoi: ['Theo dõi phản hồi', 'BƯỚC 04', 'Cập nhật khách đã phản hồi, đang tư vấn, đã chốt.'],
-  ai: ['Kết nối AI', 'KẾT NỐI', 'Các tài khoản ChatGPT (tự xoay vòng theo hạn mức) và Telegram.'],
-  log: ['Nhật ký hoạt động', 'NHẬT KÝ', 'Mọi thao tác và lỗi của phần mềm, mới nhất ở trên.'],
+  ai: ['AI và Telegram', 'KẾT NỐI', 'Các tài khoản ChatGPT (tự xoay vòng theo hạn mức) và Telegram.'],
+  log: ['Nhật ký', 'NHẬT KÝ', 'Mọi thao tác và lỗi của phần mềm, mới nhất ở trên.'],
   dangcanhan: ['Đăng bài · Tài khoản cá nhân', 'ĐĂNG BÀI', 'Đăng bài bằng tài khoản Facebook cá nhân: lên trang cá nhân hoặc vào nhóm, theo lịch, giãn cách, mỗi nhóm một bản viết lại.'],
   dangfanpage: ['Đăng bài · Fanpage', 'ĐĂNG BÀI', 'Đăng bài bằng Fanpage: lên chính Fanpage hoặc vào nhóm dưới tên Fanpage.'],
   taikhoan: ['Tài khoản Facebook', 'TÀI KHOẢN', 'Mỗi tài khoản một trình duyệt riêng, gắn một ngành; nhiều tài khoản quét / gửi tin / đăng bài cùng lúc.'],
   cumnhom: ['Nhóm', 'CỤM NHÓM', 'Gom nhóm Facebook thành cụm; khi quét / đăng bài chọn cụm, kéo sắp xếp, tick nhóm cho phiên này.'],
-  khobai: ['Kho bài viết', 'KHO BÀI', 'Soạn, sửa, xóa bài viết trong kho; trang Đăng bài chỉ tick chọn bài trong kho để đăng.'],
-  caidat: ['Hồ sơ sản phẩm', 'SẢN PHẨM', 'Sản phẩm, khách hàng lý tưởng, từ khóa chấm điểm, mẫu câu và dữ liệu.']
+  khobai: ['Kho bài', 'KHO BÀI', 'Soạn, sửa, xóa bài viết trong kho; trang Đăng bài chỉ tick chọn bài trong kho để đăng.'],
+  caidat: ['Cài đặt', 'CÀI ĐẶT', 'Sản phẩm, khách hàng lý tưởng, từ khóa chấm điểm, mẫu câu và dữ liệu.']
 };
+const NUL167 = document.createElement('div');   // bản 5.90 fix167: ô giả thay các ô của 5 trang cũ đã gỡ
+const DEAD167 = { profile: 'nhom', nhap: 'nhom', khach: 'nhom', theodoi: 'nhom', dangfanpage: 'dangcanhan' };
 const FLOW = ['nhom', 'profile', 'khach', 'theodoi']; // anh bỏ bước dán tay "Chấm hạng" (2026-10-17)
 const POSTF = ['dangcanhan', 'dangfanpage'];       // Đăng bài: Tài khoản cá nhân, Fanpage (bản 3.7)
 let currentTab = 'tongquan';
@@ -3080,6 +3013,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) retur
 function init148() { style148(); acc148Tick(); setInterval(() => { try { acc148Tick(); } catch (e) { /* bỏ qua */ } }, 1000); }
 
 function showTab(tab) {
+  tab = DEAD167[tab] || tab;   // bản 5.90 fix167
   currentTab = tab;
   document.querySelectorAll('#nav .sub').forEach(x => x.classList.toggle('on', x.dataset.tab === tab));
   document.querySelectorAll('#nav .nav-item').forEach(x => x.classList.toggle('on', x.dataset.group === 'flow' ? FLOW.includes(tab) : x.dataset.group === 'post' ? (POSTF.includes(tab)) : x.dataset.tab === tab));
@@ -3611,6 +3545,7 @@ async function agentAskMerged103(text, src, im) {   // các câu nhắn dồn kh
 
 /* ---------- bước 03: check profile ---------- */
 function renderProfiles() {
+  if (!$('profileList')) return;   // bản 5.90 fix167: trang đã gỡ
   const all = $('pfFilter').value === 'all';
   const items = db.leads.filter(inView).filter(l => l.tier !== 'X' && ['new', 'approved'].includes(l.status))
     .filter(l => all || PC_REAL.filter(([k]) => (l.pc || {})[k]).length < PC_REAL.length)
@@ -3623,9 +3558,9 @@ function renderProfiles() {
       '<div class="said">' + esc(l.text.slice(0, 220)) + (l.text.length > 220 ? '…' : '') + '</div>' + profileBox(l) + '</div>';
   }).join('') : '<div class="card empty">Không còn khách nào cần kiểm tra trang cá nhân.</div>';
 }
-$('pfFilter').addEventListener('change', renderProfiles);
+($('pfFilter') || NUL167).addEventListener('change', renderProfiles);
 // Dùng chung cách xử lý khung kiểm tra với trang Soạn & duyệt
-$('profileList').addEventListener('change', e => {
+($('profileList') || NUL167).addEventListener('change', e => {
   const k = e.target.dataset.pc; if (!k) return;
   const l = db.leads.find(x => x.id === e.target.dataset.id); if (!l) return;
   l.pc = { ...(l.pc || {}), [k]: e.target.checked };
@@ -3633,11 +3568,11 @@ $('profileList').addEventListener('change', e => {
   addLog('duyet', 'Kiểm tra trang cá nhân ' + (l.author || '(chưa rõ tên)') + ': ' + (e.target.checked ? 'đạt ' : 'bỏ ') + e.target.parentNode.textContent.trim() + '.');
   renderProfiles();
 });
-$('profileList').addEventListener('input', e => {
+($('profileList') || NUL167).addEventListener('input', e => {
   const id = e.target.dataset.profile; if (!id) return;
   const l = db.leads.find(x => x.id === id); if (l) { l.profileUrl = e.target.value.trim(); save(); }
 });
-$('profileList').addEventListener('click', e => {
+($('profileList') || NUL167).addEventListener('click', e => {
   const b = e.target.closest('button[data-act]'); if (!b) return;
   const l = db.leads.find(x => x.id === b.dataset.id); if (!l) return;
   if (b.dataset.act === 'openProfile') {
@@ -3680,7 +3615,7 @@ function logLineText(x) {
 }
 function allLogText() {
   const L = db.logs || [];
-  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix166)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
+  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix167)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
     '-----\n' + L.map(logLineText).join('\n');
 }
 function showLogTextFallback() {
@@ -3735,7 +3670,7 @@ $('logBody').addEventListener('click', async e => {
     const dk = cpd.dataset.logdaycopy, items = (db.logs || []).filter(x => new Date(x.t).toDateString() === dk);
     if (!items.length) { toast('Ngày này không còn dòng nào.'); return; }
     const d0 = new Date(items[0].t);
-    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix166)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
+    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix167)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
     if (await copy(txt)) toast('Đã sao chép nhật ký ngày ' + d0.toLocaleDateString('vi-VN') + ' (' + items.length + ' dòng).'); else toast('Chưa sao chép được, anh thử lại.');
     return;
   }
@@ -3758,6 +3693,7 @@ $('btnClearLog').onclick = async () => { if (await ask('Xóa toàn bộ nhật k
 const _lpc529 = $('logProfChips529'); if (_lpc529) _lpc529.addEventListener('click', e => { const b = e.target.closest('[data-logprof529]'); if (!b) return; logProfFilter529 = b.dataset.logprof529; renderLog(); });
 
 function renderPreview() {
+  if (!$('previewBody')) return;   // bản 5.90 fix167
   $('previewCard').style.display = preview.length ? '' : 'none';
   $('previewInfo').textContent = preview.length ? '(' + preview.length + ' bình luận)' : '';
   $('previewBody').innerHTML = preview.map((c, i) =>
@@ -3765,15 +3701,15 @@ function renderPreview() {
     '<td><textarea rows="2" data-i="' + i + '" data-f="text">' + esc(c.text) + '</textarea></td>' +
     '<td><button class="btn sm del" data-del="' + i + '" title="Bỏ dòng này">✕</button></td></tr>').join('');
 }
-$('previewBody').addEventListener('input', e => { const i = e.target.dataset.i; if (i !== undefined) preview[i][e.target.dataset.f] = e.target.value; });
-$('previewBody').addEventListener('click', e => { const i = e.target.dataset.del; if (i !== undefined) { preview.splice(+i, 1); renderPreview(); } });
+($('previewBody') || NUL167).addEventListener('input', e => { const i = e.target.dataset.i; if (i !== undefined) preview[i][e.target.dataset.f] = e.target.value; });
+($('previewBody') || NUL167).addEventListener('click', e => { const i = e.target.dataset.del; if (i !== undefined) { preview.splice(+i, 1); renderPreview(); } });
 
-$('btnParse').onclick = () => {
+($('btnParse') || NUL167).onclick = () => {
   preview = parseComments($('inComments').value, $('inMode').value);
   renderPreview();
   toast(preview.length ? 'Đã tách được ' + preview.length + ' bình luận. Kiểm tra lại rồi bấm Lưu.' : 'Không tách được bình luận nào.');
 };
-$('btnClear').onclick = () => {
+($('btnClear') || NUL167).onclick = () => {
   ['inUrl', 'inGroup', 'inPostAuthor', 'inPostText', 'inComments'].forEach(id => $(id).value = '');
   preview = []; renderPreview();
 };
@@ -3810,7 +3746,7 @@ function ingestPost({ postText, postAuthor, postUrl, group, profileUrl, comments
   return { added, dup, good, leads };
 }
 
-$('btnSave').onclick = async () => {
+($('btnSave') || NUL167).onclick = async () => {
   const postText = $('inPostText').value.trim(), postAuthor = $('inPostAuthor').value.trim();
   const postUrl = $('inUrl').value.trim(), group = $('inGroup').value.trim();
   if (!preview.length && $('inComments').value.trim()) {
@@ -3843,6 +3779,7 @@ function highlight(text, kws) {
 }
 
 function filtered() {
+  if (!$('fTier')) return [];   // bản 5.90 fix167
   const ft = $('fTier').value, fs = $('fStatus').value, q = norm($('fSearch').value);
   return db.leads.filter(l => {
     if (!inView(l)) return false;                                   // theo hồ sơ ngành đang xem
@@ -3867,11 +3804,11 @@ function profileBox(l) {
     '<div class="chks"><b>Cộng điểm:</b>' + PC_BONUS.map(([k, t]) => box(k, t)).join('') + '</div>' +
     '<button class="btn sm" data-act="fake" data-id="' + l.id + '" style="color:var(--bad);margin-top:6px">Tài khoản ảo → loại</button></details>';
 }
-$('leadList').addEventListener('toggle', e => {
+($('leadList') || NUL167).addEventListener('toggle', e => {
   const d = e.target; if (!d.dataset || !d.dataset.pcid) return;
   if (d.open) openPc.add(d.dataset.pcid); else openPc.delete(d.dataset.pcid);
 }, true);
-$('leadList').addEventListener('change', e => {
+($('leadList') || NUL167).addEventListener('change', e => {
   const k = e.target.dataset.pc; if (!k) return;
   const l = db.leads.find(x => x.id === e.target.dataset.id); if (!l) return;
   l.pc = { ...(l.pc || {}), [k]: e.target.checked };
@@ -3879,6 +3816,7 @@ $('leadList').addEventListener('change', e => {
 });
 
 function renderLeads() {
+  if (!$('leadList')) return;   // bản 5.90 fix167
   $('leadList').classList.add('tile-grid');
   const items = filtered();
   const s = db.settings, kws = [...list(s.topic), ...list(s.intent), ...list(s.need)];
@@ -3910,10 +3848,10 @@ function renderLeads() {
       '<div class="btns">' + actions + '</div></div>';
   }).join('');
 }
-['fTier', 'fStatus'].forEach(id => $(id).addEventListener('change', renderLeads));
-$('fSearch').addEventListener('input', renderLeads);
+['fTier', 'fStatus'].forEach(id => ($(id) || NUL167).addEventListener('change', renderLeads));
+($('fSearch') || NUL167).addEventListener('input', renderLeads);
 
-$('leadList').addEventListener('input', e => {
+($('leadList') || NUL167).addEventListener('input', e => {
   const pid = e.target.dataset.profile;
   if (pid) { const l = db.leads.find(x => x.id === pid); if (l) { l.profileUrl = e.target.value.trim(); save(); } return; }
   const id = e.target.dataset.reply; if (!id) return;
@@ -3928,7 +3866,7 @@ async function copy(text) {
   }
 }
 
-$('leadList').addEventListener('click', async e => {
+($('leadList') || NUL167).addEventListener('click', async e => {
   const b = e.target.closest('button[data-act]'); if (!b) return;
   const l = db.leads.find(x => x.id === b.dataset.id); if (!l) return;
   const act = b.dataset.act;
@@ -3996,6 +3934,7 @@ $('leadList').addEventListener('click', async e => {
 });
 
 function renderTrack() {
+  if (!$('trackBody')) return;   // bản 5.90 fix167
   const L = db.leads.filter(inView);
   const cnt = st => L.filter(l => l.status === st).length;
   const contacted = L.filter(l => ['replied', 'responded', 'consulting', 'won', 'lost'].includes(l.status));
@@ -4019,12 +3958,12 @@ function renderTrack() {
     (l.postUrl ? '<div class="btns" style="margin-top:auto;padding-top:10px"><button class="btn sm" data-open="' + esc(l.postUrl) + '">Mở bài</button></div>' : '') + '</div>').join('')
     : '<div class="card empty">Chưa có khách nào được trả lời.</div>';
 }
-$('trackBody').addEventListener('click', e => { const u = e.target.dataset.open; if (u) openLink(u); });
-$('trackBody').addEventListener('change', e => {
+($('trackBody') || NUL167).addEventListener('click', e => { const u = e.target.dataset.open; if (u) openLink(u); });
+($('trackBody') || NUL167).addEventListener('change', e => {
   const id = e.target.dataset.st; if (!id) return;
   const l = db.leads.find(x => x.id === id); if (l) { l.status = e.target.value; save(); renderTrack(); }
 });
-$('trackBody').addEventListener('input', e => {
+($('trackBody') || NUL167).addEventListener('input', e => {
   const id = e.target.dataset.note; if (!id) return;
   const l = db.leads.find(x => x.id === id); if (l) { l.note = e.target.value; save(); }
 });
@@ -4095,7 +4034,7 @@ function fmtTime(t) {
 function openGroup(g) {
   g.lastOpened = Date.now(); save(); addLog('nhom', 'Mở nhóm ' + g.name + '.');
   openLink(g.url);
-  $('inGroup').value = g.name; // điền sẵn tên nhóm cho bài anh sắp dán
+  if ($('inGroup')) $('inGroup').value = g.name; // điền sẵn tên nhóm cho bài anh sắp dán
   renderGroups();
 }
 // ===================== Bản 5.29 (anh chốt 23/10): ĐƠN VỊ TỔ CHỨC CAO NHẤT LÀ NGÀNH =====================
@@ -4342,7 +4281,7 @@ function openCleanup529() {
 function renderGroups() {
   const G = groupsOfProf529(wsProf529);   // bản 5.90 fix72: cụm / nhóm không gắn ngành   // bản 5.29: bảng nhóm theo ngành (không gian ngành, hoặc hồ sơ đang xem tính theo cụm)
   updateCount();
-  $('groupNames').innerHTML = G.map(g => '<option value="' + esc(g.name) + '">').join('');
+  if ($('groupNames')) $('groupNames').innerHTML = G.map(g => '<option value="' + esc(g.name) + '">').join('');
   if (!$('groupBody')) return;   // bản 5.43: bảng nhóm ở trang Quét đã bỏ — chỉ còn cập nhật badge + datalist tên nhóm
   const today = G.filter(g => g.lastOpened && sameDay(g.lastOpened, Date.now())).length;
   const scannedToday = G.filter(g => g.lastScanned && sameDay(g.lastScanned, Date.now())).length;
@@ -8622,7 +8561,7 @@ const DAYN = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 function renderPostTab(tab) {
   try { migrate572(); } catch (e) {}
   const cur = postSub[tab] || 'me', fp = tab === 'dangfanpage';
-  for (const t2 of POSTF) if (t2 !== tab) $('pbody-' + t2).innerHTML = '';
+  for (const t2 of POSTF) if (t2 !== tab && $('pbody-' + t2)) $('pbody-' + t2).innerHTML = '';
   const body72 = postsGridHtml72(tab, cur) + (editPost72 ? postEditorHtml72(editPost72) : '') + '<div id="p41Prog" class="p41-prog" hidden><div class="p41-progtxt" id="p41ProgTxt"></div><div class="p41-bar"><i id="p41ProgFill"></i></div><button type="button" class="btn sm" id="p41ShowWin">🪟 Hiện cửa sổ đăng</button></div>' + postReportHtml41();
   if (fp && cur === 'auto') {
     $('pbody-' + tab).innerHTML = '<div class="p41-box"><h3>✨ Tự tạo nội dung cho Fanpage <span class="soon">Sắp có</span></h3><p class="hint">Ô chờ tính năng (anh dặn 2026-10-20): tool tự quét các bài trên mạng theo chủ đề anh chọn, tổng hợp thông tin, tự viết bài mới và tạo hình ảnh mới dựa trên các thông tin đó, rồi đăng lên Fanpage theo lịch. Anh sẽ bổ sung chi tiết sau.</p></div>' + body72;
@@ -11323,6 +11262,7 @@ const TOOL_GUIDE42 = 'CÁCH TOOL HOẠT ĐỘNG (chỉ anh đúng tên mục, KH
   '- (bản fix159) Đăng nhập Google + đồng bộ: nút "Đăng nhập Google" cuối menu trái. Đăng nhập rồi thì kho bài (kèm ảnh/video), nhóm, cụm, ngành, khách, đối thủ tự đồng bộ giữa các máy (máy A thêm bài, máy B có ngay). Cài đặt, lịch đăng / Up, tài khoản Facebook ở lại từng máy; máy mới đăng nhập lần đầu được hỏi có chép cài đặt từ máy khác 1 lần không. Dashboard web: https://facebookmilkyway.phamtruong.pro.vn (số liệu, khách, kho bài, nhóm, điều khiển tool bằng nút hoặc nhắn như Telegram). Lệnh dong_bo.\n' +
   '- (bản fix161) Quét nhóm & khách: ở cổng chọn ngành, bấm vào thẻ ngành để tick (ô góc phải trên), rồi bấm "▶ Quét KH các ngành đã chọn" (bên trái; "＋ Thêm ngành" ở mép phải): quét ngay, không hỏi, mỗi ngành dùng tài khoản quét + nhóm đã lưu của ngành đó; ngành trùng tài khoản thì chờ rồi tự quét tiếp. Lệnh quet_nganh_da_chon. Đăng bài > Đăng lại từ trang cá nhân: chỉ còn nút "▶ Đăng lại từ trang cá nhân" dưới bước 3 (đang chạy thì thành ■ Dừng).\n' +
   '- (bản fix166) Facebook bắt xác minh (checkpoint / xác nhận danh tính) ở 1 tài khoản: tool dừng Up, nhắn tin, bình luận, đăng bài của RIÊNG tài khoản đó, báo anh; anh xử lý xong thì bấm "✓ Đã xử lý" ở trang Tài khoản hoặc lệnh mo_lai_tai_khoan_checkpoint. Trần tin nhắn tự gửi mỗi ngày mỗi tài khoản (mặc định 20, ô cạnh "Gửi kèm tin nhắn riêng"): lệnh tran_tin_nhan.\n' +
+  '- (bản fix167) Menu trái mới: TỔNG QUAN "Hôm nay" (trước là Tổng quan); TÌM KHÁCH "Quét khách" (trước là Quét nhóm & khách) và "Nhóm"; ĐĂNG BÀI "Lịch đăng" (trước là Đăng bài) và "Kho bài"; TÀI KHOẢN "Tài khoản" và "Nuôi tài khoản"; CÔNG CỤ "Công cụ"; HỆ THỐNG "AI và Telegram" (trước là Kết nối AI), "Nhật ký", "Cài đặt" (trước là Hồ sơ sản phẩm), "Đăng nhập Google". Trang Tiện ích cũ tách 2: "Nuôi tài khoản" gồm Nuôi tài khoản, Kết bạn thành viên, Tham gia nhóm; "Công cụ" gồm Quét UID thành viên, Quét người tương tác, Bình luận bài nhóm, Tra SĐT công khai, Viết bài từ Google. Khi chỉ anh chỗ bấm, dùng tên mới.\n' +
   '- (bản fix162) Nhắn tin khách: khi Facebook báo "đạt giới hạn số tin nhắn đang chờ" (nhắn người chưa kết bạn quá nhiều trong 24 giờ), tool tự cho tài khoản đó nghỉ nhắn tin 24 giờ (bình luận vẫn chạy, khách giữ lại để nhắn sau) và báo anh; bật lại sớm bằng lệnh nhan_tin_tai_khoan bat=true.\n' +
   '- Mã PIN Messenger (mục "Tài khoản" > Mã PIN Messenger): anh lưu mã PIN của từng tài khoản 1 lần, mã hoá trên máy; khi gửi tin mà Messenger hỏi PIN thì tool tự nhập 1 lần, sai thì dừng và báo anh, không thử lại. Mã PIN KHÔNG bao giờ nhận qua tin nhắn.\n' +
   '- Anh điều khiển tool bằng tin nhắn Telegram, nói chuyện tự nhiên với trợ lý như với người (không có lệnh nào phải nhớ). Việc an toàn trợ lý làm luôn; việc lộ ra Facebook / đụng khách thì trợ lý hỏi anh 1 câu trước.\n';
@@ -11864,7 +11804,7 @@ setTimeout(() => { try { renderSet59(); } catch (e) {} }, 1600);
 // ---------------- Khởi động ----------------
 function init41() {
   // trang Tài khoản
-  $('tab-dangfanpage').insertAdjacentHTML('afterend', '<section class="tab" id="tab-taikhoan"><div class="card"><div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" style="flex:0 0 auto" id="btnAv83" title="Lấy ảnh đại diện Facebook cho các tài khoản chưa có ảnh (Chrome chưa mở thì tool mở lặng ngoài màn hình)">🖼 Lấy ảnh đại diện</button><button class="btn pri" style="flex:0 0 auto" data-goto41b="addacc">+ Thêm tài khoản</button></div>' +
+  $('tab-dangcanhan').insertAdjacentHTML('afterend', '<section class="tab" id="tab-taikhoan"><div class="card"><div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" style="flex:0 0 auto" id="btnAv83" title="Lấy ảnh đại diện Facebook cho các tài khoản chưa có ảnh (Chrome chưa mở thì tool mở lặng ngoài màn hình)">🖼 Lấy ảnh đại diện</button><button class="btn pri" style="flex:0 0 auto" data-goto41b="addacc">+ Thêm tài khoản</button></div>' +
     '<p class="hint">Mỗi tài khoản dùng <b>một trình duyệt Chrome riêng</b> (giữ đăng nhập riêng, tool không lưu mật khẩu) và <b>gắn cố định một ngành</b>. Các tài khoản <b>chạy cùng lúc</b>: tài khoản này quét + gửi tin cho ngành của nó trong khi tài khoản khác quét ngành khác hoặc đăng bài. Khách tài khoản nào tìm ra thì tài khoản đó bình luận / nhắn tin. Mỗi tài khoản đang quét cần khoảng 1–1,5 GB RAM.</p>' +
     '<div id="accBody" class="acc-list587"></div></div></section>');
   document.addEventListener('click', e => { const b = e.target.closest('[data-goto41b]'); if (b) act41(b.dataset.goto41b); });
@@ -13318,9 +13258,9 @@ function init50() {
   const fsm = document.querySelector('#flowGroup .nav-txt small'); if (fsm) fsm.textContent = 'Quét, gửi tin, theo dõi';
   const pg = document.querySelector('#postGroup .subs'); if (pg) pg.style.display = 'none';
   const pchev = document.querySelector('#postGroup .chev'); if (pchev) pchev.style.display = 'none';
-  const psm = document.querySelector('#postGroup .nav-txt small'); if (psm) psm.textContent = 'Trang cá nhân, nhóm, Fanpage';
-  PAGES.nhom[0] = 'Quét nhóm & khách'; PAGES.nhom[1] = 'QUÉT & GỬI'; PAGES.nhom[2] = 'Agent đọc nhóm, tìm khách; anh duyệt và gửi bình luận / tin nhắn ngay trong Kết quả đọc.';
-  PAGES.dangcanhan[0] = PAGES.dangfanpage[0] = 'Đăng bài'; PAGES.dangcanhan[2] = PAGES.dangfanpage[2] = 'Đăng lên trang cá nhân, nhóm hoặc Fanpage, theo lịch và giãn cách.';
+  const psm = document.querySelector('#postGroup .nav-txt small'); if (psm) psm.textContent = 'Đăng theo lịch, Up, Đăng lại';   // bản 5.90 fix167
+  PAGES.nhom[0] = 'Quét khách'; PAGES.nhom[1] = 'QUÉT & GỬI'; PAGES.nhom[2] = 'Agent đọc nhóm, tìm khách; anh duyệt và gửi bình luận / tin nhắn ngay trong Kết quả đọc.';
+  PAGES.dangcanhan[0] = PAGES.dangfanpage[0] = 'Lịch đăng'; PAGES.dangcanhan[2] = PAGES.dangfanpage[2] = 'Đăng lên trang cá nhân, nhóm hoặc Fanpage, theo lịch và giãn cách.';
   // 4: thanh trên cùng: tài khoản · thống kê hôm nay + ChatGPT · việc đang làm
   for (const el of [$('ssProfWrap'), $('ssAutoWrap'), $('ssModel') && $('ssModel').closest('.ss-item')]) if (el) el.style.display = 'none';
   // 5: Tổng quan
@@ -14232,7 +14172,9 @@ function nav112() {   // 17. gom menu: Tìm khách · Đăng bài · Tiện ích
   const g = t => nav.querySelector(':scope > .nav-item[data-tab="' + t + '"]');
   const lab = t => { const d = document.createElement('div'); d.className = 'navlabel nav112'; d.textContent = t; return d; };
   const hs = [...nav.querySelectorAll(':scope > .navlabel')].pop();
-  const order = [lab('TÌM KHÁCH'), g('tongquan'), g('nhom'), g('cumnhom'), lab('ĐĂNG BÀI'), $('postGroup'), g('khobai'), lab('TIỆN ÍCH'), g('tienich32'), lab('HỆ THỐNG'), g('taikhoan'), g('ai'), g('log'), hs, g('caidat')].filter(Boolean);
+  const ti = k => nav.querySelector(':scope > .nav-item[data-ti167="' + k + '"]');   // bản 5.90 fix167: nhóm menu theo bố cục đã duyệt
+  if (hs) hs.style.display = 'none';
+  const order = [lab('TỔNG QUAN'), g('tongquan'), lab('TÌM KHÁCH'), g('nhom'), g('cumnhom'), lab('ĐĂNG BÀI'), $('postGroup'), g('khobai'), lab('TÀI KHOẢN'), g('taikhoan'), ti('nuoi'), lab('CÔNG CỤ'), ti('congcu'), lab('HỆ THỐNG'), g('ai'), g('log'), g('caidat'), $('nav166')].filter(Boolean);
   for (const el of order) nav.appendChild(el);
   const old = nav.previousElementSibling; if (old && old.classList.contains('navlabel')) old.style.display = 'none';
 }
@@ -14702,7 +14644,7 @@ function w115Card() {
   const hint = 'Anh điền <b>từ khóa hôm nay</b> (VD: giá vàng hôm nay, lãi suất vay mua nhà tháng 11). Tool tìm Google, bỏ quảng cáo / YouTube / bài Facebook, đọc <b>5 bài báo hoặc trang web đầu tiên</b>, AI rút số liệu rồi viết <b>mỗi tài khoản đã chọn 1 bài khác nhau</b> (khác góc nhìn, khác tiêu đề, khác ảnh): tiêu đề IN HOA, 3 phần Vấn đề → Phân tích số liệu → Giải pháp, 300–500 chữ, ghi nguồn, 3–5 hashtag. Con số trong bài phải có trong 5 bài gốc (tool kiểm, sai thì bắt AI viết lại). ' +
     'Ảnh do <b>Gemini</b> (gemini.google.com) tạo trong 1 Chrome riêng, dùng chung 1 tài khoản Google: lần đầu bấm <b>🔑 Mở Gemini</b> và đăng nhập. Ảnh tạo trên app Gemini có thể có dấu ✦ nhỏ ở góc. ' +
     'Bài đăng <b>Công khai</b> lên trang cá nhân của chính tài khoản đó, các tài khoản cách nhau theo ô phút bên dưới. Từ khóa <b>không lưu lại</b>: đăng xong tự xóa khỏi ô (chưa đăng được bài nào thì giữ để anh chạy lại). Google hiện kiểm tra robot / Gemini chưa đăng nhập / Facebook hỏi xác minh thì tool dừng, anh tự xử lý.';
-  return '<div class="card ti68card ti74panel" id="ti74Panel" style="margin-top:12px"><div style="display:flex;align-items:center;gap:10px"><h2 class="ti68h" style="margin:0 0 6px;flex:1">8. Viết bài từ Google → trang cá nhân</h2><button class="btn sm" data-ti74open="w115">✕ Thu gọn</button></div>' +
+  return '<div class="card ti68card ti74panel" id="ti74Panel" style="margin-top:12px"><div style="display:flex;align-items:center;gap:10px"><h2 class="ti68h" style="margin:0 0 6px;flex:1">Viết bài từ Google → trang cá nhân</h2><button class="btn sm" data-ti74open="w115">✕ Thu gọn</button></div>' +
     '<details class="ti112how"><summary>ⓘ Cách hoạt động</summary><p class="hint">' + hint + '</p></details>' +
     '<div class="row" style="flex-wrap:wrap;gap:10px;align-items:center"><label class="ti32f" style="flex:1 1 420px"><span>Từ khóa hôm nay</span><input type="text" id="w115kw" value="' + esc(w115Kw) + '" placeholder="VD: giá chung cư Hà Nội tháng 11/2026" autocomplete="off" style="flex:1;min-width:240px"' + (run ? ' disabled' : '') + '></label>' +
     '<span class="ti32g">' + ti32Field('w115.gapFrom', 'Các tài khoản đăng cách nhau', 'text', 45) + ti32Field('w115.gapTo', '–', 'text', 45, 'phút') + '</span>' +
@@ -15316,7 +15258,7 @@ function sdt106Card() {
     (recent.length ? '<div style="flex-basis:100%;max-height:180px;overflow:auto;font-size:13px;font-family:ui-monospace,Consolas,monospace">' + recent.map(k => { const S = sdt109Src(R[k]); return '<div style="padding:2px 0;border-bottom:1px solid var(--line2)">' + esc(k) + ' <span style="color:var(--muted)">→</span> ' + String(R[k].p).split(',').filter(Boolean).map(p => '<b style="color:#3b82f6">' + esc(p) + '</b> <span class="hint">(' + esc(SDT109_LB[S[p]] || 'Liên hệ') + ')</span>').join(', ') + '</div>'; }).join('') + '</div>' : '');
   const btns = '<button class="btn pri" data-ti32run="sdt">▶ Tra SĐT</button><button class="btn" data-ti32run="sdtexp">⬇ UID + SĐT (' + st.found.toLocaleString('vi-VN') + ')</button><button class="btn" data-ti32run="sdtexp1">⬇ Chỉ SĐT</button><button class="btn" data-ti32run="sdtleads" title="Khách (không tính người bán) tự ghi số trong bài / bình luận mà tool đã quét ở các nhóm">⬇ SĐT khách tự ghi khi quét (' + sdt108Leads().length + ')</button><button class="btn" data-ti32run="sdtclr">Quên kết quả đã tra</button>';
   const hint = '<b>Chế độ Sâu</b> (mặc định): tool đọc trên trang Facebook của chính người đó — <b>mức 1</b>: mục Liên hệ, link Zalo / WhatsApp / nút gọi; <b>mức 2</b>: tên hiển thị, dòng tiểu sử, các mục Giới thiệu khác, Fanpage họ quản lý / làm việc; <b>mức 3</b>: các bài gần nhất do chính chủ đăng (bỏ bài chia sẻ và bình luận của người khác; số phải đi kèm chữ zalo / sđt / lh / liên hệ / hotline… hoặc lặp ở ít nhất 2 bài). Mỗi số ghi rõ lấy ở đâu. <b>Chế độ Nhanh</b>: chỉ mức 1–2 ở đầu trang. Tool mở trang cá nhân của từng UID, đọc <b>mục Giới thiệu › Thông tin liên hệ</b> và <b>dòng tiểu sử dưới tên</b>, và <b>chỉ lấy số điện thoại người đó tự công khai</b> (đúng như tài khoản Facebook đang dùng nhìn thấy) — không lấy từ nguồn nào khác, không đoán số. Tool chỉ lấy số nằm trong khối Thông tin liên hệ hoặc dòng tiểu sử của đúng người đó, tự bỏ số của chính anh (số trong mẫu trả lời, Kho bài, hồ sơ sản phẩm) và số lặp lại ở từ 3 UID trở lên. Muốn nhanh hơn: chọn thêm tài khoản ở hàng "Chạy bằng" (các tài khoản chia nhau danh sách) hoặc giảm giãn cách. Chạy lặng ngoài màn hình, không tải ảnh / video, mỗi hồ sơ cách nhau ngẫu nhiên trong khoảng anh đặt; đủ trần/ngày thì dừng; Facebook cảnh báo (tạm chặn, quá nhanh) thì tài khoản đó dừng cả ngày và báo Telegram. Nhiều tài khoản đã chọn thì chia nhau danh sách, không tra trùng. UID đã tra thì nhớ, lần sau không tra lại. <b>⬇ UID + SĐT</b>: mỗi dòng "UID [tab] SĐT [tab] Tên Facebook" (UID có nhiều số thì mỗi số 1 dòng; chỉ các UID có số); <b>⬇ Chỉ SĐT</b>: mỗi dòng 1 số, không trùng. Lưu ý: đa số người dùng để SĐT ở chế độ "Chỉ mình tôi", nên thường chỉ vài % hồ sơ có số.';
-  return '<div class="card ti68card ti74panel" id="ti74Panel" style="margin-top:12px"><div style="display:flex;align-items:center;gap:10px"><h2 class="ti68h" style="margin:0 0 6px;flex:1">7. Tra SĐT công khai từ UID</h2><button class="btn sm" data-ti74open="sdt">✕ Thu gọn</button></div><details class="ti112how"><summary>ⓘ Cách hoạt động</summary><p class="hint">' + hint + '</p></details><div class="row" style="flex-wrap:wrap;gap:10px;align-items:center">' + body + '</div><div class="btns" style="margin-top:8px">' + btns + '</div></div>';
+  return '<div class="card ti68card ti74panel" id="ti74Panel" style="margin-top:12px"><div style="display:flex;align-items:center;gap:10px"><h2 class="ti68h" style="margin:0 0 6px;flex:1">Tra SĐT công khai từ UID</h2><button class="btn sm" data-ti74open="sdt">✕ Thu gọn</button></div><details class="ti112how"><summary>ⓘ Cách hoạt động</summary><p class="hint">' + hint + '</p></details><div class="row" style="flex-wrap:wrap;gap:10px;align-items:center">' + body + '</div><div class="btns" style="margin-top:8px">' + btns + '</div></div>';
 }
 try { document.head.insertAdjacentHTML('beforeend', '<style id="fix106css">#gProgStack .prog83.sdt{border:1px solid #3b82f6;background:#0b1730}#gProgStack .prog83.sdt .gp-txt{color:#dbeafe}#gProgStack .prog83.sdt .gp-pct{color:#60a5fa}#gProgStack .prog83.sdt .gp-track{background:#0f2147}#gProgStack .prog83.sdt .gp-track::after{background:linear-gradient(90deg,transparent,rgba(96,165,250,.95),transparent)}#gProgStack .prog83.sdt .gp-fill{background:linear-gradient(90deg,#1d4ed8,#3b82f6,#93c5fd)}</style>'); } catch (e) {}
 async function h94Export(name, body) {
@@ -16113,6 +16055,13 @@ function ti32Field(path, label, type, extra, unit) {
 
 // ---------- bản 5.90 fix74 (anh chốt): trang Tiện ích dạng lưới thẻ ----------
 let ti74Open = null, ti74Help = false, ti74Sig = '';
+let ti167Grp = 'nuoi';   // bản 5.90 fix167: Tiện ích tách 2 mục menu
+const TI167 = { nuoi: ['nuoi', 'friend', 'grp'], congcu: ['uid', 'harvest', 'gcmt', 'sdt', 'w115'] };
+const ti167In = it => TI167[ti167Grp].includes(it.k);
+const TI167_PAGE = { nuoi: ['Nuôi tài khoản', 'TÀI KHOẢN', 'Giữ tài khoản sống như người thật: lướt bảng tin, kết bạn thành viên, tham gia nhóm.'], congcu: ['Công cụ', 'CÔNG CỤ', 'Quét UID thành viên, quét người tương tác, bình luận bài nhóm, tra SĐT công khai, viết bài từ Google.'] };
+function ti167Mark() { document.querySelectorAll('#nav [data-ti167]').forEach(x => x.classList.toggle('on', currentTab === 'tienich32' && x.dataset.ti167 === ti167Grp)); }
+function ti167Set(g) { if (!TI167[g]) return; ti167Grp = g; if (typeof ti74Open !== 'undefined' && ti74Open && !TI167[g].includes(ti74Open)) ti74Open = null; try { PAGES.tienich32 = TI167_PAGE[g].slice(); } catch (e) {} if (currentTab === 'tienich32') { const P = PAGES.tienich32; if ($('pageTitle')) { $('pageTitle').textContent = P[0]; $('pageTag').textContent = P[1]; $('pageSub').textContent = P[2]; } } ti167Mark(); }
+document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('#nav [data-ti167]'); if (b) ti167Set(b.dataset.ti167); }, true);
 const TI74 = [
   { k: 'nuoi', name: 'Nuôi tài khoản', d: 'Lướt bảng tin, xem Reels + video, like ngẫu nhiên, nhận lời mời kết bạn', run: 'nuoi', kind: 'nuoi' },
   { k: 'uid', name: 'Quét UID thành viên', d: 'Lấy UID thành viên nhóm, xuất file .txt mỗi dòng 1 UID', run: 'uid', kind: 'uid' },   // bản 5.90 fix78: thay Trả lời bình luận
@@ -16147,7 +16096,7 @@ function ti74Run(it) {   // các tài khoản đang chạy việc này + tiến 
   return { keys, paused: keys.every(k => ti50Pause.has(k)), dn, total, pct: total ? Math.min(100, Math.round(dn * 100 / total)) : null, msg: bars[0] && bars[0].next ? String(bars[0].next) : '' };
 }
 function ti74Grid() {
-  return TI74.map((it, i) => {
+  return TI74.filter(ti167In).map((it, i) => {
     const r = ti74Run(it), col = TI74_COLOR[it.kind] || '#14b8a6', pausable = ['friend', 'join', 'gcmt', 'uid', 'sdt'].includes(it.kind), open = ti74Open === it.k;
     const st = r ? (r.total ? r.dn + '/' + r.total + (r.msg ? ' · ' + r.msg : '') : 'Đang chạy bằng ' + r.keys.map(k => accName(ti51Acc(k))).join(', ')) : ti74Status(it);
     const btns = r ? ((pausable ? '<button class="btn sm" data-ti74pause="' + it.kind + '">' + (r.paused ? '▶ Chạy tiếp' : '⏸ Tạm dừng') + '</button>' : '') + '<button class="btn sm" data-ti74stop="' + it.kind + '" style="color:var(--bad)">■ Dừng</button>')
@@ -16179,7 +16128,7 @@ function ti74Head() {
 }
 function ti74Top() {
   const busy = ti32Busy.size;
-  return '<div class="ti74bar0"><div class="ti74side"><span class="ti74pill ti74title">🧰 Tiện ích</span><span class="ti74pill">▦ ' + TI74.length + ' tính năng</span><span class="ti74pill' + (busy ? ' ti74on' : '') + '">' + (busy ? '● ' + busy + ' đang chạy' : '○ Không có việc chạy') + '</span></div>' +
+  return '<div class="ti74bar0"><div class="ti74side"><span class="ti74pill ti74title">' + (ti167Grp === 'nuoi' ? '🌱 Nuôi tài khoản' : '🧰 Công cụ') + '</span><span class="ti74pill">▦ ' + TI74.filter(ti167In).length + ' tính năng</span><span class="ti74pill' + (busy ? ' ti74on' : '') + '">' + (busy ? '● ' + busy + ' đang chạy' : '○ Không có việc chạy') + '</span></div>' +
     '<div class="ti74side"><button class="btn" data-ti74help="1">ⓘ Cách chạy</button>' + (busy ? '<button class="btn" data-ti32run="stop" style="color:var(--bad);border-color:rgba(239,68,68,.55)">■ Dừng tất cả</button>' : '') + '</div></div>';
 }
 document.addEventListener('click', e => {
@@ -16209,9 +16158,10 @@ function ti74Live(force) {   // cập nhật lưới thẻ (đang chạy / tiế
 setInterval(() => { try { ti74Live(false); } catch (e) { /* trang chưa vẽ */ } }, 1500);
 function renderTi32() {
   const el = $('ti32Body'); if (!el) return; const c = ti32();
+  if (ti74Open && !TI167[ti167Grp].includes(ti74Open)) ti167Set(TI167.nuoi.includes(ti74Open) ? 'nuoi' : 'congcu');   // bản 5.90 fix167: lệnh mở tiện ích ở mục kia -> chuyển mục
   const accOpts = accounts41().map(a => '<option value="' + a.id + '"' + (a.id === c.acct ? ' selected' : '') + '>' + esc(a.name || a.id) + '</option>').join('');
   const card = (t, body, btns, hint) => { const it74 = TI74[parseInt(t, 10) - 1]; if (!it74 || ti74Open !== it74.k) return '';   // bản 5.90 fix74: chỉ mở khung cài đặt của 1 tính năng
-    return '<div class="card ti68card ti74panel" id="ti74Panel" style="margin-top:12px"><div style="display:flex;align-items:center;gap:10px"><h2 class="ti68h" style="margin:0 0 6px;flex:1">' + t + '</h2><button class="btn sm" data-ti74open="' + it74.k + '">✕ Thu gọn</button></div>' + (hint ? '<details class="ti112how"><summary>ⓘ Cách hoạt động</summary><p class="hint">' + hint + '</p></details>' : '') + '<div class="row" style="flex-wrap:wrap;gap:10px;align-items:center">' + body + '</div><div class="btns" style="margin-top:8px">' + btns + '</div></div>'; };   // bản 5.90 fix112
+    return '<div class="card ti68card ti74panel" id="ti74Panel" style="margin-top:12px"><div style="display:flex;align-items:center;gap:10px"><h2 class="ti68h" style="margin:0 0 6px;flex:1">' + t.replace(/^\d+\.\s*/, '') + '</h2><button class="btn sm" data-ti74open="' + it74.k + '">✕ Thu gọn</button></div>' + (hint ? '<details class="ti112how"><summary>ⓘ Cách hoạt động</summary><p class="hint">' + hint + '</p></details>' : '') + '<div class="row" style="flex-wrap:wrap;gap:10px;align-items:center">' + body + '</div><div class="btns" style="margin-top:8px">' + btns + '</div></div>'; };   // bản 5.90 fix112
   const btn = (k, t, pri) => '<button class="btn' + (pri ? ' pri' : '') + '" data-ti32run="' + k + '">' + t + '</button>';
   const h = c.harvest.list, f = c.grp.found;
   const gm = c.gcmt, gmm = gm.media && gm.media.path ? gm.media : null, gwin = gc68Win(), glinks = gc68Groups(gm.links).length, gdone = Object.keys(gm.done || {}).length;
@@ -16323,11 +16273,11 @@ document.addEventListener('click', e => {
   } finally { ti103Run = null; }
 });
 // gắn danh mục vào menu: tạo trang khi mở lần đầu
-try { if (typeof PAGES === 'object') PAGES.tienich32 = ['Tiện ích', 'THỬ NGHIỆM', 'Nuôi tài khoản, quét UID thành viên nhóm, quét người tương tác, tìm nhóm, kết bạn khách — tách riêng, anh test dần']; } catch (e) {}
+try { if (typeof PAGES === 'object') PAGES.tienich32 = TI167_PAGE.nuoi.slice(); } catch (e) {}   // bản 5.90 fix167
 const showTab32 = window.showTab;
 window.showTab = tab => {
   if (tab === 'tienich32' && !$('tab-tienich32')) { const any = document.querySelector('section.tab'); if (any) any.insertAdjacentHTML('beforebegin', '<section class="tab" id="tab-tienich32"><div id="ti32Body"></div></section>'); }
-  showTab32(tab); if (tab === 'tienich32') renderTi32();
+  showTab32(tab); if (tab === 'tienich32') renderTi32(); ti167Mark();   // bản 5.90 fix167
 };
 
 
