@@ -204,6 +204,11 @@ header{top:var(--strip)}
 .ss-pop button.on{background:#1d2a4f;color:#9fc0ff;border-color:#2b4c9b}
 #ssPop button.on{background:#14b8a6;color:#fff;border-color:transparent}
 #statusStrip .ss-item{flex:0 0 auto}
+#ind168{gap:8px;padding:2px 4px 2px 12px;cursor:pointer;color:var(--muted);font-size:12.5px}
+#ind168s{background:#0f1a33;color:#fff;border:1px solid rgba(120,160,255,.35);border-radius:999px;padding:3px 10px;font:inherit;font-size:12.5px;font-weight:600;max-width:200px;text-overflow:ellipsis;cursor:pointer;outline:none}
+#ind168s:focus{border-color:#14b8a6;box-shadow:0 0 0 2px rgba(20,184,166,.3)}
+#ind168.all168 #ind168s{color:#5eead4}
+html.theme-light #ind168s{background:#fff;color:#0f172a;border-color:#c7d2fe}
 #statusStrip .ss-item.ss-work{flex:0 1 auto;min-width:60px}
 #statusStrip .ss-item.ss-work b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 @media (max-width:1100px){ #statusStrip .ss-brand span.ss-name{display:none} #ssAutoWrap{display:none} }
@@ -966,6 +971,7 @@ html.theme-light .clk103d .lu,html.theme-light .clk103d .lu b{color:#7c3aed}
 <body>
 <div id="statusStrip">
   <span class="ss-brand"><img src="" id="ssLogo" width="18" height="18" alt=""><span class="ss-name">Trợ lý Tìm Khách</span></span>
+  <label class="ss-item" id="ind168" title="Ngành đang làm việc: mọi trang (khách, nhóm, bài, cài đặt) lọc theo ngành này">Ngành <select id="ind168s"></select></label>
   <span class="ss-item" id="ssProfWrap" title="Hồ sơ ngành đang xem / đang quét (bấm để đổi)" style="cursor:pointer">🏷 Ngành: <b id="ssProf"></b> <span class="tri dd"></span></span>
   <span class="ss-item" title="Model AI agent đang dùng"><span class="ss-dot" id="ssAiDot"></span>Model AI: <b id="ssModel">chưa kết nối</b></span>
   <span class="ss-item" title="Tài khoản Facebook đang đăng nhập trong cửa sổ quét (dùng để quét, bình luận, nhắn tin)"><span class="ss-dot" id="ssFbDot"></span>Tài khoản: <b id="ssAccount">chưa mở cửa sổ quét</b></span>
@@ -2027,7 +2033,7 @@ function cl166Reply(who, text, btns) { const ws = cl166.ws; if (ws && ws.readySt
 function cl166Status() {
   const ws = cl166.ws; if (!ws || ws.readyState !== 1) return;
   let text = ''; try { text = statusText41(); } catch (e) { text = 'Tool đang mở.'; }
-  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix167', text, sync: cl166.last } })); } catch (e) {}
+  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix168', text, sync: cl166.last } })); } catch (e) {}
 }
 // ---- đăng nhập / đăng xuất ----
 async function cl166Login() {
@@ -3615,7 +3621,7 @@ function logLineText(x) {
 }
 function allLogText() {
   const L = db.logs || [];
-  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix167)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
+  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix168)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
     '-----\n' + L.map(logLineText).join('\n');
 }
 function showLogTextFallback() {
@@ -3670,7 +3676,7 @@ $('logBody').addEventListener('click', async e => {
     const dk = cpd.dataset.logdaycopy, items = (db.logs || []).filter(x => new Date(x.t).toDateString() === dk);
     if (!items.length) { toast('Ngày này không còn dòng nào.'); return; }
     const d0 = new Date(items[0].t);
-    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix167)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
+    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix168)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
     if (await copy(txt)) toast('Đã sao chép nhật ký ngày ' + d0.toLocaleDateString('vi-VN') + ' (' + items.length + ' dòng).'); else toast('Chưa sao chép được, anh thử lại.');
     return;
   }
@@ -7537,10 +7543,35 @@ document.addEventListener('keydown', e => {
 // ===== HỒ SƠ NGÀNH: chọn hồ sơ, tạo mới (biểu mẫu), nhập / xuất file .txt, agent gợi ý =====
 const GENERIC_INTENT = 'tư vấn, báo giá, giá, chi phí, xin giá, cho xin giá, inbox, ib, liên hệ, quan tâm, review, recommend, nên dùng, gợi ý, ai biết, giới thiệu giúp, mình cũng cần, +1, đang cần, cần tìm';
 // Đổi hồ sơ đang xem ("all" = tất cả hồ sơ): danh sách nhóm, kết quả đọc, khách đều lọc theo hồ sơ này
+function ind168() {   // bản 5.90 fix168: ô chọn ngành trên thanh trên cùng
+  const sel = $('ind168s'); if (!sel || (typeof LANE !== 'undefined' && LANE)) return;
+  const P = profiles(), cur = db.viewProfile === 'all' ? 'all' : (P.some(p => p.id === db.viewProfile) ? db.viewProfile : 'all');
+  const sig = P.map(p => p.id + ':' + p.name).join('|');
+  if (sel.dataset.sig !== sig) { sel.dataset.sig = sig; sel.innerHTML = P.map(p => '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>').join('') + '<option value="all">Tất cả ngành (' + P.length + ')</option><option value="__manage">⚙ Quản lý ngành…</option>'; }
+  if (sel.value !== cur && document.activeElement !== sel) sel.value = cur;
+  const pf = P.find(p => p.id === cur); sel.title = pf ? pf.name : 'Tất cả ngành';
+  $('ind168').classList.toggle('all168', cur === 'all');
+}
+function ind168Set(id, by) {   // chọn ngành từ ô trên cùng / lệnh agent; trả câu báo
+  const P = profiles(); if (id !== 'all' && !P.some(p => p.id === id)) return 'Không thấy ngành này.';
+  const name = id === 'all' ? 'Tất cả ngành' : P.find(p => p.id === id).name;
+  if (scanning) { setViewProfile(id); return 'Đang quét nên em chỉ đổi ngành đang xem sang "' + name + '"; ngành đang quét giữ nguyên.'; }
+  if (id === 'all') exitWs529(); else enterWs529(id);
+  setViewProfile(id); addLog('caidat', 'Đổi ngành đang làm việc: ' + name + (by ? ' (' + by + ')' : '') + '.');
+  return 'Đã chuyển sang ngành "' + name + '".';
+}
+document.addEventListener('change', e => {
+  const sel = e.target; if (!sel || sel.id !== 'ind168s') return;
+  if (sel.value === '__manage') { ind168(); sel.blur(); sel.value = db.viewProfile === 'all' ? 'all' : db.viewProfile; showTab('caidat'); return; }
+  const msg = ind168Set(sel.value); sel.blur(); ind168(); if (/^Đang quét/.test(msg)) toast(msg);
+});
 function setViewProfile(id) {
   db.viewProfile = id === 'all' || profiles().some(p => p.id === id) ? id : profiles()[0].id;
+  // bản 5.90 fix168: đang ở không gian 1 ngành (Quét khách) mà đổi ngành ở Cài đặt -> không gian đổi theo, khỏi lệch với ô Ngành trên cùng
+  if (!scanning && wsProf529 && db.viewProfile !== 'all' && wsProf529 !== db.viewProfile) enterWs529(db.viewProfile);
   save(); fillSettings(); renderProfBar(); renderStrip(); updateCount();
   if (currentTab) showTab(currentTab);
+  try { ind168(); } catch (e) {}
 }
 function renderProfBar() {
   if (!$('profSel')) return;
@@ -7576,6 +7607,7 @@ function renderScanProfRow() {
     (sel.size ? '' : ' <span style="color:#f59e0b"><b>⚠ Chưa tick ngành nào: bấm BẮT ĐẦU QUÉT sẽ không quét được nhóm nào.</b></span>');
 }
 function renderProfStrip() {
+  try { ind168(); } catch (e) { /* bản 5.90 fix168 */ }
   if (!$('ssProf')) return;
   try { renderScanProfRow(); } catch (e) { /* ô chọn ngành chưa có ở trang khác */ }
   const sel = scanning ? (db.settings.scanProfiles || []).filter(id => profiles().some(p => p.id === id)) : null;
@@ -11263,6 +11295,7 @@ const TOOL_GUIDE42 = 'CÁCH TOOL HOẠT ĐỘNG (chỉ anh đúng tên mục, KH
   '- (bản fix161) Quét nhóm & khách: ở cổng chọn ngành, bấm vào thẻ ngành để tick (ô góc phải trên), rồi bấm "▶ Quét KH các ngành đã chọn" (bên trái; "＋ Thêm ngành" ở mép phải): quét ngay, không hỏi, mỗi ngành dùng tài khoản quét + nhóm đã lưu của ngành đó; ngành trùng tài khoản thì chờ rồi tự quét tiếp. Lệnh quet_nganh_da_chon. Đăng bài > Đăng lại từ trang cá nhân: chỉ còn nút "▶ Đăng lại từ trang cá nhân" dưới bước 3 (đang chạy thì thành ■ Dừng).\n' +
   '- (bản fix166) Facebook bắt xác minh (checkpoint / xác nhận danh tính) ở 1 tài khoản: tool dừng Up, nhắn tin, bình luận, đăng bài của RIÊNG tài khoản đó, báo anh; anh xử lý xong thì bấm "✓ Đã xử lý" ở trang Tài khoản hoặc lệnh mo_lai_tai_khoan_checkpoint. Trần tin nhắn tự gửi mỗi ngày mỗi tài khoản (mặc định 20, ô cạnh "Gửi kèm tin nhắn riêng"): lệnh tran_tin_nhan.\n' +
   '- (bản fix167) Menu trái mới: TỔNG QUAN "Hôm nay" (trước là Tổng quan); TÌM KHÁCH "Quét khách" (trước là Quét nhóm & khách) và "Nhóm"; ĐĂNG BÀI "Lịch đăng" (trước là Đăng bài) và "Kho bài"; TÀI KHOẢN "Tài khoản" và "Nuôi tài khoản"; CÔNG CỤ "Công cụ"; HỆ THỐNG "AI và Telegram" (trước là Kết nối AI), "Nhật ký", "Cài đặt" (trước là Hồ sơ sản phẩm), "Đăng nhập Google". Trang Tiện ích cũ tách 2: "Nuôi tài khoản" gồm Nuôi tài khoản, Kết bạn thành viên, Tham gia nhóm; "Công cụ" gồm Quét UID thành viên, Quét người tương tác, Bình luận bài nhóm, Tra SĐT công khai, Viết bài từ Google. Khi chỉ anh chỗ bấm, dùng tên mới.\n' +
+  '- (bản fix168) Ô "Ngành" trên thanh trên cùng: chọn ngành đang làm việc, mọi trang (Quét khách, Nhóm, khách, bài, Cài đặt) lọc theo ngành đó; "Tất cả ngành" để xem chung và về cổng chọn ngành ở Quét khách. Đang quét thì chỉ đổi ngành đang xem. Lệnh chon_nganh.\n' +
   '- (bản fix162) Nhắn tin khách: khi Facebook báo "đạt giới hạn số tin nhắn đang chờ" (nhắn người chưa kết bạn quá nhiều trong 24 giờ), tool tự cho tài khoản đó nghỉ nhắn tin 24 giờ (bình luận vẫn chạy, khách giữ lại để nhắn sau) và báo anh; bật lại sớm bằng lệnh nhan_tin_tai_khoan bat=true.\n' +
   '- Mã PIN Messenger (mục "Tài khoản" > Mã PIN Messenger): anh lưu mã PIN của từng tài khoản 1 lần, mã hoá trên máy; khi gửi tin mà Messenger hỏi PIN thì tool tự nhập 1 lần, sai thì dừng và báo anh, không thử lại. Mã PIN KHÔNG bao giờ nhận qua tin nhắn.\n' +
   '- Anh điều khiển tool bằng tin nhắn Telegram, nói chuyện tự nhiên với trợ lý như với người (không có lệnh nào phải nhớ). Việc an toàn trợ lý làm luôn; việc lộ ra Facebook / đụng khách thì trợ lý hỏi anh 1 câu trước.\n';
@@ -16583,6 +16616,13 @@ Object.assign(CMD41, {
     if (on) db.settings.dmStuck137 = (db.settings.dmStuck137 || []).filter(x => !r.ids.includes(x.acc));
     save(); addLog('caidat', (on ? 'Bật lại' : 'Tạm dừng ' + h + ' giờ') + ' tự nhắn tin bằng ' + r.ids.map(accName).join(', ') + ' (theo lệnh Telegram).');
     return on ? 'Đã bật lại tự nhắn tin bằng ' + r.ids.map(accName).join(', ') + '.' : 'Đã tạm dừng tự nhắn tin bằng ' + r.ids.map(accName).join(', ') + ' trong ' + h + ' giờ (bình luận vẫn chạy).';
+  } },
+  chon_nganh: { mo_ta: 'Đổi NGÀNH ĐANG LÀM VIỆC (ô Ngành trên thanh trên cùng của tool): mọi trang lọc khách, nhóm, bài, cài đặt theo ngành này. tham_so: {nganh: "tên ngành" hoặc "tat_ca"}; không có tham số thì báo ngành đang chọn', run: async a => {   // bản 5.90 fix168
+    const q = String(a.nganh || '').trim(); const cur = db.viewProfile === 'all' ? 'Tất cả ngành' : (pfById(db.viewProfile) || {}).name || '?';
+    if (!q) return 'Ngành đang làm việc: ' + cur + '. Các ngành: ' + profiles().map(p => p.name).join(', ') + '.';
+    if (/^(tất cả|tat ca|tat_ca|all|mọi)/i.test(q)) return ind168Set('all', 'lệnh Telegram');
+    const P = profiles().find(p => ag35Like(p.name, q)); if (!P) return 'Không thấy ngành "' + q + '". Các ngành: ' + profiles().map(p => p.name).join(', ') + '.';
+    return ind168Set(P.id, 'lệnh Telegram');
   } },
   mo_lai_tai_khoan_checkpoint: { mo_ta: 'MỞ LẠI tài khoản đang bị tool dừng vì Facebook xác minh (checkpoint) sau khi anh đã xử lý xong trên Facebook: Up, nhắn tin, bình luận chạy lại. tham_so: {tai_khoan: "tên" hoặc "tat_ca"}', run: async a => {   // bản 5.90 fix166
     const r = ag35Accs(/^(tất cả|tat ca|tat_ca|all|mọi)/i.test(String(a.tai_khoan || '').trim()) ? 'tat_ca' : a.tai_khoan); if (r.err) return r.err;
