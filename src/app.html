@@ -1011,7 +1011,7 @@ html.theme-light .clk103d .lu,html.theme-light .clk103d .lu b{color:#7c3aed}
       <div class="nav-group closed" id="postGroup">
         <button class="nav-item" data-tab="dangcanhan" data-group="post">
           <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
-          <span class="nav-txt"><b>Lịch đăng</b><small>Đăng theo lịch, Up, Đăng lại</small></span>
+          <span class="nav-txt"><b>Lịch đăng</b><small>Đăng vào nhóm theo lịch</small></span>
           <span class="chev tri"></span>
         </button>
         <div class="subs">
@@ -1031,6 +1031,10 @@ html.theme-light .clk103d .lu,html.theme-light .clk103d .lu b{color:#7c3aed}
       <button class="nav-item" data-tab="khobai">
         <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg></span>
         <span class="nav-txt"><b>Kho bài</b><small>Soạn, sửa bài đăng</small></span><span class="badge" id="khoBadge">0 bài</span>
+      </button>
+      <button class="nav-item" data-tab="updanglai">
+        <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/><path d="M5 21h14"/></svg></span>
+        <span class="nav-txt"><b>Up và Đăng lại</b><small>Đẩy bài lên đầu nhóm, đăng lại bài cũ</small></span>
       </button>
       <!-- Bản 5.90 fix32: danh mục Tiện ích (thử nghiệm, tách riêng) -->
       <button class="nav-item" data-tab="tienich32" data-ti167="nuoi">
@@ -1388,7 +1392,8 @@ html.theme-light .clk103d .lu,html.theme-light .clk103d .lu b{color:#7c3aed}
 </section>
 
 <!-- Bản 3.7: Đăng bài (giao diện trước, anh bổ sung tính năng chi tiết sau) -->
-<section class="tab" id="tab-dangcanhan"><div class="card" id="rp126card"></div><div class="card"><div id="pbody-dangcanhan"></div></div></section>
+<section class="tab" id="tab-dangcanhan"><div class="card"><div id="pbody-dangcanhan"></div></div></section>
+<section class="tab" id="tab-updanglai"><div class="card" id="up169card"></div><div class="card" id="rp126card"></div></section>
 
 <section class="tab" id="tab-log">
   <div class="card">
@@ -2033,7 +2038,7 @@ function cl166Reply(who, text, btns) { const ws = cl166.ws; if (ws && ws.readySt
 function cl166Status() {
   const ws = cl166.ws; if (!ws || ws.readyState !== 1) return;
   let text = ''; try { text = statusText41(); } catch (e) { text = 'Tool đang mở.'; }
-  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix168', text, sync: cl166.last } })); } catch (e) {}
+  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix169', text, sync: cl166.last } })); } catch (e) {}
 }
 // ---- đăng nhập / đăng xuất ----
 async function cl166Login() {
@@ -2772,6 +2777,7 @@ const PAGES = {
   dangfanpage: ['Đăng bài · Fanpage', 'ĐĂNG BÀI', 'Đăng bài bằng Fanpage: lên chính Fanpage hoặc vào nhóm dưới tên Fanpage.'],
   taikhoan: ['Tài khoản Facebook', 'TÀI KHOẢN', 'Mỗi tài khoản một trình duyệt riêng, gắn một ngành; nhiều tài khoản quét / gửi tin / đăng bài cùng lúc.'],
   cumnhom: ['Nhóm', 'CỤM NHÓM', 'Gom nhóm Facebook thành cụm; khi quét / đăng bài chọn cụm, kéo sắp xếp, tick nhóm cho phiên này.'],
+  updanglai: ['Up và Đăng lại', 'ĐĂNG BÀI', 'Up: đẩy bài đã đăng lên đầu nhóm theo khung giờ của từng bài. Đăng lại: lấy bài cũ trên trang cá nhân đăng lại vào nhóm.'],   // bản 5.90 fix169
   khobai: ['Kho bài', 'KHO BÀI', 'Soạn, sửa, xóa bài viết trong kho; trang Đăng bài chỉ tick chọn bài trong kho để đăng.'],
   caidat: ['Cài đặt', 'CÀI ĐẶT', 'Sản phẩm, khách hàng lý tưởng, từ khóa chấm điểm, mẫu câu và dữ liệu.']
 };
@@ -3621,7 +3627,7 @@ function logLineText(x) {
 }
 function allLogText() {
   const L = db.logs || [];
-  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix168)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
+  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix169)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
     '-----\n' + L.map(logLineText).join('\n');
 }
 function showLogTextFallback() {
@@ -3676,7 +3682,7 @@ $('logBody').addEventListener('click', async e => {
     const dk = cpd.dataset.logdaycopy, items = (db.logs || []).filter(x => new Date(x.t).toDateString() === dk);
     if (!items.length) { toast('Ngày này không còn dòng nào.'); return; }
     const d0 = new Date(items[0].t);
-    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix168)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
+    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix169)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
     if (await copy(txt)) toast('Đã sao chép nhật ký ngày ' + d0.toLocaleDateString('vi-VN') + ' (' + items.length + ' dòng).'); else toast('Chưa sao chép được, anh thử lại.');
     return;
   }
@@ -10876,7 +10882,65 @@ function syncClust72() {   // bản 5.79: đồng bộ tick cụm sau khi vẽ k
     cc.checked = gs.length > 0 && n === gs.length; cc.indeterminate = n > 0 && n < gs.length;
   });
 }
-function rerenderPost41() { if (editPost72 && document.querySelector('[data-ed72wrap]')) { updCnt41(); try { updPostProg41(); } catch (e) {} return; } if (POSTF.includes(currentTab)) renderPostTab(currentTab); updCnt41(); try { updPostProg41(); } catch (e) { /* bỏ qua */ } }   // bản 5.75: chỉ bỏ qua vẽ lại khi khung sửa ĐÃ hiện (sửa lỗi 5.72: lần bấm mở đầu tiên cũng bị bỏ qua); khung đang mở thì vẫn giữ chữ đang gõ
+// ---------- bản 5.90 fix169: bảng Up ở trang "Up và Đăng lại" ----------
+function up169Rows() {
+  const C = db.upCfg73 || {}, U = db.up73 || {}, dk = new Date().toISOString().slice(0, 10), now = Date.now();
+  const out = [];
+  for (const p of posts41()) {
+    const cfg = C[p.id]; let runs = []; try { runs = bumpRuns72(p.id); } catch (e) { runs = []; }
+    const pre = p.id + '|', all = Object.keys(U).filter(k => k.startsWith(pre)), k4 = all.filter(k => k.split('|').length === 4), keys = k4.length ? k4 : all;
+    if (!(cfg && cfg.on) && !keys.length && !runs.length) continue;
+    const S = keys.map(k => U[k]).filter(Boolean), on = S.filter(x => x.on && x.link);
+    let today = 0; for (const x of S) if (x.dayKey === dk && x.winCounts73) for (const v of Object.values(x.winCounts73)) today += +v || 0;
+    const nx = on.map(x => x.nextUpAt || 0).filter(t => t > 0).sort((a, b) => a - b)[0] || 0, last = Math.max(0, ...S.map(x => x.lastUpAt || 0));
+    const acc = [...new Set(keys.map(k => k.split('|')[2]).concat(runs.map(r => r.acct || 'main')))].map(accName);
+    let wins = []; try { wins = cfg ? upWindows73(cfg).filter(upWinOk73) : []; } catch (e) { wins = []; }
+    const errs = S.filter(x => x.lastError && !(x.on && x.link)).length;
+    out.push({ p, cfg, on: !!(cfg && cfg.on), nOn: on.length, nGroups: Math.max(runs.length, keys.length), today, nx, last, acc, wins, errs, perDay: wins.reduce((a, w) => a + upWinMax73(w), 0) });
+  }
+  return out.sort((a, b) => (b.on - a.on) || (b.last - a.last));
+}
+function up169Html() {
+  const R = up169Rows(), stop = upStop73(), cpA = (() => { try { return Object.keys(cp166()).filter(a => cp166()[a]); } catch (e) { return []; } })(), now = Date.now();
+  const nOn = R.filter(r => r.on).length, today = R.reduce((a, r) => a + r.today, 0);
+  const hm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + (new Date(t).toDateString() === new Date().toDateString() ? '' : ' ' + d.getDate() + '/' + (d.getMonth() + 1)); };
+  const row = r => { const st = !r.on ? ['Tắt', 'off'] : stop ? ['Đã dừng', 'stop'] : r.nOn ? ['Đang up', 'run'] : ['Chờ link', 'wait'];
+    const win = r.wins.length ? r.wins.map(w => w.from + '–' + w.to + ' ×' + upWinMax73(w)).join(', ') : '<span class="up169warn">chưa đặt khung giờ</span>';
+    const next = !r.on ? '—' : stop ? 'chờ anh mở lại' : r.nx ? (r.nx <= now ? 'sắp up' : hm(r.nx)) : (r.today >= r.perDay && r.perDay ? 'đủ lượt hôm nay' : '—');
+    return '<tr class="up169' + st[1] + '"><td><b title="' + esc(postName78(r.p)) + '">' + esc(postName78(r.p)) + '</b><small>' + esc(r.acc.join(', ') || '—') + '</small></td>' +
+      '<td><span class="up169pill ' + st[1] + '">' + st[0] + '</span>' + (r.on && r.errs ? '<small class="up169warn">' + r.errs + ' nhóm chưa lấy được link</small>' : '') + '</td>' +
+      '<td>' + r.nOn + '/' + r.nGroups + ' nhóm</td><td>' + win + '</td><td><b>' + r.today + '</b>' + (r.perDay ? '<small>tối đa ' + r.perDay + '</small>' : '') + '</td><td>' + next + (r.last ? '<small>lần cuối ' + hm(r.last) + '</small>' : '') + '</td>' +
+      '<td class="up169act"><label class="camp-switch" title="Bật / tắt Up bài này"><input type="checkbox" data-up73toggle="' + r.p.id + '"' + (r.on ? ' checked' : '') + '><span></span></label><button type="button" class="btn sm" data-up169edit="' + r.p.id + '" title="Sửa khung giờ, số lần, câu up của bài này (mở ở Lịch đăng)">✎</button></td></tr>'; };
+  return '<div class="up169head"><h2>⬆ Up bài</h2><span class="up169sum">' + nOn + ' bài đang bật · ' + today + ' lượt up hôm nay</span></div>' +
+    (stop ? '<div class="up169stop"><b>⛔ Đã dừng toàn bộ Up:</b> ' + esc(stop.reason || '') + (stop.detail ? ' — ' + esc(stop.detail) : '') + ' (từ ' + hm(stop.at) + '). Xử lý xong trên Facebook rồi bấm <button type="button" class="btn sm pri" data-up73resume="1">Mở lại up</button></div>' : '') +
+    (cpA.length ? '<div class="up169cp">Tài khoản đang dừng vì Facebook xác minh: <b>' + esc(cpA.map(accName).join(', ')) + '</b> — Up của tài khoản này tạm dừng. Xử lý xong thì bấm "✓ Đã xử lý" ở trang <a href="#" data-goto41="taikhoan">Tài khoản</a>.</div>' : '') +
+    (R.length ? '<div class="up169wrap"><table class="up169t"><thead><tr><th>Bài</th><th>Trạng thái</th><th>Nhóm đang up</th><th>Khung giờ · tối đa</th><th>Hôm nay</th><th>Lượt kế</th><th>Up</th></tr></thead><tbody>' + R.map(row).join('') + '</tbody></table></div>' : '<p class="hint">Chưa có bài nào đăng vào nhóm. Bài đăng xong ở Lịch đăng sẽ hiện ở đây để bật Up.</p>') +
+    '<p class="hint" style="margin:10px 0 0">Khung giờ, số lần và câu up là của từng bài: bấm ✎ để sửa (mở bài đó ở Lịch đăng). Up chỉ chạy cho bài đăng trong 7 ngày gần nhất; mỗi bài cách nhau ít nhất 15 phút.</p>';
+}
+function up169Render() {
+  const el = $('up169card'); if (!el || currentTab !== 'updanglai') return;
+  if (el.contains(document.activeElement) && document.activeElement.tagName !== 'BODY' && document.activeElement.type !== 'checkbox') return;
+  const h = up169Html(); if (el.dataset.sig === h) return; el.dataset.sig = h; el.innerHTML = h;
+}
+setInterval(() => { if ((typeof LANE !== 'undefined' && LANE) || document.hidden || currentTab !== 'updanglai') return; try { up169Render(); } catch (e) { /* bỏ qua */ } }, 5000);
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-up169edit]'); if (!b) return; e.preventDefault();
+  const id = b.dataset.up169edit; showTab('dangcanhan'); editPost72 = id; rerenderPost41();
+  setTimeout(() => { const ed = document.querySelector('[data-ed72wrap]'); if (ed) { editSnap82 = snapEdit82(); const up = [...ed.querySelectorAll('h3')].find(h => /Up bài/.test(h.textContent)); (up || ed).scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 120);
+});
+document.addEventListener('change', e => { if (e.target && e.target.dataset && e.target.dataset.up73toggle && currentTab === 'updanglai') setTimeout(() => { try { const el = $('up169card'); if (el) el.dataset.sig = ''; up169Render(); } catch (er) {} }, 1500); });
+try { document.head.insertAdjacentHTML('beforeend', '<style id="up169css">' +
+  '#up169card{margin-bottom:14px}.up169head{display:flex;align-items:center;gap:12px;margin-bottom:10px}.up169head h2{margin:0;flex:1}.up169sum{color:var(--muted);font-size:13px}' +
+  '.up169stop{padding:10px 12px;border-radius:10px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.45);margin-bottom:10px;font-size:13.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}' +
+  '.up169cp{padding:9px 12px;border-radius:10px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.4);margin-bottom:10px;font-size:13px}' +
+  '.up169wrap{overflow-x:auto}.up169t{width:100%;border-collapse:collapse;font-size:13px}.up169t th{text-align:left;font-weight:500;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line2)}' +
+  '.up169t td{padding:9px 10px;border-top:1px solid rgba(120,160,255,.12);vertical-align:middle}.up169t td small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}' +
+  '.up169t td:first-child b{display:block;max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.up169t tr.up169off td{opacity:.72}' +
+  '.up169act{white-space:nowrap}.up169act .camp-switch{display:inline-flex;vertical-align:middle;margin-right:8px}' +
+  '.up169pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;background:rgba(148,163,184,.15);color:#cbd5e1}.up169pill.run{background:rgba(20,184,166,.16);color:#5eead4}.up169pill.stop{background:rgba(239,68,68,.16);color:#fca5a5}.up169pill.wait{background:rgba(245,158,11,.14);color:#fbbf24}' +
+  '.up169warn{color:#fbbf24}html.theme-light .up169pill{color:#334155}html.theme-light .up169pill.run{color:#0f766e}html.theme-light .up169pill.stop{color:#b91c1c}html.theme-light .up169pill.wait{color:#b45309}' +
+  '</style>'); } catch (e) {}
+function rerenderPost41() { if (editPost72 && document.querySelector('[data-ed72wrap]')) { updCnt41(); try { updPostProg41(); } catch (e) {} return; } if (POSTF.includes(currentTab)) renderPostTab(currentTab); if (currentTab === 'updanglai') try { up169Render(); } catch (e169) {} updCnt41(); try { updPostProg41(); } catch (e) { /* bỏ qua */ } }   // bản 5.75: chỉ bỏ qua vẽ lại khi khung sửa ĐÃ hiện (sửa lỗi 5.72: lần bấm mở đầu tiên cũng bị bỏ qua); khung đang mở thì vẫn giữ chữ đang gõ
 function updCnt41() {
   const run = k => Object.values(postCfgs72()).filter(c => c.on && (k === 'page' ? /page/.test(c.kind) : !/page/.test(c.kind))).length;
   if ($('cntPostMe')) $('cntPostMe').textContent = run('me') ? run('me') + ' chạy' : '';
@@ -11296,6 +11360,7 @@ const TOOL_GUIDE42 = 'CÁCH TOOL HOẠT ĐỘNG (chỉ anh đúng tên mục, KH
   '- (bản fix166) Facebook bắt xác minh (checkpoint / xác nhận danh tính) ở 1 tài khoản: tool dừng Up, nhắn tin, bình luận, đăng bài của RIÊNG tài khoản đó, báo anh; anh xử lý xong thì bấm "✓ Đã xử lý" ở trang Tài khoản hoặc lệnh mo_lai_tai_khoan_checkpoint. Trần tin nhắn tự gửi mỗi ngày mỗi tài khoản (mặc định 20, ô cạnh "Gửi kèm tin nhắn riêng"): lệnh tran_tin_nhan.\n' +
   '- (bản fix167) Menu trái mới: TỔNG QUAN "Hôm nay" (trước là Tổng quan); TÌM KHÁCH "Quét khách" (trước là Quét nhóm & khách) và "Nhóm"; ĐĂNG BÀI "Lịch đăng" (trước là Đăng bài) và "Kho bài"; TÀI KHOẢN "Tài khoản" và "Nuôi tài khoản"; CÔNG CỤ "Công cụ"; HỆ THỐNG "AI và Telegram" (trước là Kết nối AI), "Nhật ký", "Cài đặt" (trước là Hồ sơ sản phẩm), "Đăng nhập Google". Trang Tiện ích cũ tách 2: "Nuôi tài khoản" gồm Nuôi tài khoản, Kết bạn thành viên, Tham gia nhóm; "Công cụ" gồm Quét UID thành viên, Quét người tương tác, Bình luận bài nhóm, Tra SĐT công khai, Viết bài từ Google. Khi chỉ anh chỗ bấm, dùng tên mới.\n' +
   '- (bản fix168) Ô "Ngành" trên thanh trên cùng: chọn ngành đang làm việc, mọi trang (Quét khách, Nhóm, khách, bài, Cài đặt) lọc theo ngành đó; "Tất cả ngành" để xem chung và về cổng chọn ngành ở Quét khách. Đang quét thì chỉ đổi ngành đang xem. Lệnh chon_nganh.\n' +
+  '- (bản fix169) Trang mới "Up và Đăng lại" (menu ĐĂNG BÀI, dưới Kho bài): bảng Up của mọi bài đã đăng vào nhóm (đang up / tắt / đã dừng, khung giờ, lượt up hôm nay, lượt kế, công tắc Up, nút ✎ mở bài ở Lịch đăng để sửa khung giờ và câu up); khối "Đăng lại từ trang cá nhân" chuyển từ Lịch đăng sang trang này.\n' +
   '- (bản fix162) Nhắn tin khách: khi Facebook báo "đạt giới hạn số tin nhắn đang chờ" (nhắn người chưa kết bạn quá nhiều trong 24 giờ), tool tự cho tài khoản đó nghỉ nhắn tin 24 giờ (bình luận vẫn chạy, khách giữ lại để nhắn sau) và báo anh; bật lại sớm bằng lệnh nhan_tin_tai_khoan bat=true.\n' +
   '- Mã PIN Messenger (mục "Tài khoản" > Mã PIN Messenger): anh lưu mã PIN của từng tài khoản 1 lần, mã hoá trên máy; khi gửi tin mà Messenger hỏi PIN thì tool tự nhập 1 lần, sai thì dừng và báo anh, không thử lại. Mã PIN KHÔNG bao giờ nhận qua tin nhắn.\n' +
   '- Anh điều khiển tool bằng tin nhắn Telegram, nói chuyện tự nhiên với trợ lý như với người (không có lệnh nào phải nhớ). Việc an toàn trợ lý làm luôn; việc lộ ra Facebook / đụng khách thì trợ lý hỏi anh 1 câu trước.\n';
@@ -13291,7 +13356,7 @@ function init50() {
   const fsm = document.querySelector('#flowGroup .nav-txt small'); if (fsm) fsm.textContent = 'Quét, gửi tin, theo dõi';
   const pg = document.querySelector('#postGroup .subs'); if (pg) pg.style.display = 'none';
   const pchev = document.querySelector('#postGroup .chev'); if (pchev) pchev.style.display = 'none';
-  const psm = document.querySelector('#postGroup .nav-txt small'); if (psm) psm.textContent = 'Đăng theo lịch, Up, Đăng lại';   // bản 5.90 fix167
+  const psm = document.querySelector('#postGroup .nav-txt small'); if (psm) psm.textContent = 'Đăng vào nhóm theo lịch';   // bản 5.90 fix167
   PAGES.nhom[0] = 'Quét khách'; PAGES.nhom[1] = 'QUÉT & GỬI'; PAGES.nhom[2] = 'Agent đọc nhóm, tìm khách; anh duyệt và gửi bình luận / tin nhắn ngay trong Kết quả đọc.';
   PAGES.dangcanhan[0] = PAGES.dangfanpage[0] = 'Lịch đăng'; PAGES.dangcanhan[2] = PAGES.dangfanpage[2] = 'Đăng lên trang cá nhân, nhóm hoặc Fanpage, theo lịch và giãn cách.';
   // 4: thanh trên cùng: tài khoản · thống kê hôm nay + ChatGPT · việc đang làm
@@ -14207,7 +14272,7 @@ function nav112() {   // 17. gom menu: Tìm khách · Đăng bài · Tiện ích
   const hs = [...nav.querySelectorAll(':scope > .navlabel')].pop();
   const ti = k => nav.querySelector(':scope > .nav-item[data-ti167="' + k + '"]');   // bản 5.90 fix167: nhóm menu theo bố cục đã duyệt
   if (hs) hs.style.display = 'none';
-  const order = [lab('TỔNG QUAN'), g('tongquan'), lab('TÌM KHÁCH'), g('nhom'), g('cumnhom'), lab('ĐĂNG BÀI'), $('postGroup'), g('khobai'), lab('TÀI KHOẢN'), g('taikhoan'), ti('nuoi'), lab('CÔNG CỤ'), ti('congcu'), lab('HỆ THỐNG'), g('ai'), g('log'), g('caidat'), $('nav166')].filter(Boolean);
+  const order = [lab('TỔNG QUAN'), g('tongquan'), lab('TÌM KHÁCH'), g('nhom'), g('cumnhom'), lab('ĐĂNG BÀI'), $('postGroup'), g('khobai'), g('updanglai'), lab('TÀI KHOẢN'), g('taikhoan'), ti('nuoi'), lab('CÔNG CỤ'), ti('congcu'), lab('HỆ THỐNG'), g('ai'), g('log'), g('caidat'), $('nav166')].filter(Boolean);
   for (const el of order) nav.appendChild(el);
   const old = nav.previousElementSibling; if (old && old.classList.contains('navlabel')) old.style.display = 'none';
 }
@@ -15262,7 +15327,7 @@ document.addEventListener('click', e => {
   if (t.closest('[data-rp126forget]')) { e.preventDefault(); if (!confirm('Quên danh sách bài đã lấy? Lần sau tool có thể lấy lại các bài cũ còn trong 72 giờ.')) return; rp126C().done = {}; save(); rp126Render(); return; }
 
 });
-{ const st122 = window.showTab; window.showTab = tab => { st122(tab); if (tab === 'dangcanhan') { try { rp126Render(); } catch (e) { console.error(e); } } }; }
+{ const st122 = window.showTab; window.showTab = tab => { st122(tab); if (tab === 'updanglai') { try { rp126Render(); } catch (e) { console.error(e); } try { up169Render(); } catch (e) { console.error(e); } } }; }   // bản 5.90 fix169: khối Đăng lại ở trang Up và Đăng lại
 setTimeout(() => { try { rp126Render(); } catch (e) {} }, 0);
 // tự chạy mỗi ngày: tới giờ anh đặt, ngày đó chưa chạy -> chạy 1 lần
 setInterval(() => {
