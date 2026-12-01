@@ -2039,7 +2039,7 @@ function cl166Reply(who, text, btns) { const ws = cl166.ws; if (ws && ws.readySt
 function cl166Status() {
   const ws = cl166.ws; if (!ws || ws.readyState !== 1) return;
   let text = ''; try { text = statusText41(); } catch (e) { text = 'Tool đang mở.'; }
-  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix170', text, sync: cl166.last } })); } catch (e) {}
+  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix171', text, sync: cl166.last } })); } catch (e) {}
 }
 // ---- đăng nhập / đăng xuất ----
 async function cl166Login() {
@@ -3628,7 +3628,7 @@ function logLineText(x) {
 }
 function allLogText() {
   const L = db.logs || [];
-  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix170)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
+  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix171)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
     '-----\n' + L.map(logLineText).join('\n');
 }
 function showLogTextFallback() {
@@ -3683,7 +3683,7 @@ $('logBody').addEventListener('click', async e => {
     const dk = cpd.dataset.logdaycopy, items = (db.logs || []).filter(x => new Date(x.t).toDateString() === dk);
     if (!items.length) { toast('Ngày này không còn dòng nào.'); return; }
     const d0 = new Date(items[0].t);
-    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix170)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
+    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix171)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
     if (await copy(txt)) toast('Đã sao chép nhật ký ngày ' + d0.toLocaleDateString('vi-VN') + ' (' + items.length + ' dòng).'); else toast('Chưa sao chép được, anh thử lại.');
     return;
   }
@@ -9876,7 +9876,7 @@ function postEditorHtml72(postId) {
     '<div class="row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="btn sm" data-up73wadd>＋ Thêm khung giờ</button></div>' +
     '<div style="margin-top:8px"><label>Nội dung up tự viết</label><textarea data-up73f="texts" rows="3" placeholder="VD: Em vẫn còn căn này ạ, anh/chị cần xem thêm thì nhắn em nhé">' + esc((upc.texts || []).join('\n')) + '</textarea></div>' +
     '<p class="hint" style="margin:8px 0 0">Để trống thì AI tự viết cập nhật như trước. Điền nội dung thì up dùng nội dung anh điền thay cho AI. Mỗi dòng không rỗng là một mẫu, tool xoay vòng mỗi lần up (chỉ một dòng thì lần nào cũng dùng dòng đó).</p>' +
-    '<p class="hint" style="margin:8px 0 0">Giãn cách tối thiểu 15 phút/bài · AI viết cập nhật thật theo nội dung bài, không dùng "." hay câu rỗng · Sau khi đăng bình luận mới, tool xóa bình luận up cũ của chính mình, giữ bình luận mới nhất + bình luận của khách · Chưa đặt khung giờ thì bài chưa chạy up.</p></div>' +
+    '<p class="hint" style="margin:8px 0 0">Ô "Tối đa" = số lần MỖI tài khoản up bài này trong khung đó, chia đều cho mọi nhóm đã đăng (2 tài khoản = gấp đôi) · Mỗi lượt đăng (bài trong 1 nhóm) cách nhau tối thiểu 15 phút · AI viết cập nhật thật theo nội dung bài, không dùng "." hay câu rỗng · Sau khi đăng bình luận mới, tool xóa bình luận up cũ của chính mình, giữ bình luận mới nhất + bình luận của khách · Chưa đặt khung giờ thì bài chưa chạy up.</p></div>' +
     '<div class="row" style="margin-top:12px"><button type="button" class="btn pri" data-postsave72 style="flex:0 0 auto">💾 Lưu cài đặt</button><button type="button" class="btn" data-postnow72="' + postId + '" style="flex:0 0 auto">▶ Đăng thử ngay</button><button type="button" class="btn" data-postclose72 style="flex:0 0 auto">Đóng</button></div></div>';
 }
 // ---- Đẩy bài 5.71 mang sang thẻ bài kiểu mới: cài đặt theo bài, trạng thái theo lượt (bài|nhóm|tài khoản) ----
@@ -9972,7 +9972,7 @@ function upWindows73(c) {
 function upWinOk73(w) { return hm571(w.from) != null && hm571(w.to) != null; }
 function upWinMax73(w) { return (typeof w.max === 'number' && w.max >= 1) ? Math.floor(w.max) : UP73_MAX; }
 function upWinRowHtml88(w) {
-  return '<div class="row set-row" data-up73wrow="' + esc(w.id) + '"><div><label>Up từ giờ</label>' + t590Html('data-up73w="from" data-up73wid="' + esc(w.id) + '"', w.from || '') + '</div><div><label>đến giờ</label>' + t590Html('data-up73w="to" data-up73wid="' + esc(w.id) + '"', w.to || '') + '</div><div><label>Tối đa lần/ngày</label><input type="text" data-up73w="max" data-up73wid="' + esc(w.id) + '" value="' + (w.max == null ? UP73_MAX : w.max) + '" inputmode="numeric"></div><div><label>&nbsp;</label><button type="button" class="btn sm" data-up73wdel="' + esc(w.id) + '">✕</button></div></div>';
+  return '<div class="row set-row" data-up73wrow="' + esc(w.id) + '"><div><label>Up từ giờ</label>' + t590Html('data-up73w="from" data-up73wid="' + esc(w.id) + '"', w.from || '') + '</div><div><label>đến giờ</label>' + t590Html('data-up73w="to" data-up73wid="' + esc(w.id) + '"', w.to || '') + '</div><div><label title="Mỗi tài khoản up bài này tối đa bấy nhiêu lần trong khung giờ này, chia đều cho mọi nhóm bài đã đăng">Tối đa lần up / tài khoản trong khung</label><input type="text" data-up73w="max" data-up73wid="' + esc(w.id) + '" value="' + (w.max == null ? UP73_MAX : w.max) + '" inputmode="numeric"></div><div><label>&nbsp;</label><button type="button" class="btn sm" data-up73wdel="' + esc(w.id) + '">✕</button></div></div>';
 }
 function upWinRowsHtml88(upc) {
   const ws = upWindows73(upc);
@@ -10227,6 +10227,20 @@ async function upDeleteOld73(acct, tab, st, newText) {
   }
   return { deleted, unknown, steps, diag: diag53 };
 }
+// bản 5.90 fix171: đếm lượt up theo BÀI × TÀI KHOẢN × KHUNG trong ngày (giờ máy). upInfl171 = lượt đã giữ chỗ, đang chạy
+const upInfl171 = {};
+function upDk171() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function upCntK171(pid, acct, wid) { return pid + '|' + (acct || 'main') + '|' + wid; }
+function upWinDb171() {
+  const dk = upDk171();
+  if (!db.upWin171 || db.upWin171.dk !== dk) {
+    const seed = !db.upWin171; db.upWin171 = { dk, c: {} };
+    if (seed) { const iso = new Date().toISOString().slice(0, 10); for (const [k, st] of Object.entries(db.up73 || {})) { if (!st || st.dayKey !== iso || !st.winCounts73) continue; const p = k.split('|'); if (p.length < 3) continue; for (const [wid, n] of Object.entries(st.winCounts73)) { const ck = upCntK171(p[0], p[2], wid); db.upWin171.c[ck] = (db.upWin171.c[ck] || 0) + (+n || 0); } } }   // lần đầu: lấy số đã up hôm nay của bản cũ
+  }
+  return db.upWin171;
+}
+function upCnt171(pid, acct, wid) { const k = upCntK171(pid, acct, wid); return (upWinDb171().c[k] || 0) + (upInfl171[k] || 0); }
+function upCntAdd171(pid, acct, wid) { const W = upWinDb171(), k = upCntK171(pid, acct, wid); W.c[k] = (W.c[k] || 0) + 1; }
 async function runUp73(post, run, st, cfg, win88) {
   const acct = run.acct || 'main';
   if (upStop73()) return { stop: 'global-stop' };
@@ -10280,7 +10294,8 @@ async function runUp73(post, run, st, cfg, win88) {
     st.upTexts = (st.upTexts || []).concat([text]).slice(-60);   // bản 5.90 fix64: nhớ 60 câu (20 câu làm câu cũ kẹt lâu bị quên, không dọn được nữa)
     if (win88) { st.winCounts73 = st.winCounts73 || {}; st.winCounts73[win88.id] = (st.winCounts73[win88.id] || 0) + 1; }
     db.upLastPost73 = db.upLastPost73 || {}; db.upLastPost73[post.id] = Date.now(); { const fb25 = upPostIdFromLink590(st.link); if (fb25) upFbLast590()[fb25] = Date.now(); } save();   // bản 5.90 fix25: đồng hồ giãn cách chung theo mã bài Facebook cho cả 2 chế độ Up
-    addLog('daybai', '✓ Đã up bài "' + postTitle72(post) + '" ở ' + (run.target.name || '') + ': "' + text + '" (' + (win88 ? ((st.winCounts73[win88.id] || 0) + '/' + upWinMax73(win88) + ' khung ' + win88.from + '–' + win88.to) : (st.dayCount + '')) + ' hôm nay)');
+    if (win88) upCntAdd171(post.id, run.acct || 'main', win88.id);   // bản 5.90 fix171
+    addLog('daybai', '✓ Đã up bài "' + postTitle72(post) + '" ở ' + (run.target.name || '') + ': "' + text + '" (' + (win88 ? ('tài khoản này ' + upCnt171(post.id, run.acct || 'main', win88.id) + '/' + upWinMax73(win88) + ' lần khung ' + win88.from + '–' + win88.to) : (st.dayCount + '')) + ' hôm nay)');
     const del = await upDeleteOld73(acct, tab, Object.assign({}, st, { upTexts: [...new Set((st.upTexts || []).concat(upTextsByFb590(upPostIdFromLink590(st.link))))] }), text);   // bản 5.90 fix25: dọn cả câu up cũ của chế độ Up còn lại trên cùng bài
     if (del.deleted) { st.deletedCount = (st.deletedCount || 0) + del.deleted; save(); addLog('daybai', 'Đã dọn ' + del.deleted + ' bình luận up cũ của mình ở ' + (run.target.name || '') + '.'); }
     if (del.unknown) { st.deleteUnknown = (st.deleteUnknown || 0) + del.unknown; save(); addLog('daybai', 'Chưa dọn được ' + del.unknown + ' bình luận up cũ ở ' + (run.target.name || '') + ' (kẹt ở bước: ' + ([...new Set(del.steps || [])].join(', ') || 'không rõ') + ') — anh kiểm tra tay, lần up sau thử lại. Bài đã lên top nhờ bình luận mới.' + (del.diag ? ' Đã lưu mẫu trang: ' + del.diag : '')); }
@@ -10375,16 +10390,16 @@ async function upTick73() {
         if (!st.link) { if (upLinkDue590(st, now) && !upRunning73.has(key)) linkJobs590.push([r, st, key]); continue; }
         if (!st.on) { if (cand.expanded) { st.on = true; dirty = true; } else continue; }   // bản 5.90 fix14: bài mở rộng có link thì tự bật theo nguồn, không đợi gạt riêng
         if (upRunning73.has(key)) continue;
-        if (upRunningPost73.has(postId)) continue; // bản 5.89-fix1 (B3): bài đang up dở ở nhóm khác thì nhóm này chờ (đồng hồ theo bài chỉ ghi khi up xong nên không chặn được)
+        // bản 5.90 fix171: bỏ chặn theo BÀI — các lượt đăng khác của bài vẫn up được; 15 phút tính riêng từng lượt (st.nextUpAt)
         if (st.dayKey !== dk) { st.dayKey = dk; st.winCounts73 = {}; dirty = true; }
         if (!st.winCounts73 || typeof st.winCounts73 !== 'object') st.winCounts73 = {};
         const wins88 = upWindows73(cfg);
         const validWins88 = wins88.filter(w => upWinOk73(w));
         if (!validWins88.length) { if (st.lastError !== 'chưa đặt khung giờ up') { st.lastError = 'chưa đặt khung giờ up'; dirty = true; } continue; }
-        const curWins88 = validWins88.filter(w => inFrame571(w, new Date()) && (st.winCounts73[w.id] || 0) < upWinMax73(w));
+        const curWins88 = validWins88.filter(w => inFrame571(w, new Date()) && upCnt171(postId, r.acct || 'main', w.id) < upWinMax73(w));   // bản 5.90 fix171: tối đa theo bài × tài khoản
         if (!curWins88.length) {
           let nf88 = 0;
-          for (const w of validWins88) { if ((st.winCounts73[w.id] || 0) >= upWinMax73(w)) continue; const s88 = nextFrameStart571(w, new Date()); if (!nf88 || s88 < nf88) nf88 = s88; }
+          for (const w of validWins88) { if (upCnt171(postId, r.acct || 'main', w.id) >= upWinMax73(w)) continue; const s88 = nextFrameStart571(w, new Date()); if (!nf88 || s88 < nf88) nf88 = s88; }
           if (nf88 && (!st.nextUpAt || st.nextUpAt < nf88)) { st.nextUpAt = nf88; dirty = true; }
           continue;
         }
@@ -10393,7 +10408,9 @@ async function upTick73() {
     }
     if (dirty) save();
     if (!jobs.length) { if (linkJobs590.length) await upLinkRetry590(linkJobs590[0]); await upAcctTick73(now, dk); save(); rerenderPost41(); return; }
-    jobs.sort((a, b) => (((a[2].count || 0) === 0 ? 0 : 1) - ((b[2].count || 0) === 0 ? 0 : 1)) || ((a[2].nextUpAt || 0) - (b[2].nextUpAt || 0)));   // bản 5.90 fix14: ưu tiên bài chưa có lượt up nào, rồi tới lượt tới sớm nhất
+    // bản 5.90 fix171: chia đều — lượt ít up nhất trong khung đang chạy đi trước, rồi lượt chưa up lần nào, rồi lượt tới giờ sớm nhất
+    const wc171 = j => ((j[2].winCounts73 || {})[j[4].id] || 0);
+    jobs.sort((a, b) => (wc171(a) - wc171(b)) || (((a[2].count || 0) === 0 ? 0 : 1) - ((b[2].count || 0) === 0 ? 0 : 1)) || ((a[2].nextUpAt || 0) - (b[2].nextUpAt || 0)));
     const runJobs = [];
     const reserved = {};
     // bản 5.90 fix5: up mở TAB CHÍNH trong cửa sổ tài khoản -> che trang chính đang đăng bài / quét. Tài khoản đang đăng, quét, gửi tin
@@ -10403,15 +10420,16 @@ async function upTick73() {
     for (const j of jobs) {
       const ua = j[1].acct || 'main';
       if (upBusyAcct.has(ua)) continue;   // bản 5.90 fix28: up mở cửa sổ riêng nên không chờ đăng bài / quét nữa
-      const pid88 = j[0].id;
-      const last = Math.max(db.upLastPost73[pid88] || 0, reserved[pid88] || 0);   // bản 5.90 fix62: trước đây "||" làm giờ up cũ (>15 phút) che mất chỗ đã giữ trong kỳ này -> mọi nhóm của 1 bài up liền nhau ~40 giây/lần
+      const pid88 = j[0].id, w171 = j[4], ck171 = upCntK171(pid88, ua, w171.id);
+      if (upCnt171(pid88, ua, w171.id) >= upWinMax73(w171)) continue;   // bản 5.90 fix171: tài khoản này đã đủ số lần của bài trong khung (tính cả lượt đã giữ chỗ)
+      const last = 0;   // bản 5.90 fix171: bỏ giãn cách 15 phút theo cả bài (fix62) — 15 phút giờ tính riêng từng lượt đăng   // bản 5.90 fix62: trước đây "||" làm giờ up cũ (>15 phút) che mất chỗ đã giữ trong kỳ này -> mọi nhóm của 1 bài up liền nhau ~40 giây/lần
       if (last && now - last < UP73_SPACING_MS) {
         j[2].nextUpAt = last + UP73_SPACING_MS; dirty = true; continue;
       }
       // bản 5.90 fix25: bài Facebook này vừa được up theo tài khoản thì chờ đủ giãn cách
       const fbLast25 = upFbLast590()[upPostIdFromLink590(j[2].link)] || 0;
       if (fbLast25 && now - fbLast25 < UP73_SPACING_MS) { j[2].nextUpAt = fbLast25 + UP73_SPACING_MS; dirty = true; continue; }
-      reserved[pid88] = now; runJobs.push(j);
+      reserved[pid88] = now; upInfl171[ck171] = (upInfl171[ck171] || 0) + 1; j[5] = ck171; runJobs.push(j);
     }
     if (dirty) save();
     if (!runJobs.length) return;
@@ -10419,7 +10437,7 @@ async function upTick73() {
     const byAcct590 = new Map();
     for (const j of runJobs) { const key = bumpKeyRun72(j[0].id, j[1].target.id, j[1].acct, j[1].id); upRunning73.add(key); upRunningPost73.add(j[0].id); upAccts590.set(key, j[1].acct || 'main'); const a = j[1].acct || 'main'; if (!byAcct590.has(a)) byAcct590.set(a, []); byAcct590.get(a).push(j); }
     await Promise.allSettled([...byAcct590.values()].map(async list => {
-      for (const [post, r, st, cfg, win88] of list) { const key = bumpKeyRun72(post.id, r.target.id, r.acct, r.id); try { await runUp73(post, r, st, cfg, win88); } catch (e) {} finally { upRunning73.delete(key); upRunningPost73.delete(post.id); upAccts590.delete(key); } }
+      for (const [post, r, st, cfg, win88, ck171] of list) { const key = bumpKeyRun72(post.id, r.target.id, r.acct, r.id); try { await runUp73(post, r, st, cfg, win88); } catch (e) {} finally { if (ck171) upInfl171[ck171] = Math.max(0, (upInfl171[ck171] || 0) - 1); upRunning73.delete(key); upRunningPost73.delete(post.id); upAccts590.delete(key); } }
     }));
     await upAcctTick73(now, dk);
     save(); rerenderPost41();
@@ -10897,7 +10915,7 @@ function up169Rows() {
     const acc = [...new Set(keys.map(k => k.split('|')[2]).concat(runs.map(r => r.acct || 'main')))].map(accName);
     let wins = []; try { wins = cfg ? upWindows73(cfg).filter(upWinOk73) : []; } catch (e) { wins = []; }
     const errs = S.filter(x => x.lastError && !(x.on && x.link)).length;
-    out.push({ p, cfg, on: !!(cfg && cfg.on), nOn: on.length, nGroups: Math.max(runs.length, keys.length), today, nx, last, acc, wins, errs, perDay: wins.reduce((a, w) => a + upWinMax73(w), 0) });
+    out.push({ p, cfg, on: !!(cfg && cfg.on), nOn: on.length, nGroups: Math.max(runs.length, keys.length), today, nx, last, acc, wins, errs, perDay: wins.reduce((a, w) => a + upWinMax73(w), 0) * Math.max(1, acc.length) });   // bản 5.90 fix171: tối đa theo từng tài khoản
   }
   return out.sort((a, b) => (b.on - a.on) || (b.last - a.last));
 }
@@ -10906,7 +10924,7 @@ function up169Html() {
   const nOn = R.filter(r => r.on).length, today = R.reduce((a, r) => a + r.today, 0);
   const hm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + (new Date(t).toDateString() === new Date().toDateString() ? '' : ' ' + d.getDate() + '/' + (d.getMonth() + 1)); };
   const row = r => { const st = !r.on ? ['Tắt', 'off'] : stop ? ['Đã dừng', 'stop'] : r.nOn ? ['Đang up', 'run'] : ['Chờ link', 'wait'];
-    const win = r.wins.length ? r.wins.map(w => w.from + '–' + w.to + ' ×' + upWinMax73(w)).join(', ') : '<span class="up169warn">chưa đặt khung giờ</span>';
+    const win = r.wins.length ? r.wins.map(w => w.from + '–' + w.to + ' ×' + upWinMax73(w) + '/tk').join(', ') : '<span class="up169warn">chưa đặt khung giờ</span>';
     const next = !r.on ? '—' : stop ? 'chờ anh mở lại' : r.nx ? (r.nx <= now ? 'sắp up' : hm(r.nx)) : (r.today >= r.perDay && r.perDay ? 'đủ lượt hôm nay' : '—');
     return '<tr class="up169' + st[1] + '"><td><b title="' + esc(postName78(r.p)) + '">' + esc(postName78(r.p)) + '</b><small>' + esc(r.acc.join(', ') || '—') + '</small></td>' +
       '<td><span class="up169pill ' + st[1] + '">' + st[0] + '</span>' + (r.on && r.errs ? '<small class="up169warn">' + r.errs + ' nhóm chưa lấy được link</small>' : '') + '</td>' +
@@ -11363,6 +11381,7 @@ const TOOL_GUIDE42 = 'CÁCH TOOL HOẠT ĐỘNG (chỉ anh đúng tên mục, KH
   '- (bản fix168) Ô "Ngành" trên thanh trên cùng: chọn ngành đang làm việc, mọi trang (Quét khách, Nhóm, khách, bài, Cài đặt) lọc theo ngành đó; "Tất cả ngành" để xem chung và về cổng chọn ngành ở Quét khách. Đang quét thì chỉ đổi ngành đang xem. Lệnh chon_nganh.\n' +
   '- (bản fix169) Trang mới "Up và Đăng lại" (menu ĐĂNG BÀI, dưới Kho bài): bảng Up của mọi bài đã đăng vào nhóm (đang up / tắt / đã dừng, khung giờ, lượt up hôm nay, lượt kế, công tắc Up, nút ✎ mở bài ở Lịch đăng để sửa khung giờ và câu up); khối "Đăng lại từ trang cá nhân" chuyển từ Lịch đăng sang trang này.\n' +
   '- (bản fix170) Trang Cài đặt: menu mục bên trái có ô tìm cài đặt; HỒ SƠ NGÀNH 1–7 như cũ; CHUNG: Quét và tự động (khung Cài đặt quét: chạy ẩn, 2 cửa sổ đọc, số bài, nghỉ giữa nhóm, agent — trước nằm ở trang Quét khách), Đồng bộ, Giao diện (Tối / Sáng), Dữ liệu (sao lưu, kiểm tra hệ thống). Cài đặt riêng từng ngành (tự bình luận, tự nhắn, tối đa khách, số ngày, hẹn giờ) vẫn ở trang Quét khách. Trang Hôm nay có thẻ Cần anh xử lý và Đang chạy.\n' +
+  '- (bản fix171) Up bài: ô Tối đa của mỗi khung giờ = số lần MỖI tài khoản up bài đó trong khung, tính gộp mọi nhóm (chia đều, nhóm ít up đi trước); bài tick 2 tài khoản thì gấp đôi. 15 phút giãn cách tính riêng từng lượt đăng (bài trong 1 nhóm), các nhóm khác của bài không phải chờ.\n' +
   '- (bản fix162) Nhắn tin khách: khi Facebook báo "đạt giới hạn số tin nhắn đang chờ" (nhắn người chưa kết bạn quá nhiều trong 24 giờ), tool tự cho tài khoản đó nghỉ nhắn tin 24 giờ (bình luận vẫn chạy, khách giữ lại để nhắn sau) và báo anh; bật lại sớm bằng lệnh nhan_tin_tai_khoan bat=true.\n' +
   '- Mã PIN Messenger (mục "Tài khoản" > Mã PIN Messenger): anh lưu mã PIN của từng tài khoản 1 lần, mã hoá trên máy; khi gửi tin mà Messenger hỏi PIN thì tool tự nhập 1 lần, sai thì dừng và báo anh, không thử lại. Mã PIN KHÔNG bao giờ nhận qua tin nhắn.\n' +
   '- Anh điều khiển tool bằng tin nhắn Telegram, nói chuyện tự nhiên với trợ lý như với người (không có lệnh nào phải nhớ). Việc an toàn trợ lý làm luôn; việc lộ ra Facebook / đụng khách thì trợ lý hỏi anh 1 câu trước.\n';
@@ -16678,7 +16697,7 @@ Object.assign(CMD41, {
     for (const id of ids) await postToggle72(id, false);
     return 'Đã tắt đăng ' + ids.length + ' bài (lượt đang đăng dở về chờ).';
   } },
-  up_bai: { mo_ta: 'Bật / tắt Up bài và đặt khung giờ up cho 1 bài trong Kho. tham_so: {bai: số, bat: true/false, khung: [{tu: "HH:MM", den: "HH:MM", toi_da: số lần}], cau: ["câu up mẫu"]}', outward: true, run: async a => {
+  up_bai: { mo_ta: 'Bật / tắt Up bài và đặt khung giờ up cho 1 bài trong Kho. tham_so: {bai: số, bat: true/false, khung: [{tu: "HH:MM", den: "HH:MM", toi_da: số lần MỖI tài khoản trong khung, chia đều mọi nhóm của bài}], cau: ["câu up mẫu"]}', outward: true, run: async a => {
     const pr = ag35Post(a.bai); if (pr.err) return pr.err; const id = pr.p.id, c = upCfg73(id);
     if (Array.isArray(a.khung) && a.khung.length) {
       const W = [];
@@ -16690,7 +16709,7 @@ Object.assign(CMD41, {
     if (a.bat === false) { await upToggle73(id, false); return 'Đã tắt Up bài ' + pr.so + '.'; }
     if (!(c.windows || []).some(upWinOk73)) return 'Bài ' + pr.so + ' chưa có khung giờ up — anh nói khung giờ (vd 8h–11h và 19h–22h).';
     await upToggle73(id, true);
-    return 'Đã bật Up bài ' + pr.so + ', khung: ' + c.windows.filter(upWinOk73).map(w => w.from + '–' + w.to + ' (tối đa ' + upWinMax73(w) + ' lần)').join(', ') + '. Chỉ up bài đã đăng xong trong 7 ngày.';
+    return 'Đã bật Up bài ' + pr.so + ', khung: ' + c.windows.filter(upWinOk73).map(w => w.from + '–' + w.to + ' (tối đa ' + upWinMax73(w) + ' lần/tài khoản)').join(', ') + '. Chỉ up bài đã đăng xong trong 7 ngày.';
   } },
   tien_ich: { mo_ta: 'Chạy 1 việc trong mục Tiện ích bằng 1 tài khoản. tham_so: {viec: "nuoi"|"quet_tuong_tac"|"tim_tham_gia_nhom"|"tham_gia_nhom_link"|"ket_ban_nhom", tai_khoan: "tên", ...}. nuoi: {so_lan_luot, ti_le_like, chap_nhan_ket_ban, so_reel, xem_reel_tu, xem_reel_den (giây), so_video, xem_video_tu, xem_video_den (giây)}; quet_tuong_tac: {links: [...]}; tim_tham_gia_nhom: {tu_khoa: [...], tu_thanh_vien, chi_cong_khai, toi_da, cach_nhau_giay, cau_tra_loi}; tham_gia_nhom_link: {links: [...], toi_da, cach_nhau_giay, cau_tra_loi} (cau_tra_loi = gợi ý cho AI; tool tự đọc câu hỏi của admin, AI trả lời + tự tick); ket_ban_nhom: {links: [...], toi_da_ngay, cach_nhau_giay}; RIÊNG ket_ban_nhom / tim_tham_gia_nhom / tham_gia_nhom_link: tai_khoan có thể là danh sách tên ["Hùng", "Hạnh"] hoặc "tất cả" để chạy nhiều tài khoản cùng lúc (toi_da_ngay là cho MỖI tài khoản) (kết bạn TẤT CẢ người trong mục "Thành viên có điểm chung" của nhóm)', outward: true, run: async a => {
     const job = TI35[a.viec]; if (!job) return 'Chưa rõ việc Tiện ích nào.';
