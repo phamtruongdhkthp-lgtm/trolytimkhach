@@ -900,6 +900,26 @@ html.theme-light .ti74t b{color:#0f766e}
 .ti85accs .ws82lab b{color:#14b8a6}
 .ti103none .ws82acc{opacity:.55}
 /* mục 1: khung Nuôi tài khoản xếp theo hàng */
+.nu172{flex-basis:100%;display:flex;flex-direction:column;gap:12px;margin:4px 0 2px}
+.nu172lv{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.nu172lv>span:first-child{margin-right:4px}
+.nu172lv .btn.on{border-color:#14b8a6;background:rgba(20,184,166,.18);color:#14b8a6;font-weight:700}
+html.theme-light .nu172lv .btn.on{color:#0f766e}
+.nu172cus{margin-left:6px;font-size:12px;padding:2px 10px;border-radius:999px;border:1px dashed var(--line2)}
+.nu172g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.nu172t{gap:10px}
+.nu172t.off{border-left-color:#475569;background-image:none;opacity:.7}
+.nu172h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nu172h b{font-size:14px;white-space:nowrap}
+.nu172v{min-height:34px;display:flex;align-items:center}
+.nu172v .ti32f{display:inline-flex;align-items:center;gap:6px;margin:0;white-space:nowrap}
+.nu172v .ti32f input{margin:0}
+.nu172off{color:var(--muted);font-size:12.5px}
+.nu172auto{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.nu172auto .ti32f{display:inline-flex;align-items:center;gap:6px;margin:0}
+.nu172auto .ti32f input{margin:0}
+.nu172adv summary{cursor:pointer;color:var(--muted);font-size:13px;padding:4px 0}
+.nu172adv[open] summary{color:#14b8a6}
 .ti103rows{flex-basis:100%;display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px 16px;align-items:center;margin:4px 0 6px}
 .ti103lab{color:#14b8a6;font-weight:700;font-size:13.5px;white-space:nowrap}
 html.theme-light .ti103lab{color:#0f766e}
@@ -2039,7 +2059,7 @@ function cl166Reply(who, text, btns) { const ws = cl166.ws; if (ws && ws.readySt
 function cl166Status() {
   const ws = cl166.ws; if (!ws || ws.readyState !== 1) return;
   let text = ''; try { text = statusText41(); } catch (e) { text = 'Tool đang mở.'; }
-  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix171', text, sync: cl166.last } })); } catch (e) {}
+  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix172', text, sync: cl166.last } })); } catch (e) {}
 }
 // ---- đăng nhập / đăng xuất ----
 async function cl166Login() {
@@ -3628,7 +3648,7 @@ function logLineText(x) {
 }
 function allLogText() {
   const L = db.logs || [];
-  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix171)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
+  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix172)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
     '-----\n' + L.map(logLineText).join('\n');
 }
 function showLogTextFallback() {
@@ -3683,7 +3703,7 @@ $('logBody').addEventListener('click', async e => {
     const dk = cpd.dataset.logdaycopy, items = (db.logs || []).filter(x => new Date(x.t).toDateString() === dk);
     if (!items.length) { toast('Ngày này không còn dòng nào.'); return; }
     const d0 = new Date(items[0].t);
-    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix171)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
+    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix172)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
     if (await copy(txt)) toast('Đã sao chép nhật ký ngày ' + d0.toLocaleDateString('vi-VN') + ' (' + items.length + ' dòng).'); else toast('Chưa sao chép được, anh thử lại.');
     return;
   }
@@ -11382,6 +11402,7 @@ const TOOL_GUIDE42 = 'CÁCH TOOL HOẠT ĐỘNG (chỉ anh đúng tên mục, KH
   '- (bản fix169) Trang mới "Up và Đăng lại" (menu ĐĂNG BÀI, dưới Kho bài): bảng Up của mọi bài đã đăng vào nhóm (đang up / tắt / đã dừng, khung giờ, lượt up hôm nay, lượt kế, công tắc Up, nút ✎ mở bài ở Lịch đăng để sửa khung giờ và câu up); khối "Đăng lại từ trang cá nhân" chuyển từ Lịch đăng sang trang này.\n' +
   '- (bản fix170) Trang Cài đặt: menu mục bên trái có ô tìm cài đặt; HỒ SƠ NGÀNH 1–7 như cũ; CHUNG: Quét và tự động (khung Cài đặt quét: chạy ẩn, 2 cửa sổ đọc, số bài, nghỉ giữa nhóm, agent — trước nằm ở trang Quét khách), Đồng bộ, Giao diện (Tối / Sáng), Dữ liệu (sao lưu, kiểm tra hệ thống). Cài đặt riêng từng ngành (tự bình luận, tự nhắn, tối đa khách, số ngày, hẹn giờ) vẫn ở trang Quét khách. Trang Hôm nay có thẻ Cần anh xử lý và Đang chạy.\n' +
   '- (bản fix171) Up bài: ô Tối đa của mỗi khung giờ = số lần MỖI tài khoản up bài đó trong khung, tính gộp mọi nhóm (chia đều, nhóm ít up đi trước); bài tick 2 tài khoản thì gấp đôi. 15 phút giãn cách tính riêng từng lượt đăng (bài trong 1 nhóm), các nhóm khác của bài không phải chờ.\n' +
+  '- (bản fix172) Tiện ích Nuôi tài khoản: khung cài đặt gọn — 4 thẻ việc (Lướt bảng tin, Xem Reels, Xem video, Nhận kết bạn) có công tắc bật/tắt + 1 ô số; Mức nhanh Nhẹ/Vừa/Mạnh; Tự chạy mỗi … phút; tỉ lệ like và thời gian xem ở Nâng cao. Lệnh tien_ich (viec nuoi) vẫn đặt được các số này.\n' +
   '- (bản fix162) Nhắn tin khách: khi Facebook báo "đạt giới hạn số tin nhắn đang chờ" (nhắn người chưa kết bạn quá nhiều trong 24 giờ), tool tự cho tài khoản đó nghỉ nhắn tin 24 giờ (bình luận vẫn chạy, khách giữ lại để nhắn sau) và báo anh; bật lại sớm bằng lệnh nhan_tin_tai_khoan bat=true.\n' +
   '- Mã PIN Messenger (mục "Tài khoản" > Mã PIN Messenger): anh lưu mã PIN của từng tài khoản 1 lần, mã hoá trên máy; khi gửi tin mà Messenger hỏi PIN thì tool tự nhập 1 lần, sai thì dừng và báo anh, không thử lại. Mã PIN KHÔNG bao giờ nhận qua tin nhắn.\n' +
   '- Anh điều khiển tool bằng tin nhắn Telegram, nói chuyện tự nhiên với trợ lý như với người (không có lệnh nào phải nhớ). Việc an toàn trợ lý làm luôn; việc lộ ra Facebook / đụng khách thì trợ lý hỏi anh 1 câu trước.\n';
@@ -16395,6 +16416,35 @@ function ti74Live(force) {   // cập nhật lưới thẻ (đang chạy / tiế
   try { const ra = [...new Set([...ti32Busy].map(ti51Acc))].sort().join(','); if (ra !== ti74Live.ra85) { const old = ti74Live.ra85; ti74Live.ra85 = ra; if (old !== undefined) renderTi32(); } } catch (e) {}   // bản 5.90 fix85: chấm đang chạy trên ô tài khoản   // thanh trên cùng (số việc đang chạy, nút Dừng tất cả) — không có ô nhập nên vẽ lại an toàn
 }
 setInterval(() => { try { ti74Live(false); } catch (e) { /* trang chưa vẽ */ } }, 1500);
+// ---------- bản 5.90 fix172: khung Nuôi tài khoản gọn (mục 30) ----------
+const NUOI172_LV = { nhe: { scroll: 20, reels: 3, videos: 1 }, vua: { scroll: 45, reels: 5, videos: 3 }, manh: { scroll: 80, reels: 10, videos: 6 } };
+const NUOI172_DEF = { scroll: 45, reels: 5, videos: 3, accept: 20 };
+let nu172Adv = false;
+function nuoi172Lv(n) { for (const [k, v] of Object.entries(NUOI172_LV)) if (Object.keys(v).every(x => (+n[x] || 0) === v[x])) return k; return ''; }
+function nuoi172Html(c) {
+  const n = c.nuoi, lv = nuoi172Lv(n);
+  const tile = (ico, name, field, pre, unit, w) => { const on = (+n[field] || 0) > 0;
+    return '<div class="ti74c nu172t' + (on ? '' : ' off') + '"><div class="nu172h"><b>' + ico + ' ' + name + '</b><label class="camp-switch" title="Bật / tắt việc này"><input type="checkbox" data-nuoi172="' + field + '"' + (on ? ' checked' : '') + '><span></span></label></div>' +
+      (on ? '<div class="nu172v">' + ti32Field('nuoi.' + field, pre, 'text', w || 60, unit) + '</div>' : '<div class="nu172v nu172off">Đang tắt</div>') + '</div>'; };
+  return '<div class="nu172">' +
+    '<div class="nu172lv"><span>Mức nhanh</span>' + [['nhe', 'Nhẹ'], ['vua', 'Vừa'], ['manh', 'Mạnh']].map(([k, t]) => '<button type="button" class="btn sm' + (lv === k ? ' on' : '') + '" data-nuoi172lv="' + k + '" title="Lướt ' + NUOI172_LV[k].scroll + ' lần · ' + NUOI172_LV[k].reels + ' reel · ' + NUOI172_LV[k].videos + ' video">' + t + '</button>').join('') + (lv ? '' : '<span class="nu172cus">Tùy chỉnh</span>') + '</div>' +
+    '<div class="nu172g">' + tile('📰', 'Lướt bảng tin', 'scroll', 'Lướt', 'lần') + tile('🎞', 'Xem Reels', 'reels', 'Xem', 'reel') + tile('▶', 'Xem video', 'videos', 'Xem', 'video') + tile('🤝', 'Nhận kết bạn', 'accept', 'Tối đa', 'lời mời', 70) + '</div>' +
+    '<div class="nu172auto"><label class="camp-switch" title="Tự chạy lặp lại"><input type="checkbox" data-ti32f="nuoi.auto"' + (n.auto ? ' checked' : '') + '><span></span></label><b>Tự chạy</b>' + (n.auto ? ti32Field('nuoi.every', 'mỗi', 'text', 60, 'phút') : '<span class="nu172off">đang tắt — bấm ▶ Nuôi ngay để chạy 1 lượt</span>') + '</div>' +
+    '<details class="nu172adv"' + (nu172Adv ? ' open' : '') + '><summary>⚙ Nâng cao: tỉ lệ like, thời gian xem</summary><div class="ti103rows">' +
+      '<span class="ti103lab">👍 Thả like</span><div class="ti103ctl">' + ti32Field('nuoi.likePct', 'Tỉ lệ', 'text', 56, '% bài lướt qua') + '</div>' +
+      '<span class="ti103lab">🎞 Mỗi reel</span><div class="ti103ctl"><span class="ti103rng">' + ti32Field('nuoi.reelFrom', 'xem', 'text', 50, '') + ti32Field('nuoi.reelTo', '–', 'text', 50, 'giây') + '</span></div>' +
+      '<span class="ti103lab">▶ Mỗi video</span><div class="ti103ctl"><span class="ti103rng">' + ti32Field('nuoi.vidFrom', 'xem', 'text', 50, '') + ti32Field('nuoi.vidTo', '–', 'text', 50, 'giây') + '</span></div>' +
+    '</div></details></div>';
+}
+document.addEventListener('toggle', e => { const d = e.target; if (d && d.classList && d.classList.contains('nu172adv')) nu172Adv = d.open; }, true);
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-nuoi172lv]'); if (!b) return;
+  const n = ti32().nuoi, L = NUOI172_LV[b.dataset.nuoi172lv]; if (!L) return; Object.assign(n, L); save(); renderTi32(); });
+document.addEventListener('change', e => { const t = e.target; if (!t || !t.dataset) return;
+  if (t.dataset.nuoi172) { const n = ti32().nuoi, k = t.dataset.nuoi172; n.prev172 = n.prev172 || {};
+    if (t.checked) n[k] = (+n.prev172[k] > 0) ? +n.prev172[k] : NUOI172_DEF[k]; else { if ((+n[k] || 0) > 0) n.prev172[k] = +n[k]; n[k] = 0; }
+    save(); renderTi32(); return; }
+  if (t.dataset.ti32f === 'nuoi.auto' || /^nuoi\.(scroll|reels|videos|accept)$/.test(t.dataset.ti32f || '')) setTimeout(() => { try { renderTi32(); } catch (er) {} }, 0);   // hiện / ẩn ô phút, cập nhật Mức nhanh
+});
 function renderTi32() {
   const el = $('ti32Body'); if (!el) return; const c = ti32();
   if (ti74Open && !TI167[ti167Grp].includes(ti74Open)) ti167Set(TI167.nuoi.includes(ti74Open) ? 'nuoi' : 'congcu');   // bản 5.90 fix167: lệnh mở tiện ích ở mục kia -> chuyển mục
@@ -16406,14 +16456,8 @@ function renderTi32() {
   const gm = c.gcmt, gmm = gm.media && gm.media.path ? gm.media : null, gwin = gc68Win(), glinks = gc68Groups(gm.links).length, gdone = Object.keys(gm.done || {}).length;
   el.innerHTML = '<style>.ti74bar0{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.ti74side{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ti74bar0 .btn,.ti74pill{height:38px;box-sizing:border-box;padding:0 14px;border-radius:10px;font-size:14px;display:inline-flex;align-items:center;gap:7px}.ti74pill{border:1px solid var(--line2);background:var(--card2);color:var(--muted);white-space:nowrap}.ti74pill.ti74title{color:var(--ink);font-weight:700;font-size:16px;border-color:rgba(20,184,166,.5);background:rgba(20,184,166,.12)}.ti74pill.ti74on{color:#14b8a6;border-color:rgba(20,184,166,.5)}.ti74help{margin:0 0 12px;padding:12px 14px}.ti74accs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.ti74ch{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:var(--card2);cursor:pointer;font-size:13.5px;margin:0;white-space:nowrap}.ti74ch input{display:none}.ti74ch .ti74id{color:var(--muted);font-size:12px;font-family:ui-monospace,Consolas,monospace}.ti74ch.on{border-color:#60a5fa;background:rgba(77,163,255,.16);color:var(--ink);font-weight:600}.ti74ch:hover{border-color:rgba(77,163,255,.6)}.ti74all{font-size:13px;color:#60a5fa;margin-left:4px}.ti74grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.ti74c{border:1px solid var(--line2);border-left:4px solid #14b8a6;border-radius:12px;background:var(--card2);background-image:linear-gradient(90deg,rgba(20,184,166,.10),rgba(20,184,166,0) 55%);padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}.ti74c.open{box-shadow:0 0 0 1px rgba(20,184,166,.6)}.ti74c.run{border-color:var(--c74);border-left-color:var(--c74);background-image:none;box-shadow:0 0 0 1px var(--c74)}.ti74t{display:flex;align-items:center;gap:8px;min-width:0}.ti74t b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ti74n{flex:none;width:24px;height:24px;border-radius:7px;background:rgba(20,184,166,.18);color:#14b8a6;display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700}.theme-light .ti74n{color:#0f766e}.ti74live{margin-left:auto;font-size:12px;color:var(--c74);font-weight:600;white-space:nowrap}.ti74d{font-size:12.5px;color:var(--muted);line-height:1.45}.ti74s{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ti74bar{height:5px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}.theme-light .ti74bar{background:rgba(0,0,0,.08)}.ti74bar i{display:block;height:100%;background:var(--c74);border-radius:3px}.ti74b{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:4px}.ti68card{border-left:5px solid #14b8a6 !important;background-image:linear-gradient(90deg,rgba(20,184,166,.16),rgba(20,184,166,.03) 45%) !important}.ti68h{color:#14b8a6 !important}.theme-light .ti68h{color:#0f766e !important}.theme-light .ti68card{background-image:linear-gradient(90deg,rgba(20,184,166,.14),rgba(20,184,166,.02) 45%) !important}</style>' +
     ti74Head() + sdt106Card() + w115Card() +   // bản 5.90 fix115   // bản 5.90 fix74 · fix106
-    card('1. Nuôi tài khoản', '<div class="ti103rows">' +   // bản 5.90 fix103: xếp theo hàng, nhãn thẳng cột
-      '<span class="ti103lab">📰 Bảng tin</span><div class="ti103ctl">' + ti32Field('nuoi.scroll', 'Lướt', 'text', 56, 'lần') + ti32Field('nuoi.likePct', 'Tỉ lệ like', 'text', 56, '%') + '</div>' +
-      '<span class="ti103lab">🎞 Reels</span><div class="ti103ctl">' + ti32Field('nuoi.reels', 'Xem', 'text', 56, 'reel') + '<span class="ti103rng">' + ti32Field('nuoi.reelFrom', 'mỗi reel', 'text', 50, '') + ti32Field('nuoi.reelTo', '–', 'text', 50, 'giây') + '</span></div>' +
-      '<span class="ti103lab">▶ Video</span><div class="ti103ctl">' + ti32Field('nuoi.videos', 'Xem', 'text', 56, 'video') + '<span class="ti103rng">' + ti32Field('nuoi.vidFrom', 'mỗi video', 'text', 50, '') + ti32Field('nuoi.vidTo', '–', 'text', 50, 'giây') + '</span></div>' +
-      '<span class="ti103lab">🤝 Kết bạn</span><div class="ti103ctl">' + ti32Field('nuoi.accept', 'Chấp nhận tối đa', 'text', 56, 'lời mời') + '</div>' +
-      '<span class="ti103lab">⏱ Tự chạy</span><div class="ti103ctl"><span class="ti103rng">' + ti32Field('nuoi.auto', 'Tự chạy mỗi', 'check') + ti32Field('nuoi.every', '', 'text', 60, 'phút') + '</span></div>' +
-      '</div>',
-      btn('nuoi', '▶ Nuôi ngay', true), 'Lướt bảng tin, xem Reels và video như người thật (thời gian xem tool tự chọn ngẫu nhiên trong khoảng anh đặt, thỉnh thoảng lướt qua sớm, cuộn nhẹ; thứ tự đảo ngẫu nhiên mỗi lượt), thả like ngẫu nhiên theo tỉ lệ %, chấp nhận lời mời kết bạn. Đặt 0 để bỏ phần đó. Chạy bằng các tài khoản đã chọn cho tiện ích này (mỗi tài khoản 1 thanh tiến trình). Lần gần nhất: ' + (() => { const t = Math.max(0, ...Object.values(c.nuoi.last || {}).map(Number).filter(x => x > 0)); return t ? new Date(t).toLocaleString('vi-VN') : 'chưa chạy'; })() + '.') +
+    card('1. Nuôi tài khoản', nuoi172Html(c),   // bản 5.90 fix172: 4 thẻ việc + công tắc, mức nhanh, Nâng cao thu gọn
+      btn('nuoi', '▶ Nuôi ngay', true), 'Lướt bảng tin, xem Reels và video như người thật (thời gian xem tool tự chọn ngẫu nhiên trong khoảng anh đặt, thỉnh thoảng lướt qua sớm, cuộn nhẹ; thứ tự đảo ngẫu nhiên mỗi lượt), thả like ngẫu nhiên theo tỉ lệ % (ở Nâng cao), chấp nhận lời mời kết bạn. Tắt công tắc của việc nào thì tool bỏ việc đó. Chạy bằng các tài khoản đã chọn cho tiện ích này (mỗi tài khoản 1 thanh tiến trình). Lần gần nhất: ' + (() => { const t = Math.max(0, ...Object.values(c.nuoi.last || {}).map(Number).filter(x => x > 0)); return t ? new Date(t).toLocaleString('vi-VN') : 'chưa chạy'; })() + '.') +
     card('2. Quét UID thành viên nhóm', '<div style="flex-basis:100%">' + ti32Field('uid.links', 'Link nhóm (mỗi dòng 1 nhóm)', 'area') + '</div>' + ti32Field('uid.max', 'Tối đa', 'text', 70, 'UID / nhóm (0 = lấy hết)') +   // bản 5.90 fix78
       (() => { const L = Object.entries(c.uid.last || {}).sort((x, y) => (y[1].at || 0) - (x[1].at || 0)).slice(0, 12); return L.length ? '<div style="flex-basis:100%;max-height:200px;overflow:auto;font-size:13px">' + L.map(([g, x]) => '<div style="padding:3px 0;border-bottom:1px solid var(--line2)">📄 <b>' + esc(x.name || g) + '</b> — ' + (x.n || 0).toLocaleString('vi-VN') + ' UID' + (x.total ? ' <span class="hint">/ nhóm ghi ' + x.total.toLocaleString('vi-VN') + ' thành viên</span>' : '') + ' <span class="hint">· ' + esc(accName(x.by)) + ' · ' + new Date(x.at).toLocaleString('vi-VN') + '</span> <a href="#" data-uidexp94="' + esc(x.file || '') + '" title="Chọn nơi lưu file .txt">⬇ Xuất</a></div>').join('') + '</div>' : ''; })(),
       btn('uid', '▶ Quét UID', true) + btn('uidopen', '📂 Mở thư mục UID'), 'Tool vào trang <b>Thành viên</b> của từng nhóm (chạy lặng ngoài màn hình, không tải ảnh), cuộn 1 lần để bắt được yêu cầu tải danh sách rồi <b>gọi thẳng các trang kế tiếp</b> (nhanh, thanh tiến trình có ⚡); gọi thẳng không được thì tự quay về cuộn trang (chờ thông minh, ẩn hàng đã đọc cho trang nhẹ). Facebook cảnh báo giới hạn thì tài khoản đó dừng quét UID. Mỗi nhóm 1 file .txt, <b>mỗi dòng 1 UID</b>, không trùng; tool tự lưu sẵn 1 bản ở <b>Downloads\\UID nhom</b>, bấm <b>⬇ Xuất</b> ở từng nhóm để chọn nơi lưu. Nhiều tài khoản đã tick thì chia nhóm cho nhau, chạy song song. Bấm Dừng giữa chừng vẫn có file với số UID đã lấy. Tài khoản phải là thành viên nhóm (hoặc nhóm công khai cho xem danh sách); nhóm rất đông Facebook có thể ngừng tải trước khi đủ hết. Chỉ đọc danh sách, không bấm gì trên Facebook.') +
