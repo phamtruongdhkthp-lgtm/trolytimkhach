@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trợ lý Tìm Khách</title>
+<meta name="description" content="Trợ lý Tìm Khách — phần mềm tìm khách hàng trên nhóm Facebook. Đăng nhập để kích hoạt phần mềm.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2314b8a6'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'>F</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div>
+<header class="top">
+  <a class="brand" href="/"><span class="logo">F</span><span><b>Trợ lý Tìm Khách</b><small>Tìm khách trên nhóm Facebook</small></span></a>
+  <div id="who" class="who"></div>
+</header>
+<main id="main">
+  <section class="card hero" id="login">
+    <h1>Đăng nhập để dùng phần mềm</h1>
+    <p class="muted" id="loginSub">Đăng nhập bằng tài khoản Google. Tài khoản mới cần người bán duyệt trước khi dùng được các tính năng.</p>
+    <div id="devBox" class="devbox" hidden></div>
+    <div id="gbtn" class="gbtn"></div>
+    <p class="err" id="loginErr" hidden></p>
+    <p class="tiny muted">Bằng việc đăng nhập, anh/chị đồng ý với <a href="/dieu-khoan.html">Điều khoản sử dụng</a> và <a href="/chinh-sach.html">Chính sách bảo mật</a>.</p>
+  </section>
+  <section id="me" hidden></section>
+  <section id="admin" hidden></section>
+</main>
+<footer class="foot"><a href="/dieu-khoan.html">Điều khoản sử dụng</a> · <a href="/chinh-sach.html">Chính sách bảo mật</a></footer>
+<script src="/app.js"></script>
+</body>
+</html>

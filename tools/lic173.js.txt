@@ -1,0 +1,101 @@
+// ---------- bản 5.90 fix173: bản quyền — đăng nhập Google, chờ chủ tool duyệt trên timkhach.phamtruong.pro.vn ----------
+// Chưa được dùng: màn khóa phủ cả tool; lệnh chạy Facebook / AI / Telegram ĐỢI tới khi được duyệt (C# cũng chặn các lệnh này).
+const LIC173_BLOCK = /^\/api\/(cdp\/|pin37\/|ai($|\/)|codex|tg\/|cloud166|uid78\/|sheet96|media126|img115|avatar)/;
+let lic173 = { allowed: false, loaded: false }, lic173Waiters = [], lic173Busy = false, lic173Code = '', lic173Warned = '';
+function lic173Wait() { return lic173.allowed || !DESKTOP ? Promise.resolve() : new Promise(r => lic173Waiters.push(r)); }
+async function lic173Op(op, body) {
+  const r = await fetch('/api/lic173', { method: 'POST', headers: { 'X-TLK-Token': window.__TLK_TOKEN, 'X-Op': op }, body: body || '' });
+  return r.json();
+}
+function lic173Apply(s) {
+  if (!s || typeof s !== 'object') return;
+  const was = lic173.allowed; lic173 = Object.assign({}, lic173, s, { loaded: true });
+  if (lic173.allowed) { const w = lic173Waiters; lic173Waiters = []; w.forEach(f => { try { f(); } catch (e) {} }); }
+  if (!was && lic173.allowed && lic173Seen) { try { toast('✓ Tool đã được kích hoạt' + (lic173.exp ? ', hạn đến ' + new Date(+lic173.exp).toLocaleDateString('vi-VN') : '') + '.'); } catch (e) {} }
+  if (lic173.allowed && +lic173.exp) {   // sắp hết hạn: nhắc 1 lần mỗi ngày
+    const d = Math.ceil((+lic173.exp - Date.now()) / 864e5), key = new Date().toDateString();
+    if (d <= 3 && lic173Warned !== key) { lic173Warned = key; setTimeout(() => { try { toast('⏳ Bản quyền còn ' + d + ' ngày (đến ' + new Date(+lic173.exp).toLocaleDateString('vi-VN') + '). Liên hệ người bán để gia hạn.'); } catch (e) {} }, 4000); }
+  }
+  lic173Draw();
+}
+let lic173Seen = false;
+const lic173Esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function lic173Draw() {
+  let el = document.getElementById('lic173'); const s = lic173;
+  const side = document.getElementById('lic173side'); if (side) side.textContent = s.email ? s.email + (s.allowed && +s.exp ? ' · đến ' + new Date(+s.exp).toLocaleDateString('vi-VN') : '') : '';
+  try { lic173Card(); } catch (e) {}
+  if (s.allowed || !DESKTOP) { if (el) el.remove(); return; }
+  if (!s.loaded) return;
+  lic173Seen = true;
+  if (!el) { el = document.createElement('div'); el.id = 'lic173'; document.body.appendChild(el); }
+  const st = s.status, contact = '<div class="lic173ct">' + lic173Esc(s.contact || 'Liên hệ người bán để được duyệt.') + '</div>';
+  const who = s.email ? '<div class="lic173who">' + (s.picture ? '<img src="' + lic173Esc(s.picture) + '" alt="" referrerpolicy="no-referrer">' : '<span>' + lic173Esc((s.name || s.email)[0].toUpperCase()) + '</span>') + '<div><b>' + lic173Esc(s.name || s.email) + '</b><small>' + lic173Esc(s.email) + '</small></div></div>' : '';
+  let body;
+  if (!s.loggedIn && !s.waiting) body = '<h2>Đăng nhập để dùng Trợ lý Tìm Khách</h2><p>Đăng nhập bằng tài khoản Google. Tài khoản mới cần người bán duyệt trước khi dùng được các tính năng.</p><button class="btn pri lic173big" data-lic173="start">Đăng nhập bằng Google</button>';
+  else if (s.waiting) body = '<h2>Đăng nhập trên trình duyệt</h2><p>Tool đã mở trang đăng nhập trong trình duyệt' + (lic173Code ? ' (mã <b>' + lic173Esc(lic173Code) + '</b>)' : '') + '. Đăng nhập Google ở đó, xong tool tự nhận.</p><div class="lic173spin"></div><div class="lic173btns"><button class="btn" data-lic173="reopen">Mở lại trang đăng nhập</button><button class="btn" data-lic173="cancel">Hủy</button></div>';
+  else if (st === 'pending') body = who + '<h2>Đang chờ duyệt</h2><p>Tài khoản đã đăng nhập, đang chờ người bán duyệt. Tool tự mở khi được duyệt.</p>' + contact;
+  else if (st === 'approved' && +s.exp && +s.exp < Date.now()) body = who + '<h2>Bản quyền đã hết hạn</h2><p>Hết hạn ngày ' + new Date(+s.exp).toLocaleDateString('vi-VN') + '. Dữ liệu vẫn giữ nguyên, gia hạn xong tool tự mở lại.</p>' + contact;
+  else if (st === 'expired') body = who + '<h2>Bản quyền đã hết hạn</h2><p>Dữ liệu vẫn giữ nguyên, gia hạn xong tool tự mở lại.</p>' + contact;
+  else if (st === 'blocked') body = who + '<h2>Tài khoản đã bị khóa</h2><p>Liên hệ người bán nếu có nhầm lẫn.</p>' + contact;
+  else if (st === 'approved') body = who + '<h2>Chưa kiểm tra được bản quyền</h2><p>' + lic173Esc(s.net || 'Tool cần kết nối mạng để kiểm tra bản quyền (tối đa 3 ngày một lần).') + '</p>';
+  else body = who + '<h2>Đang kiểm tra bản quyền…</h2><p>' + lic173Esc(s.net || '') + '</p>';
+  if (s.loggedIn) body += '<div class="lic173btns"><button class="btn" data-lic173="check">↻ Kiểm tra lại</button><button class="btn" data-lic173="logout">Đổi Gmail khác</button></div>';
+  if (s.error) body += '<p class="lic173err">' + lic173Esc(s.error) + '</p>';
+  const html = '<div class="lic173box"><div class="lic173logo">F</div>' + body + '<p class="lic173foot">Trang quản lý: <a href="#" data-lic173="site">timkhach.phamtruong.pro.vn</a> · bản ' + lic173Esc(s.ver || '') + '</p></div>';
+  if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
+}
+async function lic173Refresh(force) {
+  if (!DESKTOP || lic173Busy) return; lic173Busy = true;
+  try {
+    let s = await lic173Op('status', force ? 'check' : '');
+    if (s.waiting) { const p = await lic173Op('poll'); s = p; if (p.done) lic173Code = ''; }
+    lic173Apply(s);
+  } catch (e) { lic173Apply({ net: 'Phần mềm chưa sẵn sàng, thử lại…' }); }
+  finally { lic173Busy = false; }
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('[data-lic173]'); if (!b) return; e.preventDefault();
+  const a = b.dataset.lic173;
+  if (a === 'site') { openLink('https://timkhach.phamtruong.pro.vn/'); return; }
+  if (a === 'reopen') { if (lic173.url) openLink(lic173.url); return; }
+  b.disabled = true;
+  try {
+    if (a === 'start') { const r = await lic173Op('start'); lic173Code = r.code || ''; if (r.url) lic173.url = r.url; lic173Apply(r); }
+    else if (a === 'cancel') lic173Apply(await lic173Op('cancel'));
+    else if (a === 'check') lic173Apply(Object.assign(await lic173Op('status', 'check'), { error: '' }));
+    else if (a === 'logout') { if (!confirm('Đăng xuất Gmail ' + (lic173.email || '') + ' khỏi tool trên máy này?')) { b.disabled = false; return; } lic173Apply(Object.assign(await lic173Op('logout'), { error: '' })); }
+  } catch (er) { lic173Apply({ error: 'Phần mềm báo lỗi: ' + er.message }); }
+  b.disabled = false;
+});
+// thẻ "Bản quyền" trong Cài đặt (mục CHUNG)
+function lic173Card() {
+  const m = document.getElementById('cd170main'); if (!m) return;
+  let c = document.getElementById('cd173lic');
+  if (!c) { c = document.createElement('div'); c.className = 'card cd103'; c.id = 'cd173lic'; if (typeof cd170Cur === 'undefined' || cd170Cur !== 'cd173lic') c.classList.add('cd170hide'); m.appendChild(c); }
+  const s = lic173, ex = +s.exp ? new Date(+s.exp).toLocaleDateString('vi-VN') + ' (còn ' + Math.max(0, Math.ceil((+s.exp - Date.now()) / 864e5)) + ' ngày)' : 'không giới hạn';
+  const h = '<h2 class="cd103h"><span class="cd103n">🔑</span>Bản quyền</h2>' +
+    '<p>Gmail: <b>' + lic173Esc(s.email || '—') + '</b> · Trạng thái: <b>' + (s.allowed ? 'đang dùng' : ({ pending: 'chờ duyệt', blocked: 'đã khóa', expired: 'hết hạn' }[s.status] || 'chưa kích hoạt')) + '</b>' + (s.allowed ? ' · Hạn: <b>' + ex + '</b>' : '') + '</p>' +
+    '<p class="hint">Kiểm tra lần cuối: ' + (+s.checked ? new Date(+s.checked).toLocaleString('vi-VN') : 'chưa') + '. Mất mạng tool vẫn chạy tối đa 3 ngày.</p>' +
+    '<div class="btns"><button class="btn" data-lic173="check">↻ Kiểm tra lại</button><button class="btn" data-lic173="site">Mở trang quản lý</button><button class="btn" data-lic173="logout">Đăng xuất Gmail</button></div>';
+  if (c.dataset.h !== h) { c.dataset.h = h; c.innerHTML = h; }
+}
+(function lic173Css() {
+  const st = document.createElement('style'); st.id = 'lic173css';
+  st.textContent = '#lic173{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,7,17,.93);backdrop-filter:blur(6px);font-family:inherit}' +
+    '.lic173box{width:min(520px,100%);background:#0d1528;border:1px solid #2a3a5c;border-top:4px solid #14b8a6;border-radius:14px;padding:26px 26px 18px;text-align:center;color:#e8eef9;box-shadow:0 30px 80px rgba(0,0,0,.5)}' +
+    '.lic173logo{width:52px;height:52px;margin:0 auto 10px;border-radius:14px;background:linear-gradient(135deg,#14b8a6,#6366f1);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:28px;color:#fff;box-shadow:0 0 22px rgba(20,184,166,.5)}' +
+    '.lic173box h2{margin:6px 0 8px;font-size:20px;color:#fff}.lic173box p{color:#a8b5cc;margin:6px 0;line-height:1.55}' +
+    '.lic173big{margin:16px auto 4px;padding:12px 22px!important;font-size:15px!important}' +
+    '.lic173btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}' +
+    '.lic173ct{white-space:pre-wrap;text-align:left;margin:12px 0 0;padding:12px 14px;border-radius:10px;background:#0a1226;border:1px solid #2a3a5c;color:#e8eef9}' +
+    '.lic173who{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:6px;text-align:left}.lic173who img,.lic173who span{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#2b4c9b;display:inline-flex;align-items:center;justify-content:center;font-weight:700}.lic173who small{display:block;color:#8b9bb8}' +
+    '.lic173spin{width:28px;height:28px;margin:14px auto 0;border-radius:50%;border:3px solid rgba(20,184,166,.25);border-top-color:#14b8a6;animation:lic173r 1s linear infinite}@keyframes lic173r{to{transform:rotate(360deg)}}' +
+    '.lic173err{color:#fca5a5!important}.lic173foot{font-size:12px;margin-top:16px!important;color:#6b7a95!important}.lic173foot a{color:#5eead4}' +
+    '#lic173side{display:block;font-size:10.5px;color:#6b7a95;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}';
+  document.head.appendChild(st);
+})();
+if (DESKTOP) {
+  lic173Refresh(false);
+  // chưa được dùng: hỏi máy chủ 20 giây/lần (đang chờ đăng nhập trên web: 3 giây/lần); đang dùng: đọc trạng thái C# 2 phút/lần
+  (function lic173Loop() { const d = !lic173.allowed ? (lic173.waiting ? 3000 : 20000) : 120000; setTimeout(async () => { await lic173Refresh(!lic173.allowed && !lic173.waiting); lic173Loop(); }, d); })();
+}

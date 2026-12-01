@@ -168,6 +168,7 @@ internal static class App
 		Cdp.Log = Log;
 		new Thread((ThreadStart)delegate { try { Thread.Sleep(60000); Cleanup111(); } catch { } }) { IsBackground = true }.Start();
 		Cdp.StartSleeper158();   // bản 5.90 fix158: Chrome tài khoản ngủ khi rảnh   // bản 5.90 fix111
+		License173.Init(DataDir);   // bản 5.90 fix173: bản quyền
 		WindowGuard590.Start();   // bản 5.90 fix4: bấm Chrome của tool trên taskbar mà cửa sổ đang ngoài màn hình -> kéo về giữa màn hình
 		Telegram.Restart();
 		Thread thread = new Thread((ThreadStart)delegate
@@ -771,8 +772,21 @@ internal static class App
 						try { cdp.Wake158(); } catch { }
 					}
 				}
+				if (License173.Blocked(text2))   // bản 5.90 fix173: chưa được duyệt / hết hạn / bị khóa -> không chạy Facebook, AI, Telegram
+				{
+					Dictionary<string, object> b173 = Fail("Tool chưa được kích hoạt (chờ duyệt / hết hạn / bị khóa).");
+					b173["lic173"] = true;
+					SendJson(stream, b173);
+					return;
+				}
 				switch (text2)
 				{
+				case "/api/lic173":
+				{
+					dictionary.TryGetValue("X-Op", out var op173);
+					SendJson(stream, License173.Handle(op173, array5));
+					break;
+				}
 				case "/api/cloud166":   // bản 5.90 fix159: đăng nhập Google + đồng bộ (phiên DPAPI, tải ảnh bài lên / về)
 				{
 					dictionary.TryGetValue("X-Op", out var op166);

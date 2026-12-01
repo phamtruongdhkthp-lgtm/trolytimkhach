@@ -1,0 +1,15 @@
+﻿{
+  // Trợ lý Tìm Khách — máy chủ bản quyền: khách đăng nhập Google trong tool, chủ tool duyệt trên timkhach.phamtruong.pro.vn
+  // Tách riêng khỏi milkyway-sync (dữ liệu đồng bộ của chủ tool) — khách KHÔNG chạm được vào dữ liệu đó.
+  "name": "timkhach-khach",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "account_id": "deae8564bee6f4fa390f66da6a0216ca",
+  "workers_dev": false,
+  "routes": [{ "pattern": "timkhach.phamtruong.pro.vn", "custom_domain": true }],
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "timkhach-khach", "database_id": "22b3872a-1f15-4291-8ac3-122d2bcf1c69" }],
+  // OWNER_EMAIL đặt bằng "wrangler secret put OWNER_EMAIL" (không ghi vào mã nguồn)
+  "vars": { "GOOGLE_CLIENT_ID": "284321180347-f03s664e8ctveb7p5ggurnquju536ndt.apps.googleusercontent.com" },
+  "observability": { "enabled": true }
+}
