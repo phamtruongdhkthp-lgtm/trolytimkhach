@@ -1888,10 +1888,12 @@ async function load() {
     return;
   }
   const r = await api('/api/state/get');
-  if (!r.ok) { showBanner('Không đọc được dữ liệu: ' + r.error, 'save'); return; }
+  if (!r.ok) throw new Error('Không đọc được dữ liệu: ' + r.error);   // bản 5.90 fix174
   keyList = r.keys || []; legacyKey = !!r.legacyKey; dataDir = r.dataDir; keyTypes = r.keyTypes || {};
   if (r.warning) showBanner(r.warning, 'save');
-  if (r.state) { db = fromRaw(JSON.parse(r.state)); hasKey = keyFor(db.settings.aiProvider); await side158Load(); return; }   // bản 5.90 fix158
+  if (r.state) { db = fromRaw(JSON.parse(r.state)); window.__loaded174 = true; hasKey = keyFor(db.settings.aiProvider); await side158Load(); return; }   // bản 5.90 fix158
+  if (r.warning) throw new Error(r.warning);   // bản 5.90 fix174: có file dữ liệu mà đọc không được -> không chạy dữ liệu trống
+  window.__loaded174 = true;   // máy mới: chưa có dữ liệu
   // Lần đầu chạy bản này: chuyển dữ liệu của bản cũ (lưu trong trình duyệt) sang thư mục dữ liệu.
   let old = null;
   try { old = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { /* bỏ qua */ }
@@ -1946,6 +1948,7 @@ let saveTimer = null;
 async function saveNow() {
   clearTimeout(saveTimer); saveTimer = null;
   if (window.__noSave112) return false;   // bản 5.90 fix112: đang khôi phục bản sao lưu
+  if (!window.__loaded174) return false;   // bản 5.90 fix174: chưa đọc xong dữ liệu -> không lưu (tránh đè data.json bằng dữ liệu trống)
   saveLast144 = Date.now();
   try {
     await side158Save().catch(() => false);   // bản 5.90 fix158
@@ -1963,6 +1966,7 @@ function save() {
     return;
   }
   // bản 5.90 fix144: mỗi lần lưu gửi cả data.json (~10MB) -> gom lại, tối đa 1 lần / 2,5 giây (tắt tool vẫn lưu nốt ở pagehide)
+  if (!window.__loaded174) return;   // bản 5.90 fix174
   if (saveTimer) return;
   saveTimer = setTimeout(saveNow, Math.max(300, 2500 - (Date.now() - saveLast144)));
 }
@@ -2037,6 +2041,8 @@ async function cl166Push() {
   if (filesCh) save();
   if (dev) { const d = cl166CfgItem(), h = cl166Hash(JSON.stringify(d)), key = 'cfg|' + dev; present.add(key); if (st.seen[key] !== h) ch.push({ k: 'cfg', id: dev, d: { ...d, at: Date.now() }, h }); }
   for (const key of Object.keys(st.seen)) if (!present.has(key) && !key.startsWith('cfg|')) { const i = key.indexOf('|'); ch.push({ k: key.slice(0, i), id: key.slice(i + 1), d: null, h: null }); }
+  { const dk = {}, sk = {}; for (const x of ch) if (!x.d) dk[x.k] = (dk[x.k] || 0) + 1; for (const key of Object.keys(st.seen)) { const k = key.slice(0, key.indexOf('|')); sk[k] = (sk[k] || 0) + 1; }   // bản 5.90 fix174: máy này bỗng thiếu nhiều mục (đọc dữ liệu lỗi?) -> không gửi lệnh xóa
+    const bad = Object.keys(dk).filter(k => dk[k] > 30 && dk[k] > (sk[k] || 0) * 0.2); if (bad.length) { for (let i = ch.length - 1; i >= 0; i--) if (!ch[i].d && bad.includes(ch[i].k)) ch.splice(i, 1); cl166Warn174('Đồng bộ: máy này bỗng thiếu ' + bad.map(k => dk[k] + '/' + sk[k] + ' ' + (CL166_NAME174[k] || k)).join(', ') + ' so với lần đồng bộ trước — CHẶN gửi lệnh xóa lên máy chủ để bảo vệ dữ liệu. Nếu anh cố ý xóa nhiều thế, báo em.'); } }
   for (let i = 0; i < ch.length; i += 150) {
     const b = ch.slice(i, i + 150);
     await cl166Api('/api/sync/push', { items: b.map(x => ({ k: x.k, id: x.id, d: x.d })) });
@@ -2085,15 +2091,21 @@ async function cl166Apply(it) {
   st.seen[key] = cl166Hash(JSON.stringify(cl166Proj(it.k, x)));
   return true;
 }
+const CL166_NAME174 = { lead: 'khách', group: 'nhóm', post: 'bài', comp: 'đối thủ', ct: 'người đã liên hệ', cluster: 'cụm nhóm', prof: 'ngành' };
+function cl166Warn174(m) { addLog('dulieu', m, true); if (cl166.warned174 !== m) { cl166.warned174 = m; showBanner(m, 'severe'); } }   // bản 5.90 fix174
+function cl166Has174(it) { if (it.k === 'ct') return !!db.contacted && it.id in db.contacted; const a = CL166_ARR[it.k] ? CL166_ARR[it.k]() : null; return !!a && a.some(x => x && String(x.id) === it.id); }
 async function cl166Pull() {
   const st = await cl166LoadSt(), dev = cl166cfg().dev; let n = 0;
-  for (let guard = 0; guard < 500; guard++) {
+  const base174 = {}, del174 = {}; let stop174 = ''; for (const x of cl166Items()) base174[x.k] = (base174[x.k] || 0) + 1;
+  for (let guard = 0; guard < 500 && !stop174; guard++) {
     const r = await cl166Api('/api/sync/pull?since=' + (st.rev || 0) + '&limit=400');
     for (const it of r.items || []) {
+      if (it.k !== 'cfg' && (it.del || !it.d) && cl166Has174(it) && (del174[it.k] = (del174[it.k] || 0) + 1) > 30 && del174[it.k] > (base174[it.k] || 0) * 0.2) { stop174 = it.k; break; }   // bản 5.90 fix174
       if (it.k === 'cfg') { if (it.id !== dev && it.d) cl166.cfgs[it.id] = it.d; else if (it.del) delete cl166.cfgs[it.id]; continue; }
       if (it.by && it.by === dev && (it.k + '|' + it.id) in st.seen) continue;   // của chính máy này gửi lên
       if (await cl166Apply(it)) n++;
     }
+    if (stop174) { cl166Warn174('Đồng bộ: máy chủ yêu cầu xóa hơn ' + del174[stop174] + '/' + base174[stop174] + ' ' + (CL166_NAME174[stop174] || stop174) + ' trên máy này (quá 20%) — CHẶN lại, chưa xóa tiếp. Anh báo em kiểm tra.'); break; }
     st.rev = r.rev;
     if (r.more) cl166Pill('Đang tải về… (' + (st.rev || 0) + '/' + (r.head || '?') + ')'); else break;
   }
@@ -2116,7 +2128,7 @@ function cl166Rerender() {
   else if (POSTF.includes(t)) renderPostTab(t);
 }
 async function cl166Sync(why) {
-  if (!cl166.tok || LANE) return;
+  if (!cl166.tok || LANE || window.__loadBad174) return;
   if (cl166.busy) { cl166.again = true; return; }
   cl166.busy = true; cl166Pill('Đang đồng bộ…');
   let first = false;
@@ -2161,7 +2173,7 @@ function cl166Reply(who, text, btns) { const ws = cl166.ws; if (ws && ws.readySt
 function cl166Status() {
   const ws = cl166.ws; if (!ws || ws.readyState !== 1) return;
   let text = ''; try { text = statusText41(); } catch (e) { text = 'Tool đang mở.'; }
-  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix173', text, sync: cl166.last } })); } catch (e) {}
+  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix174', text, sync: cl166.last } })); } catch (e) {}
 }
 // ---- đăng nhập / đăng xuất ----
 async function cl166Login() {
@@ -2199,7 +2211,7 @@ async function cl166Logout(silent) {
 }
 function cl166Start() { cl166Pill(); cl166Sync('start'); cl166Ws(); clearInterval(cl166.statT); cl166.statT = setInterval(() => { cl166Status(); try { cl166.ws && cl166.ws.readyState === 1 && cl166.ws.send('ping'); } catch (e) {} }, 60000); clearInterval(cl166.syncT); cl166.syncT = setInterval(() => cl166Sync('timer'), 300000); }
 async function cloudBoot166() {
-  if (LANE || !DESKTOP) return;
+  if (LANE || !DESKTOP || window.__loadBad174 || !window.__loaded174) return;   // bản 5.90 fix174
   cl166Pill();
   const tg = await api('/api/cloud166', '', { 'X-Op': 'tok-get' }).catch(() => null);
   if (tg && tg.ok) { cl166.machine = tg.machine || ''; if (tg.tok) { cl166.tok = tg.tok; cl166Start(); } }
@@ -3750,7 +3762,7 @@ function logLineText(x) {
 }
 function allLogText() {
   const L = db.logs || [];
-  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix173)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
+  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix174)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
     '-----\n' + L.map(logLineText).join('\n');
 }
 function showLogTextFallback() {
@@ -3805,7 +3817,7 @@ $('logBody').addEventListener('click', async e => {
     const dk = cpd.dataset.logdaycopy, items = (db.logs || []).filter(x => new Date(x.t).toDateString() === dk);
     if (!items.length) { toast('Ngày này không còn dòng nào.'); return; }
     const d0 = new Date(items[0].t);
-    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix173)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
+    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix174)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
     if (await copy(txt)) toast('Đã sao chép nhật ký ngày ' + d0.toLocaleDateString('vi-VN') + ' (' + items.length + ' dòng).'); else toast('Chưa sao chép được, anh thử lại.');
     return;
   }
@@ -8310,7 +8322,9 @@ $('btnWipe').onclick = async () => {
 (async () => {
   // bản 4.4: luồng chạy của tài khoản phụ: dùng chung dữ liệu với cửa sổ chính, không tự nạp / lưu, không chạy Telegram / lịch đăng bài
   if (LANE) { if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r)); try { await laneBoot44(); } catch (e) { console.error(e); } return; }
-  try { await load(); } catch (e) { /* lỗi đã hiện trên thanh báo */ }
+  { let e174 = null;   // bản 5.90 fix174: đọc dữ liệu lỗi thì thử lại, vẫn lỗi thì KHÔNG lưu đè, KHÔNG đồng bộ
+    for (let i = 0; i < 6; i++) { try { await load(); e174 = null; break; } catch (e) { e174 = e; console.error(e); await new Promise(r => setTimeout(r, 1500 + i * 1000)); } }
+    if (e174 && DESKTOP) { window.__noSave112 = true; window.__loadBad174 = true; setTimeout(() => showBanner('Không đọc được dữ liệu cũ (' + (e174.message || e174) + '). Tool tạm KHÔNG lưu và KHÔNG đồng bộ để khỏi ghi đè dữ liệu — anh đóng tool rồi mở lại; vẫn lỗi thì báo em.', 'severe'), 500); } }
   setTimeout(() => { cloudBoot166().catch(e => console.error(e)); }, 4000);   // bản 5.90 fix159: đồng bộ (chỉ cửa sổ chính)
   try { migrateProfiles(db); } catch (e) { /* máy mới cài: tạo hồ sơ đầu tiên + hồ sơ đang xem */ }
   try { purgeSelfCompetitors(); for (const l of db.leads || []) delete l.sendQueued; migrateContacted44(); seedContacted42(); } catch (e) { /* bỏ qua */ }
@@ -8409,7 +8423,7 @@ $('btnWipe').onclick = async () => {
       let nOff88 = 0;
       const ids116 = []; for (const id of Object.keys(postCfgs72())) { const c = postCfgs72()[id]; if (c && c.on) { c.on = false; nOff88++; ids116.push(id); } }
       try { db.settings.off116 = { at: Date.now(), ids: ids116 }; } catch (e) { /* bản 5.90 fix116 */ }
-      if (nOff88 || saveTimer) fetch('/api/state/save', { method: 'POST', keepalive: true, headers: { 'X-TLK-Token': window.__TLK_TOKEN, 'Content-Type': 'application/json' }, body: dbJson158() });
+      if ((nOff88 || saveTimer) && !window.__noSave112 && window.__loaded174) fetch('/api/state/save', { method: 'POST', keepalive: true, headers: { 'X-TLK-Token': window.__TLK_TOKEN, 'Content-Type': 'application/json' }, body: dbJson158() });
     });
   }
 })();
@@ -11506,6 +11520,7 @@ const TOOL_GUIDE42 = 'CÁCH TOOL HOẠT ĐỘNG (chỉ anh đúng tên mục, KH
   '- (bản fix171) Up bài: ô Tối đa của mỗi khung giờ = số lần MỖI tài khoản up bài đó trong khung, tính gộp mọi nhóm (chia đều, nhóm ít up đi trước); bài tick 2 tài khoản thì gấp đôi. 15 phút giãn cách tính riêng từng lượt đăng (bài trong 1 nhóm), các nhóm khác của bài không phải chờ.\n' +
   '- (bản fix172) Tiện ích Nuôi tài khoản: khung cài đặt gọn — 4 thẻ việc (Lướt bảng tin, Xem Reels, Xem video, Nhận kết bạn) có công tắc bật/tắt + 1 ô số; Mức nhanh Nhẹ/Vừa/Mạnh; Tự chạy mỗi … phút; tỉ lệ like và thời gian xem ở Nâng cao. Lệnh tien_ich (viec nuoi) vẫn đặt được các số này.\n' +
   '- (bản fix173) Bản quyền: tool cần đăng nhập Gmail (nút Đăng nhập bằng Google trên màn khóa) và được người bán duyệt trên timkhach.phamtruong.pro.vn mới chạy; hết hạn / bị khóa thì tool khóa lại, dữ liệu giữ nguyên; mất mạng chạy tiếp tối đa 3 ngày. Xem ở Cài đặt › Bản quyền, lệnh ban_quyen.\n' +
+  '- (bản fix174) Bảo vệ dữ liệu: mở tool mà đọc dữ liệu lỗi thì tool thử lại, vẫn lỗi thì không lưu đè và không đồng bộ (báo đỏ); đồng bộ chặn lệnh xóa hàng loạt (quá 30 mục và 20% dữ liệu) cả chiều gửi lẫn nhận; file dữ liệu bỗng nhỏ đi nhiều thì bản cũ được chép vào backups/truoc-khi-nho.\n' +
   '- (bản fix162) Nhắn tin khách: khi Facebook báo "đạt giới hạn số tin nhắn đang chờ" (nhắn người chưa kết bạn quá nhiều trong 24 giờ), tool tự cho tài khoản đó nghỉ nhắn tin 24 giờ (bình luận vẫn chạy, khách giữ lại để nhắn sau) và báo anh; bật lại sớm bằng lệnh nhan_tin_tai_khoan bat=true.\n' +
   '- Mã PIN Messenger (mục "Tài khoản" > Mã PIN Messenger): anh lưu mã PIN của từng tài khoản 1 lần, mã hoá trên máy; khi gửi tin mà Messenger hỏi PIN thì tool tự nhập 1 lần, sai thì dừng và báo anh, không thử lại. Mã PIN KHÔNG bao giờ nhận qua tin nhắn.\n' +
   '- Anh điều khiển tool bằng tin nhắn Telegram, nói chuyện tự nhiên với trợ lý như với người (không có lệnh nào phải nhớ). Việc an toàn trợ lý làm luôn; việc lộ ra Facebook / đụng khách thì trợ lý hỏi anh 1 câu trước.\n';

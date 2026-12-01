@@ -2497,6 +2497,20 @@ internal static class App
 						File.Delete(StateFile);
 					}
 				}
+				try   // bản 5.90 fix174: file mới nhỏ hơn 30% file cũ (đọc lỗi -> dữ liệu trống?) -> giữ bản cũ trong backups\truoc-khi-nho (10 bản)
+				{
+					FileInfo fi174 = new FileInfo(StateFile);
+					int nb174 = Encoding.UTF8.GetByteCount(text);
+					if (fi174.Exists && fi174.Length > 300000 && nb174 < fi174.Length * 0.3)
+					{
+						string bd174 = Path.Combine(DataDir, "backups", "truoc-khi-nho"); Directory.CreateDirectory(bd174);
+						File.Copy(StateFile, Path.Combine(bd174, "data-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".json"), true);
+						Log("Dữ liệu sắp lưu nhỏ hơn nhiều so với data.json cũ (" + nb174 + " / " + fi174.Length + ") — đã chép bản cũ vào " + bd174);
+						List<string> o174 = new List<string>(Directory.GetFiles(bd174)); o174.Sort();
+						for (int i174 = 0; i174 < o174.Count - 10; i174++) { try { File.Delete(o174[i174]); } catch { } }
+					}
+				}
+				catch (Exception e174) { Log("Không chép được bản cũ trước khi lưu: " + e174.Message); }
 				string text2 = StateFile + ".tmp";
 				File.WriteAllText(text2, text, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
 				if (File.Exists(StateFile))
