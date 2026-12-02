@@ -2173,7 +2173,7 @@ function cl166Reply(who, text, btns) { const ws = cl166.ws; if (ws && ws.readySt
 function cl166Status() {
   const ws = cl166.ws; if (!ws || ws.readyState !== 1) return;
   let text = ''; try { text = statusText41(); } catch (e) { text = 'Tool đang mở.'; }
-  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix175', text, sync: cl166.last } })); } catch (e) {}
+  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix176', text, sync: cl166.last } })); } catch (e) {}
 }
 // ---- đăng nhập / đăng xuất ----
 async function cl166Login() {
@@ -3602,6 +3602,7 @@ setInterval(() => { try { comp103Compact(); } catch (e) {} }, 6 * 3600e3);
 function postFam103(post) { const root = (post && (post.dupOf103 || post.id)) || ''; return new Set(posts41().filter(p => (p.dupOf103 || p.id) === root).map(p => p.id)); }
 function dupClash103(post, run) {
   const t = run && run.target; if (!t || t.type !== 'group') return false;
+  return false;   // bản 5.90 fix176: anh chốt các bản sao là bài riêng, được đăng chung nhóm
   const fam = postFam103(post); if (fam.size < 2) return false;
   const day = new Date().toDateString();
   return postRuns72().some(x => x !== run && x.postId !== run.postId && fam.has(x.postId) && x.target && x.target.id === t.id && (x.status === 'done' || x.status === 'running') && new Date(x.doneAt || x.at || Date.now()).toDateString() === day);
@@ -3762,7 +3763,7 @@ function logLineText(x) {
 }
 function allLogText() {
   const L = db.logs || [];
-  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix175)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
+  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix176)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
     '-----\n' + L.map(logLineText).join('\n');
 }
 function showLogTextFallback() {
@@ -3817,7 +3818,7 @@ $('logBody').addEventListener('click', async e => {
     const dk = cpd.dataset.logdaycopy, items = (db.logs || []).filter(x => new Date(x.t).toDateString() === dk);
     if (!items.length) { toast('Ngày này không còn dòng nào.'); return; }
     const d0 = new Date(items[0].t);
-    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix175)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
+    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix176)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
     if (await copy(txt)) toast('Đã sao chép nhật ký ngày ' + d0.toLocaleDateString('vi-VN') + ' (' + items.length + ' dòng).'); else toast('Chưa sao chép được, anh thử lại.');
     return;
   }
@@ -9630,7 +9631,7 @@ async function tick72() {
 // ===================== Bản 5.90 fix136 (anh 14/11 12:17): BÀI BẬT THÌ ĐĂNG ĐỦ SỐ BÀI MỖI NGÀY =====================
 // Trước: bật bài chỉ xếp lại lượt sót từ hôm trước (sáng 14/11 bài Lê Hạnh cài 20–60/ngày chỉ đăng 10 rồi đứng, thẻ vẫn "Đang chạy", không thanh tiến trình);
 // không có chỗ nào tự xếp mẻ mới khi sang ngày. Nay: số bài hôm nay N (rút 1 lần / ngày / tài khoản) - đã đăng / đang chờ hôm nay = số lượt xếp thêm;
-// bật bài, lưu cài đặt, và mỗi 5 phút (bài đang bật mà hết lượt chờ, còn khung giờ) đều xếp thêm; nhóm bản sao cùng bài đã / sẽ đăng hôm nay thì không xếp.
+// bật bài, lưu cài đặt, và mỗi 5 phút (bài đang bật mà hết lượt chờ, còn khung giờ) đều xếp thêm. (fix176: bản sao cùng bài gốc được đăng chung nhóm như bài riêng)
 const day0_136 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
 function dayN136(pc) {
   const today = new Date().toDateString();
@@ -9653,7 +9654,8 @@ function topUp136(pc, startAt) {
   if (!need) return 0;
   const post = posts41().find(p => p.id === pc.postId), fam = post && typeof postFam103 === 'function' ? postFam103(post) : new Set();
   const live = x => x.target && (x.status === 'pending' || x.status === 'running' || (x.status === 'done' && today(x)));
-  const famToday = new Set(postRuns72().filter(x => x.postId !== pc.postId && fam.has(x.postId) && live(x)).map(x => x.target.id));
+  const famToday = new Set();   // bản 5.90 fix176: bỏ né nhóm của bản sao (trước: postRuns72 bản sao cùng bài gốc đã / sẽ đăng hôm nay)
+  void fam;
   const selfToday = new Set(mine.filter(live).map(x => x.target.id));
   const T = pc.targets.filter(t => !(t && (t.type === 'group' || /\/groups\//.test(t.url || '')) && famToday.has(t.id)));
   if (!T.length) return 0;
@@ -10431,7 +10433,7 @@ async function runUp73(post, run, st, cfg, win88) {
     if (win88) { st.winCounts73 = st.winCounts73 || {}; st.winCounts73[win88.id] = (st.winCounts73[win88.id] || 0) + 1; }
     db.upLastPost73 = db.upLastPost73 || {}; db.upLastPost73[post.id] = Date.now(); { const fb25 = upPostIdFromLink590(st.link); if (fb25) upFbLast590()[fb25] = Date.now(); } save();   // bản 5.90 fix25: đồng hồ giãn cách chung theo mã bài Facebook cho cả 2 chế độ Up
     if (win88) upCntAdd171(post.id, run.acct || 'main', win88.id);   // bản 5.90 fix171
-    addLog('daybai', '✓ Đã up bài "' + postTitle72(post) + '" ở ' + (run.target.name || '') + ': "' + text + '" (' + (win88 ? ('tài khoản này ' + upCnt171(post.id, run.acct || 'main', win88.id) + '/' + upWinMax73(win88) + ' lần khung ' + win88.from + '–' + win88.to) : (st.dayCount + '')) + ' hôm nay)');
+    addLog('daybai', '✓ Đã up bài "' + postTitle72(post) + '" ở ' + (run.target.name || '') + ': "' + text + '" (' + (win88 ? ('tài khoản này ' + (upWinDb171().c[upCntK171(post.id, run.acct || 'main', win88.id)] || 0) + '/' + upWinMax73(win88) + ' lần khung ' + win88.from + '–' + win88.to) : (st.dayCount + '')) + ' hôm nay)');
     const del = await upDeleteOld73(acct, tab, Object.assign({}, st, { upTexts: [...new Set((st.upTexts || []).concat(upTextsByFb590(upPostIdFromLink590(st.link))))] }), text);   // bản 5.90 fix25: dọn cả câu up cũ của chế độ Up còn lại trên cùng bài
     if (del.deleted) { st.deletedCount = (st.deletedCount || 0) + del.deleted; save(); addLog('daybai', 'Đã dọn ' + del.deleted + ' bình luận up cũ của mình ở ' + (run.target.name || '') + '.'); }
     if (del.unknown) { st.deleteUnknown = (st.deleteUnknown || 0) + del.unknown; save(); addLog('daybai', 'Chưa dọn được ' + del.unknown + ' bình luận up cũ ở ' + (run.target.name || '') + ' (kẹt ở bước: ' + ([...new Set(del.steps || [])].join(', ') || 'không rõ') + ') — anh kiểm tra tay, lần up sau thử lại. Bài đã lên top nhờ bình luận mới.' + (del.diag ? ' Đã lưu mẫu trang: ' + del.diag : '')); }
@@ -11524,6 +11526,7 @@ const TOOL_GUIDE42 = 'CÁCH TOOL HOẠT ĐỘNG (chỉ anh đúng tên mục, KH
   '- (bản fix171) Up bài: ô Tối đa của mỗi khung giờ = số lần MỖI tài khoản up bài đó trong khung, tính gộp mọi nhóm (chia đều, nhóm ít up đi trước); bài tick 2 tài khoản thì gấp đôi. 15 phút giãn cách tính riêng từng lượt đăng (bài trong 1 nhóm), các nhóm khác của bài không phải chờ.\n' +
   '- (bản fix172) Tiện ích Nuôi tài khoản: khung cài đặt gọn — 4 thẻ việc (Lướt bảng tin, Xem Reels, Xem video, Nhận kết bạn) có công tắc bật/tắt + 1 ô số; Mức nhanh Nhẹ/Vừa/Mạnh; Tự chạy mỗi … phút; tỉ lệ like và thời gian xem ở Nâng cao. Lệnh tien_ich (viec nuoi) vẫn đặt được các số này.\n' +
   '- (bản fix173) Bản quyền: tool cần đăng nhập Gmail (nút Đăng nhập bằng Google trên màn khóa) và được người bán duyệt trên timkhach.phamtruong.pro.vn mới chạy; hết hạn / bị khóa thì tool khóa lại, dữ liệu giữ nguyên; mất mạng chạy tiếp tối đa 3 ngày. Xem ở Cài đặt › Bản quyền, lệnh ban_quyen.\n' +
+  '- (bản fix176) Đăng bài: các bản sao của cùng 1 bài (nhân bản trong Kho) giờ là bài riêng, được đăng chung nhóm, mỗi bản tự xếp đủ số bài/ngày của mình (trước đây bản xếp sau phải nhường nhóm nên có thể 0 lượt). Nhật ký Up ghi đúng số lần đã up trong khung.\n' +
   '- (bản fix175) Up bài: bài vừa đăng vào nhóm chờ 60 phút (chỉnh ở trang Up và Đăng lại hoặc lệnh cho_up_bai_moi) mới up lần đầu; lượt chờ lâu nhất kể từ lần up gần nhất được up trước, bài mới đăng không chen lên đầu nữa.\n' +
   '- (bản fix174) Bảo vệ dữ liệu: mở tool mà đọc dữ liệu lỗi thì tool thử lại, vẫn lỗi thì không lưu đè và không đồng bộ (báo đỏ); đồng bộ chặn lệnh xóa hàng loạt (quá 30 mục và 20% dữ liệu) cả chiều gửi lẫn nhận; file dữ liệu bỗng nhỏ đi nhiều thì bản cũ được chép vào backups/truoc-khi-nho.\n' +
   '- (bản fix162) Nhắn tin khách: khi Facebook báo "đạt giới hạn số tin nhắn đang chờ" (nhắn người chưa kết bạn quá nhiều trong 24 giờ), tool tự cho tài khoản đó nghỉ nhắn tin 24 giờ (bình luận vẫn chạy, khách giữ lại để nhắn sau) và báo anh; bật lại sớm bằng lệnh nhan_tin_tai_khoan bat=true.\n' +
