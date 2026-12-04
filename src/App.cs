@@ -1087,6 +1087,24 @@ internal static class App
 					}
 					break;
 				}
+				case "/api/archids178":   // bản 5.90 fix178: id khách đã chuyển sang file lưu trữ
+				{
+					try
+					{
+						HashSet<string> ids178 = new HashSet<string>();
+						string d178 = Path.Combine(DataDir, "archive");
+						if (Directory.Exists(d178)) foreach (string f178 in Directory.GetFiles(d178, "leads-x*.jsonl")) foreach (string ln178 in File.ReadLines(f178, Encoding.UTF8))
+						{
+							if (ln178.Length < 2) continue;
+							try { Dictionary<string, object> o178 = json.DeserializeObject(ln178) as Dictionary<string, object>; if (o178 != null && o178.ContainsKey("id") && o178["id"] != null) ids178.Add(Convert.ToString(o178["id"], System.Globalization.CultureInfo.InvariantCulture)); } catch { }
+						}
+						Dictionary<string, object> r178 = Ok();
+						r178["ids"] = new List<string>(ids178).ToArray();
+						SendJson(stream, r178);
+					}
+					catch (Exception ex178) { SendJson(stream, Fail("Không đọc được file lưu trữ: " + ex178.Message)); }
+					break;
+				}
 				case "/api/arch111":   // bản 5.90 fix111: lưu trữ người hạng X cũ (mỗi dòng 1 JSON), file theo tháng trong thư mục archive
 				{
 					try

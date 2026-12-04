@@ -1,6 +1,6 @@
 # Trợ Lý Tìm Khách — mã nguồn
 
-Bản hiện tại: **5.90 fix177**
+Bản hiện tại: **5.90 fix178**
 
 - `src/` — mã nguồn ứng dụng (C# .NET Framework + `app.html` giao diện).
 - `tools/` — script vá theo từng bản (`patchN.js`), kiểm tra (`check76ids.js`, `chkpagejs.js`) và build (`build.ps1`).
