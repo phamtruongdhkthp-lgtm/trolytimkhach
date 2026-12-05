@@ -2180,7 +2180,7 @@ function cl166Reply(who, text, btns) { const ws = cl166.ws; if (ws && ws.readySt
 function cl166Status() {
   const ws = cl166.ws; if (!ws || ws.readyState !== 1) return;
   let text = ''; try { text = statusText41(); } catch (e) { text = 'Tool đang mở.'; }
-  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix178', text, sync: cl166.last } })); } catch (e) {}
+  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix179', text, sync: cl166.last } })); } catch (e) {}
 }
 // ---- đăng nhập / đăng xuất ----
 async function cl166Login() {
@@ -3770,7 +3770,7 @@ function logLineText(x) {
 }
 function allLogText() {
   const L = db.logs || [];
-  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix178)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
+  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix179)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
     '-----\n' + L.map(logLineText).join('\n');
 }
 function showLogTextFallback() {
@@ -3825,7 +3825,7 @@ $('logBody').addEventListener('click', async e => {
     const dk = cpd.dataset.logdaycopy, items = (db.logs || []).filter(x => new Date(x.t).toDateString() === dk);
     if (!items.length) { toast('Ngày này không còn dòng nào.'); return; }
     const d0 = new Date(items[0].t);
-    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix178)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
+    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix179)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
     if (await copy(txt)) toast('Đã sao chép nhật ký ngày ' + d0.toLocaleDateString('vi-VN') + ' (' + items.length + ' dòng).'); else toast('Chưa sao chép được, anh thử lại.');
     return;
   }
@@ -6766,11 +6766,17 @@ const sendQueueAll = () => db.leads.filter(l => willSend(l) && (l.postUrl || gro
 // bản 4.4: tin của khách nào do tài khoản tìm ra khách đó gửi (tài khoản đã xóa thì tài khoản quét gửi)
 const leadAcc = l => { const a = l && l.acc; return a && a !== 'main' && (db.accounts || []).some(x => x.id === a) ? a : 'main'; };
 const sendQueue = () => sendQueueAll().filter(l => leadAcc(l) === ACC);
+// bản 5.90 fix179: thanh gửi theo ngành đang xem
+const sendPf179 = () => (db.viewProfile && db.viewProfile !== 'all') ? db.viewProfile : 'all';
+const inPf179 = (l, p) => !p || p === 'all' || (l.prof || '') === p || !!(l.profs && l.profs[p]);
 function renderSendBar() {
-  const q = LANE ? sendQueue() : sendQueueAll(), unseen = db.leads.filter(l => autoTick(l) && !l.seenAt).length;
-  const nTpl = db.leads.filter(l => l.status === 'approved' && isTpl45(l) && (!LANE || leadAcc(l) === ACC)).length;
+  const p179 = sendPf179(), qAll179 = LANE ? sendQueue() : sendQueueAll(), q = qAll179.filter(l => inPf179(l, p179)), unseen = db.leads.filter(l => autoTick(l) && !l.seenAt && inPf179(l, p179)).length;   // bản 5.90 fix179
+  const nTpl = db.leads.filter(l => l.status === 'approved' && isTpl45(l) && (!LANE || leadAcc(l) === ACC) && inPf179(l, p179)).length;
+  const oth179 = {}; for (const l of qAll179) if (!inPf179(l, p179)) { const n = pfShort(profOf(l)); oth179[n] = (oth179[n] || 0) + 1; }
+  const othN179 = Object.values(oth179).reduce((a, b) => a + b, 0);
   $('sendCount').textContent = q.length + ' tin đã duyệt' + (q.length ? ', chờ gửi' : '') + (unseen ? ' · ' + unseen + ' tin tích sẵn chưa xem (mở ra xem hoặc dùng Duyệt nhanh)' : '') +
-    (nTpl ? ' · ' + nTpl + ' tin đã duyệt nhưng còn là câu mẫu: chờ AI viết lại (hoặc anh sửa câu) mới gửi' : '');
+    (nTpl ? ' · ' + nTpl + ' tin đã duyệt nhưng còn là câu mẫu: chờ AI viết lại (hoặc anh sửa câu) mới gửi' : '') +
+    (othN179 ? ' · ngành khác còn ' + othN179 + ' tin chờ gửi (' + Object.keys(oth179).map(k => k + ' ' + oth179[k]).join(', ') + ')' : '');   // bản 5.90 fix179
   $('btnSend').disabled = !q.length || (sending && q.every(l => leadAcc(l) === ACC)); $('btnSend').textContent = q.length ? 'Gửi ' + q.length + ' tin đã duyệt' : 'Gửi các tin đã duyệt';
   $('btnSendStop').hidden = !sending;
   // Bản 5.56 (anh chốt 2026-10-26): giãn cách mặc định 15 -> 7 phút/khách. Máy anh đang lưu 15
@@ -7075,25 +7081,25 @@ async function replyOnOpenPage(l, opts, focused) {
 
 $('btnSend').onclick = async () => {
   if (!DESKTOP) { toast('Chỉ dùng được trong bản TroLyTimKhach.exe.'); return; }
-  const all = LANE ? sendQueue() : sendQueueAll(); if (!all.length) return;
+  const p179 = sendPf179(), all = (LANE ? sendQueue() : sendQueueAll()).filter(l => inPf179(l, p179)); if (!all.length) return;   // bản 5.90 fix179
   const by = {}; for (const l of all) (by[leadAcc(l)] = by[leadAcc(l)] || []).push(l);
   const accs = Object.keys(by), gap = numIn('sendGap', 7, 1, 240);
-  if (!await ask('Gửi ' + all.length + ' phản hồi đã duyệt, mỗi khách cách nhau ' + gap + ' phút?\n\n' + (accs.length > 1
+  if (!await ask('Gửi ' + all.length + ' phản hồi đã duyệt ' + (p179 === 'all' ? 'của tất cả các ngành' : 'của ngành "' + pfShort(pfById(p179)) + '"') + ', mỗi khách cách nhau ' + gap + ' phút?\n\n' + (accs.length > 1
     ? 'Mỗi tài khoản gửi cho khách do chính nó tìm ra, các tài khoản chạy cùng lúc: ' + accs.map(a => accName(a) + ' ' + by[a].length + ' tin').join(', ') + '.'
     : 'Tool đăng dưới đúng bình luận của từng khách bằng tài khoản Facebook ' + accName(accs[0]) + '.') +
     (dmWith45() ? '\n\nĐang bật "Gửi kèm tin nhắn riêng": bình luận xong tool nhắn tin luôn cho chủ bài (mỗi người 1 tin, người ẩn danh thì không nhắn được).' : ''), { ok: 'Gửi' })) return;
   for (const a of accs) {
-    if (a === ACC) sendApprovedRun();
-    else laneWin44(a).then(w => w.sendApprovedRun()).catch(e => toast(e.message));
+    if (a === ACC) sendApprovedRun(p179);
+    else laneWin44(a).then(w => w.sendApprovedRun(p179)).catch(e => toast(e.message));
   }
 };
 // Gửi các tin đã duyệt của tài khoản này (bản 4.4: mỗi tài khoản gửi ở luồng riêng, cùng lúc)
-async function sendApprovedRun() {
+async function sendApprovedRun(pf179) {   // bản 5.90 fix179: pf179 = ngành (bỏ trống = mọi ngành)
   if (LANE) laneSync44();
   if (scanning) { toast('Đang quét nhóm. Chờ quét xong rồi gửi.'); return; }
   if (sending) { toast('Đang gửi tin. Chờ gửi xong rồi bấm lại.'); return; }
   if (postBlocks44()) { toast('Tài khoản này đang đăng bài, chờ đăng xong rồi gửi.'); return; }
-  const q = sendQueue(); if (!q.length) return;
+  const q = sendQueue().filter(l => inPf179(l, pf179)); if (!q.length) return;
   const gap = numIn('sendGap', 7, 1, 240);
   sending = true; sendStop = false; beginStoppable(); renderSendBar();
   $('gProg').hidden = false; $('gProg').classList.remove('done'); $('gpStop').disabled = false; document.body.classList.add('scanning'); setProg(0);
@@ -11545,6 +11551,7 @@ const TOOL_GUIDE42 = 'CÁCH TOOL HOẠT ĐỘNG (chỉ anh đúng tên mục, KH
   '- (bản fix171) Up bài: ô Tối đa của mỗi khung giờ = số lần MỖI tài khoản up bài đó trong khung, tính gộp mọi nhóm (chia đều, nhóm ít up đi trước); bài tick 2 tài khoản thì gấp đôi. 15 phút giãn cách tính riêng từng lượt đăng (bài trong 1 nhóm), các nhóm khác của bài không phải chờ.\n' +
   '- (bản fix172) Tiện ích Nuôi tài khoản: khung cài đặt gọn — 4 thẻ việc (Lướt bảng tin, Xem Reels, Xem video, Nhận kết bạn) có công tắc bật/tắt + 1 ô số; Mức nhanh Nhẹ/Vừa/Mạnh; Tự chạy mỗi … phút; tỉ lệ like và thời gian xem ở Nâng cao. Lệnh tien_ich (viec nuoi) vẫn đặt được các số này.\n' +
   '- (bản fix173) Bản quyền: tool cần đăng nhập Gmail (nút Đăng nhập bằng Google trên màn khóa) và được người bán duyệt trên timkhach.phamtruong.pro.vn mới chạy; hết hạn / bị khóa thì tool khóa lại, dữ liệu giữ nguyên; mất mạng chạy tiếp tối đa 3 ngày. Xem ở Cài đặt › Bản quyền, lệnh ban_quyen.\n' +
+  '- (bản fix179) Quét khách: nút "Gửi N tin đã duyệt" chỉ tính và chỉ gửi khách của ngành đang chọn (chọn "Tất cả hồ sơ" thì gửi hết); dòng nhỏ báo ngành khác còn bao nhiêu tin chờ.\n' +
   '- (bản fix178) Hết banner đỏ "Đồng bộ: máy này bỗng thiếu … khách" báo nhầm: khách hạng X cũ được chuyển sang file lưu trữ không còn bị tính là thiếu.\n' +
   '- (bản fix177) Up bài bằng câu cố định (vd "Căn này còn nhé…"): tool xóa câu up cũ của mình trước rồi mới bình luận lại, mỗi bài chỉ còn 1 câu và vẫn lên top (trước đây câu cũ trùng câu mới nên không dọn, các kỳ sau bị bỏ qua).\n' +
   '- (bản fix176) Đăng bài: các bản sao của cùng 1 bài (nhân bản trong Kho) giờ là bài riêng, được đăng chung nhóm, mỗi bản tự xếp đủ số bài/ngày của mình (trước đây bản xếp sau phải nhường nhóm nên có thể 0 lượt). Nhật ký Up ghi đúng số lần đã up trong khung.\n' +
