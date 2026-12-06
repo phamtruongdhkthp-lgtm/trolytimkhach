@@ -2180,7 +2180,7 @@ function cl166Reply(who, text, btns) { const ws = cl166.ws; if (ws && ws.readySt
 function cl166Status() {
   const ws = cl166.ws; if (!ws || ws.readyState !== 1) return;
   let text = ''; try { text = statusText41(); } catch (e) { text = 'Tool đang mở.'; }
-  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix180', text, sync: cl166.last } })); } catch (e) {}
+  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix181', text, sync: cl166.last } })); } catch (e) {}
 }
 // ---- đăng nhập / đăng xuất ----
 async function cl166Login() {
@@ -3770,7 +3770,7 @@ function logLineText(x) {
 }
 function allLogText() {
   const L = db.logs || [];
-  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix180)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
+  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix181)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
     '-----\n' + L.map(logLineText).join('\n');
 }
 function showLogTextFallback() {
@@ -3825,7 +3825,7 @@ $('logBody').addEventListener('click', async e => {
     const dk = cpd.dataset.logdaycopy, items = (db.logs || []).filter(x => new Date(x.t).toDateString() === dk);
     if (!items.length) { toast('Ngày này không còn dòng nào.'); return; }
     const d0 = new Date(items[0].t);
-    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix180)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
+    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix181)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
     if (await copy(txt)) toast('Đã sao chép nhật ký ngày ' + d0.toLocaleDateString('vi-VN') + ' (' + items.length + ' dòng).'); else toast('Chưa sao chép được, anh thử lại.');
     return;
   }
@@ -6415,9 +6415,9 @@ async function runScan(groups, opt) {
     for (const r of db.readLog || []) if (r.status && r.status !== 'done' && myRids590.has(r.id)) { r.verdict = scanStop ? (r.status === 'seen' ? 'Chưa đọc (đã dừng quét)' : 'Đã dừng giữa chừng') : 'Chưa đọc xong (vượt số bài tối đa mỗi nhóm)'; r.status = 'done'; }
     save(); if (currentTab === 'nhom') renderReadLog();
     setScanUI(false); updateGroupStatus();
-    const scanned = (db.readLog || []).filter(r => myRids590.has(r.id) && (r.lastScanAt && r.lastScanAt >= scanStartAt || r.t >= scanStartAt)), withLink = scanned.filter(r => r.url).length, miss57 = scanned.filter(needLink57).length;
+    const scanned = (db.readLog || []).filter(r => myRids590.has(r.id) && (r.lastScanAt && r.lastScanAt >= scanStartAt || r.t >= scanStartAt)), withLink = scanned.filter(r => r.url).length, miss57 = scanned.filter(needLink181).length, skip181 = scanned.filter(skipLink181).length;   // bản 5.90 fix181
     const summary = (scanStop || stopReason ? 'Đã dừng. ' : 'Quét xong. ') + done + ' nhóm, ' + totalPosts + ' bài, ' + totalGood + ' khách tiềm năng mới' +
-      (scanned.length ? ' · ' + withLink + ' bài có link, ' + miss57 + ' bài cần link chưa có' : '') + '.';
+      (scanned.length ? ' · ' + withLink + ' bài có link' + (miss57 ? ', ' + miss57 + ' bài liên quan còn thiếu link (lượt sau tự lấy lại)' : ', bài liên quan đều đã có link') + (skip181 ? ', ' + skip181 + ' bài không thuộc ngành không cần link' : '') : '') + '.';
     scanMsg('<b>' + summary + '</b>' + (totalGood ? ' Xem khách ở "Kết quả đọc" bên dưới.' : ''));
     addLog('nhom', summary);
     if (typeof tgNotify === 'function') tgNotify('scan', '✅ ' + summary);
@@ -6609,7 +6609,7 @@ function renderReadLog() {
   };
   const rows = L.map(r => ({ r, g: counts(r) }));
   const tot = (x, k) => Object.values(x.g).reduce((a, g) => a + g[k].length, 0);
-  const items = rows.filter(x => f === 'all' || (f === 'khach' && tot(x, 'khach')) || (f === 'doithu' && tot(x, 'doithu')) || (f === 'khong' && !tot(x, 'khach') && !tot(x, 'doithu')) || (f === 'nolink' && needLink57(x.r)));   /* bản 5.90 fix57: không lẫn bài cũ bỏ qua */
+  const items = rows.filter(x => f === 'all' || (f === 'khach' && tot(x, 'khach')) || (f === 'doithu' && tot(x, 'doithu')) || (f === 'khong' && !tot(x, 'khach') && !tot(x, 'doithu')) || (f === 'nolink' && needLink181(x.r)));   /* bản 5.90 fix57: không lẫn bài cũ bỏ qua */
   $('readInfo').textContent = '(' + L.length + ' bài đã đọc' + (db.viewProfile !== 'all' ? ' · hồ sơ "' + pfShort(pfView()) + '"' : ' · tất cả hồ sơ') + (f !== 'all' ? ', đang lọc ' + items.length : '') + ')';
   const multi = profiles().length > 1;
   $('readList').innerHTML = items.length ? items.slice(0, 150).map(({ r, g }) => {
@@ -6677,16 +6677,27 @@ $('btnExportLinks').onclick = () => {
   if (!L.length) { toast('Chưa có bài nào.'); return; }
   const lines = L.map((r, i) => (i + 1) + '. ' + (r.url || '[CHƯA CÓ LINK] nhóm: ' + (groupUrlOf(r.group) || r.group || '?')) + ' · ' + (r.author || '?') + ' · ' + (r.group || '') + ' · ' + (r.verdict || '').replace(/\s+/g, ' '));
   const nL = L.filter(r => r.url).length;
-  downloadTxt('ket-qua-quet-link-' + new Date().toISOString().slice(0, 10) + '.txt', 'Kết quả đọc · ' + L.length + ' bài · ' + nL + ' bài có link · ' + L.filter(needLink57).length + ' bài cần link chưa có · ' + L.filter(r => !r.url && oldSkip57(r)).length + ' bài cũ bỏ qua (không cần link)\r\n\r\n' + lines.join('\r\n') + '\r\n');
+  downloadTxt('ket-qua-quet-link-' + new Date().toISOString().slice(0, 10) + '.txt', 'Kết quả đọc · ' + L.length + ' bài · ' + nL + ' bài có link · ' + L.filter(needLink181).length + ' bài liên quan còn thiếu link · ' + L.filter(skipLink181).length + ' bài không thuộc ngành (không cần link) · ' + L.filter(r => !r.url && oldSkip57(r)).length + ' bài cũ bỏ qua (không cần link)\r\n\r\n' + lines.join('\r\n') + '\r\n');
   addLog('dulieu', 'Xuất danh sách link ' + L.length + ' bài.');
 };
 // bản 5.90 fix57: bài cũ bị bỏ qua (quá số ngày quét) không cần link -> không tính là "chưa có link"; bài thiếu link có khách đếm riêng
 const oldSkip57 = r => !!r && (r.skipped === 'old' || r.linkReason === 'skippedOld');
 const needLink57 = r => !!r && !r.url && !oldSkip57(r);
+// bản 5.90 fix181: bài thiếu link có ĐÁNG lấy không = có khách / đối thủ / liên quan tới ngành đang xem
+const imp181 = r => { if (!r) return false; if ((r.good || 0) > 0 || (r.sellers || 0) > 0 || r.relevant || (Array.isArray(r.relPids) && r.relPids.length)) return true;
+  const v = db.viewProfile; for (const [k, p] of Object.entries(r.profs || {})) { if (v && v !== 'all' && k !== v) continue; if (p && ((p.good || 0) > 0 || (p.sellers || 0) > 0)) return true; } return false; };
+const needLink181 = r => needLink57(r) && imp181(r);
+const skipLink181 = r => needLink57(r) && !imp181(r);
+const anon181 = l => /ẩn danh|anonymous/i.test(String((l && (l.postAuthor || l.author)) || ''));
 function renderLinkInfo() {
-  const L = (db.readLog || []).filter(inView), nL = L.filter(r => r.url).length, miss = L.filter(needLink57), old = L.filter(r => !r.url && oldSkip57(r)).length, khach = miss.filter(r => (r.good || 0) > 0).length;
-  if (linkInfo) linkInfo.innerHTML = L.length ? '🔗 ' + L.length + ' bài · <b>' + nL + '</b> bài có link · ' + (miss.length ? '<b style="color:#f59e0b">' + miss.length + ' bài cần link chưa có</b>' + (khach ? ' (<b style="color:#ef4444">' + khach + ' bài có khách</b>)' : '') + ' (lọc "⚠ Bài chưa có link" để xem)' : '0 bài cần link còn thiếu') +
-    (old ? ' · <span class="hint">' + old + ' bài cũ bỏ qua (không cần link)</span>' : '') : '';
+  const L = (db.readLog || []).filter(inView), nL = L.filter(r => r.url).length, miss = L.filter(needLink181), skip = L.filter(skipLink181).length, old = L.filter(r => !r.url && oldSkip57(r)).length, khach = miss.filter(r => imp181(Object.assign({}, r, { relevant: false, relPids: [] }))).length;   // bản 5.90 fix181
+  const anon = (db.leads || []).filter(l => inView(l) && !l.postUrl && /^[SAB]$/.test(l.tier || '') && anon181(l)).length;
+  if (linkInfo) linkInfo.innerHTML = L.length ? '🔗 ' + L.length + ' bài · <b>' + nL + '</b> bài có link · ' +
+    (miss.length ? '<b style="color:#f59e0b">' + miss.length + ' bài liên quan còn thiếu link</b>' + (khach ? ' (<b style="color:#ef4444">' + khach + ' bài có khách / đối thủ</b>)' : '') + ' — tool tự lấy lại ở lượt quét sau (lọc "⚠ Bài chưa có link" để xem)'
+      : '<span style="color:#14b8a6">✓ Bài có khách / liên quan đều đã có link</span>') +
+    (skip ? ' · <span class="hint" title="Tool chỉ lấy link cho bài liên quan tới ngành (đỡ tốn thời gian và đỡ thao tác thừa trên Facebook). Bài không thuộc ngành không bình luận, không nhắn tin nên không cần link.">' + skip + ' bài không thuộc ngành — không cần link (bình thường, không phải lỗi)</span>' : '') +
+    (old ? ' · <span class="hint">' + old + ' bài cũ bỏ qua (không cần link)</span>' : '') +
+    (anon ? ' · <span class="hint" style="color:#f59e0b">' + anon + ' khách đăng ẩn danh chưa có link — bài ẩn danh không có tên người đăng nên tool không tìm lại được, anh vào nhóm xem tay</span>' : '') : '';
 }
 $('readList').addEventListener('toggle', e => { const d = e.target; if (!d.dataset || !d.dataset.rid) return; if (d.open) readOpen.add(d.dataset.rid); else readOpen.delete(d.dataset.rid); }, true);
 $('readList').addEventListener('click', e => {
@@ -11555,6 +11566,7 @@ const TOOL_GUIDE42 = 'CÁCH TOOL HOẠT ĐỘNG (chỉ anh đúng tên mục, KH
   '- (bản fix171) Up bài: ô Tối đa của mỗi khung giờ = số lần MỖI tài khoản up bài đó trong khung, tính gộp mọi nhóm (chia đều, nhóm ít up đi trước); bài tick 2 tài khoản thì gấp đôi. 15 phút giãn cách tính riêng từng lượt đăng (bài trong 1 nhóm), các nhóm khác của bài không phải chờ.\n' +
   '- (bản fix172) Tiện ích Nuôi tài khoản: khung cài đặt gọn — 4 thẻ việc (Lướt bảng tin, Xem Reels, Xem video, Nhận kết bạn) có công tắc bật/tắt + 1 ô số; Mức nhanh Nhẹ/Vừa/Mạnh; Tự chạy mỗi … phút; tỉ lệ like và thời gian xem ở Nâng cao. Lệnh tien_ich (viec nuoi) vẫn đặt được các số này.\n' +
   '- (bản fix173) Bản quyền: tool cần đăng nhập Gmail (nút Đăng nhập bằng Google trên màn khóa) và được người bán duyệt trên timkhach.phamtruong.pro.vn mới chạy; hết hạn / bị khóa thì tool khóa lại, dữ liệu giữ nguyên; mất mạng chạy tiếp tối đa 3 ngày. Xem ở Cài đặt › Bản quyền, lệnh ban_quyen.\n' +
+  '- (bản fix181) Quét khách: dòng 🔗 ghi rõ — bài liên quan còn thiếu link (cam), bài không thuộc ngành không cần link (xám, không phải lỗi), khách đăng ẩn danh chưa có link (ghi lý do).\n' +
   '- (bản fix180) Chrome chạy ẩn của tool không còn giành chuột / bàn phím: đang xem phim hay gõ việc khác mà Chrome ẩn tự nhảy lên thì tool trả ngay về cửa sổ anh đang dùng. Mọi cài đặt tự lưu ngay khi đổi (kể cả đang gõ dở), mọi nút 💾 Lưu cùng một kiểu — bấm chỉ để thêm yên tâm.\n' +
   '- (bản fix179) Quét khách: nút "Gửi N tin đã duyệt" chỉ tính và chỉ gửi khách của ngành đang chọn (chọn "Tất cả hồ sơ" thì gửi hết); dòng nhỏ báo ngành khác còn bao nhiêu tin chờ.\n' +
   '- (bản fix178) Hết banner đỏ "Đồng bộ: máy này bỗng thiếu … khách" báo nhầm: khách hạng X cũ được chuyển sang file lưu trữ không còn bị tính là thiếu.\n' +
