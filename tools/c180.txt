@@ -1,0 +1,204 @@
+	// ===== bản 5.90 fix180 (anh chốt 06/12): Chrome CHẠY ẨN của tool không được giành chuột / bàn phím =====
+	// Đang xem phim / gõ việc khác mà Chrome ẩn (ngoài màn hình, thu nhỏ hoặc ẩn khỏi taskbar) tự nhảy lên làm cửa sổ đang dùng
+	// -> trả ngay về cửa sổ anh đang dùng trước đó. Chrome đang HIỆN trên màn hình, hoặc anh tự bấm taskbar / Alt+Tab, thì để yên.
+	private delegate void WinEvent180(IntPtr hook, uint ev, IntPtr hwnd, int obj, int child, uint thread, uint time);
+
+	[DllImport("user32.dll")]
+	private static extern IntPtr SetWinEventHook(uint evMin, uint evMax, IntPtr hmod, WinEvent180 proc, uint pid, uint tid, uint flags);
+
+	[DllImport("user32.dll")]
+	private static extern bool RegisterHotKey(IntPtr h, int id, uint mods, uint vk);
+
+	[DllImport("user32.dll")]
+	private static extern bool UnregisterHotKey(IntPtr h, int id);
+
+	private static WinEvent180 fgProc180;
+	private static IntPtr userFg180 = IntPtr.Zero;
+	private static long logAt180;
+	private static readonly uint me180 = (uint)Process.GetCurrentProcess().Id;
+	private static Hot180 hot180;
+
+	// tiến trình Chrome tool vừa mở: đánh dấu "của tool" ngay (khỏi hỏi WMI lúc cần trả nhanh)
+	public static void Mine180(int pid)
+	{
+		if (pid <= 0)
+		{
+			return;
+		}
+		lock (ours)
+		{
+			ours[(uint)pid] = true;
+		}
+	}
+
+	public static void StartFocus180()
+	{
+		Thread t = new Thread((ThreadStart)delegate
+		{
+			try
+			{
+				IntPtr h0 = GetForegroundWindow();
+				if (h0 != IntPtr.Zero)
+				{
+					GetWindowThreadProcessId(h0, out uint p0);
+					if (p0 != 0 && !IsOurs(p0))
+					{
+						userFg180 = h0;
+					}
+				}
+				hot180 = new Hot180();
+				fgProc180 = OnFg180;
+				SetWinEventHook(3, 3, IntPtr.Zero, fgProc180, 0, 0, 0);   // EVENT_SYSTEM_FOREGROUND, WINEVENT_OUTOFCONTEXT
+				Application.Run();
+			}
+			catch { }
+		}) { IsBackground = true, Name = "Focus180" };
+		t.SetApartmentState(ApartmentState.STA);
+		t.Start();
+	}
+
+	// vòng canh 100 ms cũng ghi lại cửa sổ anh đang dùng (phòng khi Windows không báo lần đổi cửa sổ)
+	private static void Seen180(IntPtr h)
+	{
+		if (h == IntPtr.Zero || h == userFg180)
+		{
+			return;
+		}
+		GetWindowThreadProcessId(h, out uint p);
+		if (p != 0 && (p == me180 || !IsOurs(p)))
+		{
+			userFg180 = h;
+		}
+	}
+
+	private static void OnFg180(IntPtr hook, uint ev, IntPtr h, int obj, int child, uint thread, uint time)
+	{
+		try { Fg180(h); } catch { }
+	}
+
+	private static bool Hidden180(IntPtr h)
+	{
+		if (IsIconic(h) || (GetWindowLong(h, GWL_EXSTYLE) & WS_EX_TOOLWINDOW) != 0)
+		{
+			return true;
+		}
+		return GetWindowRect(h, out RECT r) && OffScreen(r.Left, r.Top);
+	}
+
+	private static void Fg180(IntPtr h)
+	{
+		if (h == IntPtr.Zero)
+		{
+			return;
+		}
+		GetWindowThreadProcessId(h, out uint pid);
+		if (pid == 0)
+		{
+			return;
+		}
+		if (pid == me180 || !IsOurs(pid))
+		{
+			userFg180 = h;   // cửa sổ anh đang dùng (phim, Word, giao diện tool…)
+			return;
+		}
+		if (!Hidden180(h))
+		{
+			return;   // Chrome đang hiện trên màn hình (lưới / Mở cửa sổ): để yên
+		}
+		if (UserJustActed() && (CursorOnTaskbar() || AltDown()))
+		{
+			return;   // anh tự bấm Chrome trên taskbar / Alt+Tab: bộ canh cũ đưa về màn hình
+		}
+		IntPtr back = userFg180;
+		if (back == IntPtr.Zero || back == h || !IsWindow(back) || !IsWindowVisible(back))
+		{
+			return;
+		}
+		if (TryBack180(h, back))
+		{
+			Log180(true);
+			return;
+		}
+		// Windows chặn đổi cửa sổ: tự bấm phím nóng F22 (không ai dùng) gửi cho chính tool -> nhận được phím nóng thì Windows cho phép đưa cửa sổ cũ lên
+		if (hot180 != null && GetForegroundWindow() == h && hot180.Arm(h, back))
+		{
+			return;
+		}
+		if (GetForegroundWindow() == h)
+		{
+			keybd_event(0x12, 0, 0, UIntPtr.Zero);   // dự phòng: chạm phím Alt (lúc này đang ở Chrome ẩn, không ảnh hưởng gì)
+			keybd_event(0x12, 0, 2, UIntPtr.Zero);
+		}
+		Log180(TryBack180(h, back));
+	}
+
+	private static bool TryBack180(IntPtr h, IntPtr back)
+	{
+		uint me = GetCurrentThreadId();
+		uint ft = GetWindowThreadProcessId(h, out uint _);
+		bool att = ft != 0 && ft != me && AttachThreadInput(me, ft, true);
+		try
+		{
+			SetForegroundWindow(back);
+		}
+		finally
+		{
+			if (att)
+			{
+				AttachThreadInput(me, ft, false);
+			}
+		}
+		return GetForegroundWindow() == back;
+	}
+
+	private static void Log180(bool ok)
+	{
+		long now = DateTime.UtcNow.Ticks;
+		if (now - logAt180 > 60 * TimeSpan.TicksPerSecond)
+		{
+			logAt180 = now;
+			Cdp.Log?.Invoke("Chrome chạy ẩn của tool vừa tự nhảy lên trước: " + (ok ? "đã trả chuột / bàn phím về cửa sổ anh đang dùng." : "Windows chưa cho trả chuột / bàn phím lần này."));
+		}
+	}
+
+	private sealed class Hot180 : NativeWindow
+	{
+		private IntPtr back = IntPtr.Zero, from = IntPtr.Zero;
+
+		public Hot180()
+		{
+			CreateHandle(new CreateParams());
+		}
+
+		public bool Arm(IntPtr from0, IntPtr back0)
+		{
+			UnregisterHotKey(Handle, 180);
+			if (!RegisterHotKey(Handle, 180, 0x4000, 0x85))   // F22, không phím phụ
+			{
+				return false;
+			}
+			back = back0;
+			from = from0;
+			keybd_event(0x85, 0, 0, UIntPtr.Zero);
+			keybd_event(0x85, 0, 2, UIntPtr.Zero);
+			return true;
+		}
+
+		protected override void WndProc(ref Message m)
+		{
+			if (m.Msg == 0x0312 && m.WParam.ToInt32() == 180)
+			{
+				UnregisterHotKey(Handle, 180);
+				IntPtr b = back;
+				back = IntPtr.Zero;
+				if (b != IntPtr.Zero && IsWindow(b) && GetForegroundWindow() == from)
+				{
+					SetForegroundWindow(b);
+				}
+				Log180(b != IntPtr.Zero && GetForegroundWindow() == b);
+				return;
+			}
+			base.WndProc(ref m);
+		}
+	}
+

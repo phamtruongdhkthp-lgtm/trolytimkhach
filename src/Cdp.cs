@@ -510,6 +510,7 @@ internal class Cdp
 					UseShellExecute = true,
 					WindowStyle = (startMinimized && !flag) ? ProcessWindowStyle.Minimized : ProcessWindowStyle.Normal
 				});
+				if (proc566 != null) { try { WindowGuard590.Mine180(proc566.Id); } catch { } }   // bản 5.90 fix180
 				if (startMinimized && !flag && proc566 != null)
 				{
 					try

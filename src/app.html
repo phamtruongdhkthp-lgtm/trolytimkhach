@@ -2180,7 +2180,7 @@ function cl166Reply(who, text, btns) { const ws = cl166.ws; if (ws && ws.readySt
 function cl166Status() {
   const ws = cl166.ws; if (!ws || ws.readyState !== 1) return;
   let text = ''; try { text = statusText41(); } catch (e) { text = 'Tool đang mở.'; }
-  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix179', text, sync: cl166.last } })); } catch (e) {}
+  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix180', text, sync: cl166.last } })); } catch (e) {}
 }
 // ---- đăng nhập / đăng xuất ----
 async function cl166Login() {
@@ -3770,7 +3770,7 @@ function logLineText(x) {
 }
 function allLogText() {
   const L = db.logs || [];
-  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix179)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
+  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix180)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
     '-----\n' + L.map(logLineText).join('\n');
 }
 function showLogTextFallback() {
@@ -3825,7 +3825,7 @@ $('logBody').addEventListener('click', async e => {
     const dk = cpd.dataset.logdaycopy, items = (db.logs || []).filter(x => new Date(x.t).toDateString() === dk);
     if (!items.length) { toast('Ngày này không còn dòng nào.'); return; }
     const d0 = new Date(items[0].t);
-    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix179)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
+    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix180)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
     if (await copy(txt)) toast('Đã sao chép nhật ký ngày ' + d0.toLocaleDateString('vi-VN') + ' (' + items.length + ' dòng).'); else toast('Chưa sao chép được, anh thử lại.');
     return;
   }
@@ -9802,33 +9802,36 @@ function postReplan72(postId) {
   save(); rerenderPost41(); addLog('dangbai', 'Xếp lại lịch ' + sched.length + ' lượt hôm nay cho bài "' + postTitle72(posts41().find(p => p.id === postId)) + '"' + (drop ? ', bỏ ' + drop + ' lượt (hết khung giờ, không dời sang ngày sau).' : '.'));
   setTimeout(tick72, 500);
 }
-async function savePostCfg72() {
+async function savePostCfg72(auto180) {   // bản 5.90 fix180: auto180 = tự lưu khi anh đang sửa (im lặng, không đóng khung)
+  const say180 = auto180 ? (m => { try { const b = document.querySelector('[data-postsave72]'); if (b) sv180St(b, '● Chưa tự lưu được: ' + String(m).replace(/<[^>]+>/g, ''), 'dirty'); } catch (e) { /* bỏ qua */ } }) : toast;
+  const log180 = auto180 ? () => {} : addLog;
   const postId = editPost72; if (!postId) return;
-  const post = posts41().find(p => p.id === postId); if (!post) { toast('Không thấy bài trong Kho.'); return; }
+  const post = posts41().find(p => p.id === postId); if (!post) { say180('Không thấy bài trong Kho.'); return; }
   const kind = (document.querySelector('[data-ed72kind]') || {}).value || 'group';
   const pageId = (document.querySelector('[data-ed72page]') || {}).value || '';
   const page = pages41().find(p => p.id === pageId);
   const accts = [...document.querySelectorAll('[data-p41a]')].filter(x => x.checked).map(x => x.dataset.p41a);
-  if (!accts.length) { toast('Tick ít nhất 1 tài khoản đăng.'); return; }
+  if (!accts.length) { say180('Tick ít nhất 1 tài khoản đăng.'); return; }
   let targets = [];
   if (kind === 'group' || kind === 'pagegroup') {
     const gids = [...document.querySelectorAll('[data-postg72]')].filter(x => x.checked).map(x => x.dataset.postg72);
-    if (!gids.length) { toast('Tick ít nhất 1 nhóm.'); return; }
-    if (kind === 'pagegroup' && !page) { toast('Thêm và chọn Fanpage trước.'); return; }
+    if (!gids.length) { say180('Tick ít nhất 1 nhóm.'); return; }
+    if (kind === 'pagegroup' && !page) { say180('Thêm và chọn Fanpage trước.'); return; }
     targets = gids.map(id => db.groups.find(g => g.id === id)).filter(Boolean).map(g => ({ type: 'group', id: g.id, name: g.name, url: g.url, asPage: kind === 'pagegroup' ? page.name : '' }));
   } else if (kind === 'page') {
-    if (!page) { toast('Thêm và chọn Fanpage trước.'); return; }
+    if (!page) { say180('Thêm và chọn Fanpage trước.'); return; }
     targets = [{ type: 'page', id: page.id, name: 'Fanpage ' + page.name, url: page.url, page: page.name }];
   } else {
     targets = accts.map(a => ({ type: 'me', id: a, name: 'Trang cá nhân ' + accName(a), url: 'https://www.facebook.com/me', forAcct: a }));
   }
   // bản 5.90 fix5: kiểm giờ trước khi lưu — gõ sai dạng hoặc khung giờ ngược (vd 21:58 → 20:00) thì báo rõ, không lưu
-  for (const [id, nm] of [['p41From', 'Đăng từ giờ'], ['p41To', 'Đăng đến giờ']]) if ($(id) && $(id).value.trim() && t590Val($(id)) === null) { $(id).classList.add('bad590'); toast('Ô "' + nm + '" chưa đúng giờ 24h (vd 08:00, gõ 8 hoặc 800 cũng được).'); return; }
-  { const f0 = t590Val($('p41From')) || '08:00', t0 = t590Val($('p41To')) || '20:00'; if (f0 >= t0) { $('p41From').classList.add('bad590'); $('p41To').classList.add('bad590'); toast('Khung giờ đăng bị ngược: từ ' + f0 + ' đến ' + t0 + '. Giờ bắt đầu phải TRƯỚC giờ kết thúc (giờ 24h: 9 giờ tối là 21:00).', 9000); return; } }
+  for (const [id, nm] of [['p41From', 'Đăng từ giờ'], ['p41To', 'Đăng đến giờ']]) if ($(id) && $(id).value.trim() && t590Val($(id)) === null) { $(id).classList.add('bad590'); say180('Ô "' + nm + '" chưa đúng giờ 24h (vd 08:00, gõ 8 hoặc 800 cũng được).'); return; }
+  { const f0 = t590Val($('p41From')) || '08:00', t0 = t590Val($('p41To')) || '20:00'; if (f0 >= t0) { $('p41From').classList.add('bad590'); $('p41To').classList.add('bad590'); say180('Khung giờ đăng bị ngược: từ ' + f0 + ' đến ' + t0 + '. Giờ bắt đầu phải TRƯỚC giờ kết thúc (giờ 24h: 9 giờ tối là 21:00).', 9000); return; } }
   const cfg = readCfg41();
   const rep = await repairPostFiles41(post);
-  if (rep.still.length) { toast('⛔ Chưa lưu cài đặt: bài thiếu ' + rep.still.length + ' file ảnh/video — đường dẫn đã lưu không còn file, tool đã tìm khắp Desktop / thư mục Tải xuống / Tài liệu / Ảnh trong máy vẫn không thấy (hoặc có nhiều file trùng tên): ' + rep.still.map(f => baseName41(f.path)).join(', ') + '. Anh mở bài trong Kho, gỡ ảnh cũ và chọn lại ảnh từ vị trí hiện tại rồi lưu lại.', 14000); addLog('loi', 'Chặn lưu cài đặt đăng: bài thiếu ' + rep.still.length + ' file ảnh/video (' + rep.still.map(f => f.path).join(' · ') + ').', true); return; }
-  if (rep.fixed) toast('✔ Đã tự tìm thấy ' + rep.fixed + ' file ảnh/video bị di chuyển và cập nhật đường dẫn — lưu cài đặt tiếp.', 9000);
+  if (auto180 && editPost72 !== postId) return;   // bản 5.90 fix180: khung sửa đã đóng trong lúc chờ
+  if (rep.still.length) { say180('⛔ Chưa lưu cài đặt: bài thiếu ' + rep.still.length + ' file ảnh/video — đường dẫn đã lưu không còn file, tool đã tìm khắp Desktop / thư mục Tải xuống / Tài liệu / Ảnh trong máy vẫn không thấy (hoặc có nhiều file trùng tên): ' + rep.still.map(f => baseName41(f.path)).join(', ') + '. Anh mở bài trong Kho, gỡ ảnh cũ và chọn lại ảnh từ vị trí hiện tại rồi lưu lại.', 14000); addLog('loi', 'Chặn lưu cài đặt đăng: bài thiếu ' + rep.still.length + ' file ảnh/video (' + rep.still.map(f => f.path).join(' · ') + ').', true); return; }
+  if (rep.fixed) say180('✔ Đã tự tìm thấy ' + rep.fixed + ' file ảnh/video bị di chuyển và cập nhật đường dẫn — lưu cài đặt tiếp.', 9000);
   const upc = upCfg73(postId);
   // bản 5.89: đọc HẾT các hàng khung giờ up (mỗi hàng: Từ–Đến–Tối đa riêng, kèm mã khung bền vững)
   const upWins88 = [];
@@ -9839,10 +9842,10 @@ async function savePostCfg72() {
       const wid = row.dataset.up73wrow; if (!wid || upSeen88.has(wid)) continue; upSeen88.add(wid);
       const q88 = f => { const el = row.querySelector('[data-up73w="' + f + '"]'); const raw = el ? String(el.value || '').trim() : ''; if (f === 'max' || !raw) return raw; const n = normT590(raw); return n === null ? raw : n; };   // bản 5.90 fix5: giờ khung up cũng gõ nhanh 8 / 830 / 2130
       const wf88 = q88('from'), wt88 = q88('to'), wmRaw88 = q88('max');
-      if ((wf88 && hmWin88(wf88) == null) || (wt88 && hmWin88(wt88) == null)) { toast('Khung giờ up phải đúng dạng giờ:phút và trong khoảng 00:00–23:59 (vd 08:00). Giữ nguyên khung giờ up cũ.'); return; }
-      if (wmRaw88 !== '' && !/^\d+$/.test(wmRaw88)) { toast('Số lần up tối đa mỗi khung phải là số nguyên từ 1 trở lên. Giữ nguyên khung giờ up cũ.'); return; }
+      if ((wf88 && hmWin88(wf88) == null) || (wt88 && hmWin88(wt88) == null)) { say180('Khung giờ up phải đúng dạng giờ:phút và trong khoảng 00:00–23:59 (vd 08:00). Giữ nguyên khung giờ up cũ.'); return; }
+      if (wmRaw88 !== '' && !/^\d+$/.test(wmRaw88)) { say180('Số lần up tối đa mỗi khung phải là số nguyên từ 1 trở lên. Giữ nguyên khung giờ up cũ.'); return; }
       const wm88 = wmRaw88 === '' ? UP73_MAX : parseInt(wmRaw88, 10);
-      if (!(wm88 >= 1)) { toast('Số lần up tối đa mỗi khung phải từ 1 trở lên. Giữ nguyên khung giờ up cũ.'); return; }
+      if (!(wm88 >= 1)) { say180('Số lần up tối đa mỗi khung phải từ 1 trở lên. Giữ nguyên khung giờ up cũ.'); return; }
       upWins88.push({ id: wid, from: wf88, to: wt88, max: Math.floor(wm88) });
     }
   }
@@ -9869,13 +9872,14 @@ async function savePostCfg72() {
     const pendIds = new Set(postRuns72().filter(x => x.postId === postId && x.status === 'pending').map(x => x.id));
     db.postRuns72 = postRuns72().filter(x => !pendIds.has(x.id));
     delete pc.dayN136; const fresh = { length: topUp136(pc, Date.now() + 60000) };   // bản 5.90 fix136: số bài hôm nay trừ phần đã đăng hôm nay
-    addLog('dangbai', 'Đã lưu cài đặt mới cho bài "' + postTitle72(post) + '" và xếp lại ' + fresh.length + ' lượt chờ (lượt đang đăng dở vẫn chạy tiếp theo cài đặt cũ).');
+    log180('dangbai', 'Đã lưu cài đặt mới cho bài "' + postTitle72(post) + '" và xếp lại ' + fresh.length + ' lượt chờ (lượt đang đăng dở vẫn chạy tiếp theo cài đặt cũ).');
   } else {
     // bản 5.90 fix11: bài đang tắt mà lưu cài đặt mới -> bỏ hết lượt chờ cũ, bật lên sẽ xếp lượt mới đúng tài khoản / nhóm vừa tick
     const old590 = postRuns72().filter(x => x.postId === postId && x.status === 'pending' && !x.trial).length;
     if (old590) db.postRuns72 = postRuns72().filter(x => !(x.postId === postId && x.status === 'pending' && !x.trial));
-    addLog('dangbai', 'Đã lưu cài đặt đăng cho bài "' + postTitle72(post) + '"' + (old590 ? ' (bỏ ' + old590 + ' lượt chờ của cài đặt cũ)' : '') + '. Bật công tắc để bài chạy.');
+    log180('dangbai', 'Đã lưu cài đặt đăng cho bài "' + postTitle72(post) + '"' + (old590 ? ' (bỏ ' + old590 + ' lượt chờ của cài đặt cũ)' : '') + '. Bật công tắc để bài chạy.');
   }
+  if (auto180) { save(); try { const b = document.querySelector('[data-postsave72]'); if (b) sv180Ok(b); } catch (e) { /* bỏ qua */ } return; }   // bản 5.90 fix180
   save(); editPost72 = null; rerenderPost41(); toast('Đã lưu cài đặt đăng cho bài này.');
 }
 
@@ -11551,6 +11555,7 @@ const TOOL_GUIDE42 = 'CÁCH TOOL HOẠT ĐỘNG (chỉ anh đúng tên mục, KH
   '- (bản fix171) Up bài: ô Tối đa của mỗi khung giờ = số lần MỖI tài khoản up bài đó trong khung, tính gộp mọi nhóm (chia đều, nhóm ít up đi trước); bài tick 2 tài khoản thì gấp đôi. 15 phút giãn cách tính riêng từng lượt đăng (bài trong 1 nhóm), các nhóm khác của bài không phải chờ.\n' +
   '- (bản fix172) Tiện ích Nuôi tài khoản: khung cài đặt gọn — 4 thẻ việc (Lướt bảng tin, Xem Reels, Xem video, Nhận kết bạn) có công tắc bật/tắt + 1 ô số; Mức nhanh Nhẹ/Vừa/Mạnh; Tự chạy mỗi … phút; tỉ lệ like và thời gian xem ở Nâng cao. Lệnh tien_ich (viec nuoi) vẫn đặt được các số này.\n' +
   '- (bản fix173) Bản quyền: tool cần đăng nhập Gmail (nút Đăng nhập bằng Google trên màn khóa) và được người bán duyệt trên timkhach.phamtruong.pro.vn mới chạy; hết hạn / bị khóa thì tool khóa lại, dữ liệu giữ nguyên; mất mạng chạy tiếp tối đa 3 ngày. Xem ở Cài đặt › Bản quyền, lệnh ban_quyen.\n' +
+  '- (bản fix180) Chrome chạy ẩn của tool không còn giành chuột / bàn phím: đang xem phim hay gõ việc khác mà Chrome ẩn tự nhảy lên thì tool trả ngay về cửa sổ anh đang dùng. Mọi cài đặt tự lưu ngay khi đổi (kể cả đang gõ dở), mọi nút 💾 Lưu cùng một kiểu — bấm chỉ để thêm yên tâm.\n' +
   '- (bản fix179) Quét khách: nút "Gửi N tin đã duyệt" chỉ tính và chỉ gửi khách của ngành đang chọn (chọn "Tất cả hồ sơ" thì gửi hết); dòng nhỏ báo ngành khác còn bao nhiêu tin chờ.\n' +
   '- (bản fix178) Hết banner đỏ "Đồng bộ: máy này bỗng thiếu … khách" báo nhầm: khách hạng X cũ được chuyển sang file lưu trữ không còn bị tính là thiếu.\n' +
   '- (bản fix177) Up bài bằng câu cố định (vd "Căn này còn nhé…"): tool xóa câu up cũ của mình trước rồi mới bình luận lại, mỗi bài chỉ còn 1 câu và vẫn lên top (trước đây câu cũ trùng câu mới nên không dọn, các kỳ sau bị bỏ qua).\n' +
@@ -16660,6 +16665,136 @@ document.addEventListener('change', e => {
   const v = t.type === 'checkbox' ? t.checked : (/^(scroll|likePct|accept|every|days|max|minMem|gap|gapTo|nFrom|nTo|waitFrom|waitTo|reels|reelFrom|reelTo|videos|vidFrom|vidTo|gapFrom|posts|minLv)$/.test(b) ? Math.max(0, parseInt(t.value, 10) || 0) : t.value);
   if (b) c[a][b] = v; else c[a] = v; save();
 });
+// ===== bản 5.90 fix180 (anh chốt 06/12): MỌI cài đặt tự lưu ngay khi đổi, kể cả đang gõ dở; nút 💾 Lưu cùng cỡ + cùng màu, bấm chỉ để thêm yên tâm =====
+(() => { const st = document.createElement('style'); st.id = 'sv180css'; st.textContent =
+  '.btn.sv180{height:36px!important;min-width:96px;padding:0 16px!important;font-size:13px!important;font-weight:600!important;border-radius:10px!important;background:var(--brand)!important;border-color:var(--brand)!important;color:var(--brand-ink)!important;justify-content:center;flex:0 0 auto!important;width:auto!important}' +
+  '.sv180row{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}' +
+  '.sv180st{font-size:12px;color:var(--muted)}.sv180st.ok{color:#14b8a6}.sv180st.dirty{color:#f59e0b}';
+  document.head.appendChild(st); })();
+// nút lưu sẵn có: đổi về một kiểu chung
+const SV180_BTN = '#pnSave,#btnSaveSettings,#btnSaveAI,#tgSave41,#pin37Save,[data-postsave72],[data-bump71save],[data-bump72save],#khoSave542,#ti41Save,#ren73Ok,#btnSave,[data-clsave545],[data-sv180]';
+// khung cài đặt chưa có nút lưu: thêm hàng "💾 Lưu + trạng thái"
+const SV180_ADD = '#ti74Panel,#cmt39>div,#dm80>div,#rp126card,#tab-nhom .ws76card';
+// khung có dòng trạng thái (tìm từ ô đang gõ ra ngoài)
+const SV180_BOX = '[data-ed72wrap],[data-bump71panel],[data-bump72panel],#ti74Panel,#cmt39,#dm80,#rp126card,#up169card,#tab-nhom .ws76card,#tab-caidat,#tab-ai,#pin37Card';
+const SV180_SKIP = new Set(['fSearch', 'cl73Q', 'cd170q', 'ov98q', 'compFind50', 'kwNew', 'chatInput', 'logTextArea', 'qaText', 'ag539Txt', 'w115kw']);
+const SV180_SCAN = new Set(Object.keys(SCAN_FIELDS).concat(['sendGap', 'dmCap166', 'autoDaily', 'scanSchedTime']));
+const SV180_DR = ['khoText542', 'pnNewGroups'].concat(Object.values(PN));   // ô soạn mới: giữ bản nháp
+const sv180T = new Map();
+let sv180Busy = false, sv180NoDr = 0;
+const sv180Hm = () => { const d = new Date(); return [d.getHours(), d.getMinutes(), d.getSeconds()].map(x => String(x).padStart(2, '0')).join(':'); };
+function sv180St(el, txt, cls) {
+  const box = el && el.closest && el.closest(SV180_BOX); if (!box) return;
+  for (const s of box.querySelectorAll('.sv180st')) { if (s.closest(SV180_BOX) !== box) continue; s.textContent = txt; s.className = 'sv180st' + (cls ? ' ' + cls : ''); }
+  box.dataset.sv180at = cls === 'ok' ? txt : '';
+}
+const sv180Ok = el => sv180St(el, '✓ Đã tự lưu lúc ' + sv180Hm(), 'ok');
+// ô này có phải ô cài đặt cần tự lưu khi gõ không
+function sv180Kind(el) {
+  if (!el || !el.tagName) return '';
+  const tx = el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && /^(text|number|url|tel|email|time|)$/.test(el.type || ''));
+  if (!tx) return '';
+  const id = el.id || '';
+  if (id && SV180_SKIP.has(id)) return '';
+  if (SV180_DR.includes(id)) return 'draft';
+  if (id && Object.prototype.hasOwnProperty.call(SET_FIELDS, id)) return 'set';
+  if (el.closest('[data-ed72wrap]')) return 'post';
+  if (el.closest('[data-bump71panel],[data-bump72panel]')) return 'bump';
+  if (el.closest('#cmt39,#dm80') || id === 'rp126links') return 'self';   // đã tự lưu khi gõ từ trước
+  if (el.closest('#ti32Body') && el.dataset.ti32f) return 'fire';
+  if (el.closest('#rp126card') || el.closest('#up169card')) return 'fire';
+  if (SV180_SCAN.has(id)) return 'fire';
+  if (el.closest('#sheet96')) return 'fire';
+  return '';
+}
+function sv180Key(el) {
+  if (el.id) return '#' + CSS.escape(el.id);
+  for (const a of el.attributes) if (a.name.startsWith('data-') && !/^data-(keep590|dr180)$/.test(a.name)) return '[' + a.name + '="' + CSS.escape(a.value) + '"]';
+  return null;
+}
+// báo "đã đổi" cho trình lưu sẵn có của ô (giữ con trỏ nếu khung vẽ lại)
+function sv180Fire(el) {
+  const key = sv180Key(el), had = document.activeElement === el; let pos = null;
+  try { pos = [el.selectionStart, el.selectionEnd]; } catch (e) { /* ô số */ }
+  el.dispatchEvent(new Event('change', { bubbles: true }));
+  if (had && key) setTimeout(() => { if (el.isConnected) return; const n = document.querySelector(key); if (!n || document.activeElement === n) return; n.focus(); try { if (pos && pos[0] != null) n.setSelectionRange(pos[0], pos[1]); } catch (e) { /* ô số */ } }, 0);
+}
+let sv180ReT = 0, sv180PostT = 0, sv180DrT = 0;
+function sv180Post(now) {
+  clearTimeout(sv180PostT);
+  const go = () => { if (!editPost72) return; savePostCfg72(true).catch(e => console.error(e)); };
+  if (now) { sv180PostT = 0; go(); } else sv180PostT = setTimeout(() => { sv180PostT = 0; go(); }, 2500);
+}
+function sv180Bump(p) {
+  const is71 = p.matches('[data-bump71panel]'), id = is71 ? p.dataset.bump71panel : p.dataset.bump72panel, cfg = is71 ? bumpCfg71(id) : bumpCfg72(id);
+  const get = f => { const el = p.querySelector('[data-bump7' + (is71 ? '1' : '2') + 'f="' + f + '"]'); return el ? String(el.value || '') : ''; };
+  const h = parseInt(get('hours'), 10), m = parseInt(get('maxPerDay'), 10); if (h >= 1) cfg.hours = h; if (m >= 1) cfg.maxPerDay = m;
+  const f = normT590(get('from')), t = normT590(get('to')); if (f) cfg.from = f; if (t) cfg.to = t;
+  const c = get('texts').split(/\r?\n/).map(x => x.trim()).filter(Boolean); if (c.length) cfg.comments = c;
+  save();
+}
+function sv180Commit(el, flush) {
+  if (!el || !el.isConnected) return;
+  const k = sv180Kind(el), id = el.id || '';
+  if (k === 'set') { const f = SET_FIELDS[id]; fieldObj(f)[f] = el.value.trim(); save(); clearTimeout(sv180ReT); sv180ReT = setTimeout(() => { try { rescoreAll(); save(); updateCount(); } catch (e) { console.error(e); } }, flush ? 0 : 3000); return sv180Ok(el); }
+  if (k === 'draft') { if (id === 'khoText542' && editKho542) return; const u = keep590(); u.dr180 = u.dr180 || {}; u.dr180[id] = el.value; clearTimeout(sv180DrT); sv180DrT = setTimeout(save, flush ? 0 : 600); return; }
+  if (k === 'post') return sv180Post(flush);
+  if (k === 'bump') { const p = el.closest('[data-bump71panel],[data-bump72panel]'); sv180Bump(p); return sv180Ok(el); }
+  if (k === 'self') return sv180Ok(el);
+  if (k === 'fire') { if (el.classList.contains('t590') && normT590(el.value) === null) { if (flush) toast('Ô giờ chưa đúng dạng (vd 8, 830, 21:30) — giữ giờ cũ.'); return; } sv180Fire(el); return sv180Ok(el); }
+}
+function sv180Flush(box, noPost) {
+  for (const [el, t] of [...sv180T]) { if (box && !box.contains(el)) continue; clearTimeout(t); sv180T.delete(el); sv180Commit(el, true); }
+  if (noPost) { clearTimeout(sv180PostT); sv180PostT = 0; } else if (sv180PostT && (!box || box.closest('[data-ed72wrap]') || box.querySelector('[data-ed72wrap]'))) { sv180Post(true); }
+}
+document.addEventListener('input', e => {
+  const el = e.target, k = sv180Kind(el); if (!k) return;
+  if (k !== 'draft') sv180St(el, '● Đang lưu…', 'dirty');
+  clearTimeout(sv180T.get(el)); sv180T.set(el, setTimeout(() => { sv180T.delete(el); sv180Commit(el); }, k === 'draft' ? 400 : 700));
+}, true);
+// khung sửa cài đặt đăng: tick / chọn cũng tự lưu
+document.addEventListener('change', e => {
+  const el = e.target; if (!el || !el.closest || !el.closest('[data-ed72wrap]')) return;
+  if (el.tagName === 'SELECT' || (el.tagName === 'INPUT' && /^(checkbox|radio)$/.test(el.type))) { sv180St(el, '● Đang lưu…', 'dirty'); sv180Post(); }
+}, true);
+// bấm bất kỳ nút lưu nào: ghi ngay mọi ô đang gõ dở trước
+document.addEventListener('click', e => {
+  const b = e.target && e.target.closest && e.target.closest('.sv180'); if (!b) return;
+  sv180Flush(b.closest(SV180_BOX) || null, b.matches('[data-postsave72]'));
+  if (b.dataset.sv180 !== undefined) { e.preventDefault(); save(); sv180St(b, '✓ Đã lưu lúc ' + sv180Hm(), 'ok'); toast('Đã lưu. (Cài đặt ở đây vẫn tự lưu ngay khi anh đổi.)'); }
+  if (b.id === 'khoSave542' || b.id === 'pnSave') sv180NoDr = Date.now();
+  if (b.id === 'khoSave542' || b.id === 'pnSave') setTimeout(() => { const u = keep590(); u.dr180 = u.dr180 || {}; let ch = false;
+    for (const id of SV180_DR) { const el = $(id); const gone = !el || !el.isConnected || el.offsetParent === null || !el.value; if (gone && u.dr180[id]) { delete u.dr180[id]; ch = true; } }
+    if (ch) save(); }, 900);
+}, true);
+// mã bot / mã PIN: tự lưu khi đã gõ đủ đúng dạng
+let sv180SecT = 0;
+document.addEventListener('input', e => {
+  const el = e.target; if (!el || (el.id !== 'tgToken41' && el.id !== 'pin37Val')) return; clearTimeout(sv180SecT);
+  const v = String(el.value || '').trim();
+  if (el.id === 'tgToken41') { if (!/^\d{5,}:[\w-]{30,}$/.test(v)) { sv180St(el, '● Đang gõ — đủ mã là tự lưu', 'dirty'); return; } sv180SecT = setTimeout(() => { const b = $('tgSave41'); if (b && $('tgToken41') && $('tgToken41').value.trim() === v) b.click(); }, 900); return; }
+  if (!/^\d{4,8}$/.test(v)) { sv180St(el, '● Đang gõ — đủ 4–8 số là tự lưu', 'dirty'); return; }
+  sv180St(el, '● Sắp tự lưu…', 'dirty');
+  sv180SecT = setTimeout(() => { const b = $('pin37Save'), x = $('pin37Val'); if (b && x && x.value.trim() === v) { b.click(); sv180St(b, '✓ Đã tự lưu mã PIN lúc ' + sv180Hm(), 'ok'); } }, v.length === 6 ? 1500 : 5000);
+}, true);
+// vẽ nút / dòng trạng thái / bản nháp khi khung hiện ra
+function sv180Paint() {
+  sv180Busy = false;
+  for (const b of document.querySelectorAll(SV180_BTN)) {
+    if (!b.classList.contains('sv180')) { b.classList.add('btn', 'pri', 'sv180'); b.classList.remove('sm', 'del'); }
+    if (!b.disabled && !/^💾/.test(b.textContent.trim()) && /Lưu/.test(b.textContent)) b.textContent = '💾 ' + b.textContent.trim();
+    if ((b.matches('[data-postsave72],[data-bump71save],[data-bump72save],#btnSaveSettings')) && !(b.nextElementSibling && b.nextElementSibling.classList.contains('sv180st')) && !(b.parentElement && b.parentElement.querySelector('.sv180st'))) b.insertAdjacentHTML('afterend', '<span class="sv180st">Tự lưu khi anh đổi</span>');
+  }
+  for (const box of document.querySelectorAll(SV180_ADD)) {
+    if (box.querySelector('.sv180') || !box.querySelector('input,textarea,select')) continue;
+    const bx = box.closest(SV180_BOX), at = bx && bx.dataset.sv180at;
+    box.insertAdjacentHTML('beforeend', '<div class="sv180row"><button type="button" class="btn pri sv180" data-sv180>💾 Lưu</button><span class="sv180st' + (at ? ' ok' : '') + '">' + (at || 'Tự lưu khi anh đổi') + '</span></div>');
+  }
+  const dr = keep590().dr180 || {};
+  for (const id of SV180_DR) { const el = $(id); if (!el || el.dataset.dr180 || Date.now() - sv180NoDr < 2500) continue; el.dataset.dr180 = '1'; if (id === 'khoText542' && editKho542) continue; if (dr[id] && !el.value) { el.value = dr[id]; el.dispatchEvent(new Event('input', { bubbles: true })); } }
+}
+function sv180Init() { sv180Paint(); if (typeof MutationObserver === 'function') new MutationObserver(() => { if (sv180Busy) return; sv180Busy = true; requestAnimationFrame(sv180Paint); }).observe(document.body, { childList: true, subtree: true }); }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sv180Init); else setTimeout(sv180Init, 0);
 // bản 5.90 fix41: nút 💾 Lưu ở mục Kết bạn — ghi lại mọi ô của mục (kể cả ô đang gõ dở) rồi báo đã lưu những gì
 function ti41Commit() {
   const c = ti32().friend;

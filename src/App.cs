@@ -169,6 +169,7 @@ internal static class App
 		new Thread((ThreadStart)delegate { try { Thread.Sleep(60000); Cleanup111(); } catch { } }) { IsBackground = true }.Start();
 		Cdp.StartSleeper158();   // bản 5.90 fix158: Chrome tài khoản ngủ khi rảnh   // bản 5.90 fix111
 		License173.Init(DataDir);   // bản 5.90 fix173: bản quyền
+		WindowGuard590.StartFocus180();   // bản 5.90 fix180: Chrome chạy ẩn không giành chuột / bàn phím
 		WindowGuard590.Start();   // bản 5.90 fix4: bấm Chrome của tool trên taskbar mà cửa sổ đang ngoài màn hình -> kéo về giữa màn hình
 		Telegram.Restart();
 		Thread thread = new Thread((ThreadStart)delegate
