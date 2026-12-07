@@ -2181,7 +2181,7 @@ function cl166Reply(who, text, btns) { const ws = cl166.ws; if (ws && ws.readySt
 function cl166Status() {
   const ws = cl166.ws; if (!ws || ws.readyState !== 1) return;
   let text = ''; try { text = statusText41(); } catch (e) { text = 'Tool đang mở.'; }
-  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix182', text, sync: cl166.last } })); } catch (e) {}
+  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix183', text, sync: cl166.last } })); } catch (e) {}
 }
 // ---- đăng nhập / đăng xuất ----
 async function cl166Login() {
@@ -3771,7 +3771,7 @@ function logLineText(x) {
 }
 function allLogText() {
   const L = db.logs || [];
-  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix182)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
+  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix183)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
     '-----\n' + L.map(logLineText).join('\n');
 }
 function showLogTextFallback() {
@@ -3826,7 +3826,7 @@ $('logBody').addEventListener('click', async e => {
     const dk = cpd.dataset.logdaycopy, items = (db.logs || []).filter(x => new Date(x.t).toDateString() === dk);
     if (!items.length) { toast('Ngày này không còn dòng nào.'); return; }
     const d0 = new Date(items[0].t);
-    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix182)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
+    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix183)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
     if (await copy(txt)) toast('Đã sao chép nhật ký ngày ' + d0.toLocaleDateString('vi-VN') + ' (' + items.length + ' dòng).'); else toast('Chưa sao chép được, anh thử lại.');
     return;
   }
@@ -8874,7 +8874,7 @@ const BUMP_GUARD_JS = `(() => { const t = (document.body.innerText || '').toLowe
   if (/nội dung này không còn|content isn't available|trang này không tồn tại|bài viết này đã bị xóa|this content isn't available/.test(t)) return 'deleted';
   if (/bình luận đã bị tắt|bình luận đã đóng|comments are turned off|commenting is turned off/.test(t)) return 'commentsoff';
   return 'ok'; })()`;
-const BUMP_FIND_JS = (acctName, head) => `(() => { const nz = x => (x || '').normalize('NFC').toLowerCase().replace(/\\s+/g, ' ').trim();
+const BUMP_FIND_JS = (acctName, head) => `(() => { const nz = x => (x || '').normalize('NFC').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, ' ').trim();   /* bản 5.90 fix183: bỏ emoji / dấu câu khi so chữ đầu bài */
   const T60 = nz(${JSON.stringify((head || '').slice(0, 60))}); const T45 = T60.slice(0, 45); const A = nz(${JSON.stringify(acctName || '')});
   let posts = [...document.querySelectorAll('div[aria-posinset]')];
   if (!posts.length) posts = [...document.querySelectorAll('div[role="article"]')].filter(a => !a.parentElement || !a.parentElement.closest('div[role="article"]'));
@@ -11377,7 +11377,7 @@ const COMPOSER_GONE_JS = `(() => { const root = document.querySelector('[data-tl
   if (!root || !document.contains(root)) return 'gone'; const r = root.getBoundingClientRect(); return r.width && r.height ? 'open' : 'gone'; })()`;
 const PENDING_JS = `/đang chờ (phê duyệt|quản trị viên)|chờ quản trị viên duyệt|đã gửi để (quản trị viên )?phê duyệt|pending (approval|admin)|submitted for (admin )?approval/i.test(document.body.innerText || '')`;
 // Bản 5.90 fix2: thêm danh sách loại trừ (link các bài cùng chữ đầu đã có TRƯỚC khi bấm Đăng) và bản trả về tất cả link (để ghi danh sách trước)
-const FIND_POSTED_BODY_590 = head => `const nz = x => (x || '').normalize('NFC').toLowerCase().replace(/\\s+/g, ' ').trim(); const H = nz(${JSON.stringify((head || '').slice(0, 60))});
+const FIND_POSTED_BODY_590 = head => `const nz = x => (x || '').normalize('NFC').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, ' ').trim();   /* bản 5.90 fix183: bỏ emoji / dấu câu khi so chữ đầu bài */ const H = nz(${JSON.stringify((head || '').slice(0, 60))});
   const RE = new RegExp(${JSON.stringify(POST_LINK_RE)}); const out = [];
   for (const p of document.querySelectorAll('div[aria-posinset], div[role="article"]')) { if (p.getBoundingClientRect().width <= 0) continue; if (p.closest('[data-tlk-composer]')) continue; if (!nz(p.innerText).includes(H)) continue;
     const a = [...p.querySelectorAll('a[href]')].find(x => RE.test(x.href) && !/comment_id=/.test(x.href));
@@ -11572,6 +11572,7 @@ const TOOL_GUIDE42 = 'CÁCH TOOL HOẠT ĐỘNG (chỉ anh đúng tên mục, KH
   '- (bản fix171) Up bài: ô Tối đa của mỗi khung giờ = số lần MỖI tài khoản up bài đó trong khung, tính gộp mọi nhóm (chia đều, nhóm ít up đi trước); bài tick 2 tài khoản thì gấp đôi. 15 phút giãn cách tính riêng từng lượt đăng (bài trong 1 nhóm), các nhóm khác của bài không phải chờ.\n' +
   '- (bản fix172) Tiện ích Nuôi tài khoản: khung cài đặt gọn — 4 thẻ việc (Lướt bảng tin, Xem Reels, Xem video, Nhận kết bạn) có công tắc bật/tắt + 1 ô số; Mức nhanh Nhẹ/Vừa/Mạnh; Tự chạy mỗi … phút; tỉ lệ like và thời gian xem ở Nâng cao. Lệnh tien_ich (viec nuoi) vẫn đặt được các số này.\n' +
   '- (bản fix173) Bản quyền: tool cần đăng nhập Gmail (nút Đăng nhập bằng Google trên màn khóa) và được người bán duyệt trên timkhach.phamtruong.pro.vn mới chạy; hết hạn / bị khóa thì tool khóa lại, dữ liệu giữ nguyên; mất mạng chạy tiếp tối đa 3 ngày. Xem ở Cài đặt › Bản quyền, lệnh ban_quyen.\n' +
+  '- (bản fix183) Đăng bài / Up: bài mở đầu bằng biểu tượng cảm xúc (vd "À LA CARTE 🌊 📍") nay lấy được link bài (trước đây so chữ có emoji nên luôn báo không tìm thấy bài, Up đứng ở Chờ link).\n' +
   '- (bản fix182) Quét khách: ô "⏱ Khách cần theo thời gian" ở thẻ Phạm vi và lịch quét, RIÊNG từng ngành (thuê phòng, đặt chỗ…). Tick thì: quét lặp tự động mỗi 30 phút (sửa được) từ 06:00 đến 23:00 bằng các tài khoản đã tick, mỗi lượt chỉ đọc bài mới, nhóm 14 ngày chưa ra khách 2 giờ mới quét lại; AI đọc ngày khách cần (tối nay / mai tính theo lúc khách đăng); khách đã qua ngày cần hoặc đã tìm được thì KHÔNG tự bình luận / nhắn (nhãn xám, bình thường); khách cần hôm nay / mai có nhãn đỏ GẤP, lên đầu hàng gửi và báo Telegram; bài chào phòng có giá là người bán. Không tick thì ngành quét như cũ. Lệnh Agent: thoi_gian_khach.\n' +
   '- (bản fix181) Quét khách: dòng 🔗 ghi rõ — bài liên quan còn thiếu link (cam), bài không thuộc ngành không cần link (xám, không phải lỗi), khách đăng ẩn danh chưa có link (ghi lý do).\n' +
   '- (bản fix180) Chrome chạy ẩn của tool không còn giành chuột / bàn phím: đang xem phim hay gõ việc khác mà Chrome ẩn tự nhảy lên thì tool trả ngay về cửa sổ anh đang dùng. Mọi cài đặt tự lưu ngay khi đổi (kể cả đang gõ dở), mọi nút 💾 Lưu cùng một kiểu — bấm chỉ để thêm yên tâm.\n' +
@@ -17028,6 +17029,11 @@ document.addEventListener('input', e => {
 setInterval(() => { try { if (currentTab === 'nhom') render182(); } catch (e) { /* chưa mở trang */ } }, 30000);
 setTimeout(() => { try { render182(); } catch (e) { /* chưa mở trang */ } }, 1500);
 document.head.insertAdjacentHTML('beforeend', '<style>.c182{display:inline-block;font-size:11.5px;line-height:1.5;padding:0 7px;border-radius:9px;border:1px solid var(--line2,#334155);margin-right:4px;white-space:nowrap}.c182r{color:#ef4444;border-color:#ef4444;font-weight:600}.c182g{color:var(--mut,#94a3b8)}#t182Bar{flex-wrap:wrap;gap:6px 10px;align-items:center}</style>');
+// bản 5.90 fix183: một lần sau khi mở tool (đã đọc xong dữ liệu) — nhóm Up đang "không tìm thấy bài trong nhóm" thử lấy link lại ngay, không chờ 3 giờ
+{ const t183 = setInterval(() => { try { if (!window.__tlkReady || !db || !db.settings) return; clearInterval(t183); if (db.settings.mig183) return;
+  let n = 0; for (const x of Object.values(db.up73 || {})) if (x && !x.link && /không tìm thấy bài trong nhóm/.test(x.lastError || '')) { x.linkTryAt590 = 0; x.linkTries590 = 0; x.lastError = 'đang tìm lại link (bản fix183 sửa lỗi bài có biểu tượng cảm xúc)'; n++; }
+  db.settings.mig183 = 1; save(); if (n) addLog('daybai', 'Bản fix183: ' + n + ' nhóm Up đang "Chờ link" (bài mở đầu bằng biểu tượng cảm xúc nên trước đây không tìm thấy bài) — tool tìm lại link ngay, mỗi nhóm cách nhau khoảng 1 phút.');
+  } catch (e) { console.error(e); } }, 5000); }
 // bản 5.90 fix41: nút 💾 Lưu ở mục Kết bạn — ghi lại mọi ô của mục (kể cả ô đang gõ dở) rồi báo đã lưu những gì
 function ti41Commit() {
   const c = ti32().friend;
