@@ -1193,6 +1193,7 @@ html.theme-light .clk103d .lu,html.theme-light .clk103d .lu b{color:#7c3aed}
       <span id="schedAccWrap59" hidden style="margin:0">bằng <b id="schedAccs59"></b> <span class="hint">(các tài khoản đã tick ở "Tài khoản quét")</span></span>
       <label class="chk" style="margin:0"><input type="checkbox" id="scanSchedOn"> Hẹn quét 1 lần</label>
       <span class="hint" id="scanSchedInfo"></span></div>
+        <div id="t182Bar" class="ws76row"></div>
       </div>
     </div>
     <!-- Bản 5.90 fix39: ô bình luận + ảnh/video + AI biến tấu (fix76: thẻ riêng dưới 2 thẻ cài đặt) -->
@@ -2180,7 +2181,7 @@ function cl166Reply(who, text, btns) { const ws = cl166.ws; if (ws && ws.readySt
 function cl166Status() {
   const ws = cl166.ws; if (!ws || ws.readyState !== 1) return;
   let text = ''; try { text = statusText41(); } catch (e) { text = 'Tool đang mở.'; }
-  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix181', text, sync: cl166.last } })); } catch (e) {}
+  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix182', text, sync: cl166.last } })); } catch (e) {}
 }
 // ---- đăng nhập / đăng xuất ----
 async function cl166Login() {
@@ -3770,7 +3771,7 @@ function logLineText(x) {
 }
 function allLogText() {
   const L = db.logs || [];
-  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix181)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
+  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix182)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
     '-----\n' + L.map(logLineText).join('\n');
 }
 function showLogTextFallback() {
@@ -3825,7 +3826,7 @@ $('logBody').addEventListener('click', async e => {
     const dk = cpd.dataset.logdaycopy, items = (db.logs || []).filter(x => new Date(x.t).toDateString() === dk);
     if (!items.length) { toast('Ngày này không còn dòng nào.'); return; }
     const d0 = new Date(items[0].t);
-    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix181)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
+    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix182)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
     if (await copy(txt)) toast('Đã sao chép nhật ký ngày ' + d0.toLocaleDateString('vi-VN') + ' (' + items.length + ' dòng).'); else toast('Chưa sao chép được, anh thử lại.');
     return;
   }
@@ -4547,6 +4548,7 @@ function buildAgentSystem(prof, lean) {
     '',
     'ĐỌC HẾT: dữ liệu có thể gồm rất nhiều bình luận và phản hồi (la_phan_hoi = true là phản hồi trong một luồng). Xét TỪNG bình luận, kể cả bình luận ngắn ("cần", "+1", "ib giá", "mình cũng đang bị") và phản hồi sâu trong luồng, để không bỏ sót người đang cần giải pháp.',
     '',
+    t182Rules(s),   // bản 5.90 fix182
     lean ? 'CHỈ PHÂN LOẠI thật chính xác. KHÔNG viết câu trả lời, KHÔNG viết giải pháp (việc này làm riêng). ly_do và tu_kiem_tra ghi NGẮN GỌN (1 câu).' : 'CÂU TRẢ LỜI ĐỀ XUẤT (chỉ cho khách, ghi vào cau_tra_loi): ' + REPLY_RULE(s),
     '',
     lean ? '' : SOLUTION_RULE(s),
@@ -4629,7 +4631,7 @@ async function analyzePost(pd, prof, force, aopts) {
   const merged = { lien_quan: false, tom_tat_bai: '', nguoi: [] };
   for (let k = 0; k < parts; k++) {
     const input = {
-      nhom: pd.group || '', chu_bai: pd.postAuthor || '', noi_dung_bai: (pd.postText || '').slice(0, 4000),
+      nhom: pd.group || '', chu_bai: pd.postAuthor || '', noi_dung_bai: (pd.postText || '').slice(0, 4000), ...t182In(s, pd),
       tong_so_binh_luan: cmts.length, phan: (k + 1) + '/' + parts, binh_luan: cmts.slice(k * SIZE, (k + 1) * SIZE)
     };
     const ask = selfNote + (oldIdx ? 'BÀI NÀY ĐÃ XÉT Ở LẦN QUÉT TRƯỚC. Chủ bài và các bình luận có da_xet_truoc = true ĐÃ XÉT RỒI: KHÔNG đưa họ vào danh sách nguoi. Chỉ xét các bình luận KHÔNG có da_xet_truoc (bình luận mới), dùng nội dung bài và bình luận cũ làm ngữ cảnh.\n' : '') +
@@ -4665,7 +4667,7 @@ async function analyzeBatch(pds, prof) {
     const pi = parentIndex(pd.comments, i); if (pi >= 0) o.tra_loi_cho = { chi_so: pi, ten: pd.comments[pi].author || '', noi_dung: (pd.comments[pi].text || '').slice(0, 300) };
     if (isSelf(c.author, c.profileUrl)) o.ben_minh = true; return o; });
   const CM = pds.map(mk);
-  const bai = pds.map((pd, k) => ({ so: k + 1, nhom: pd.group || '', chu_bai: pd.postAuthor || '', noi_dung_bai: (pd.postText || '').slice(0, 4000), tong_so_binh_luan: CM[k].length, binh_luan: CM[k] }));
+  const bai = pds.map((pd, k) => ({ so: k + 1, ...t182In(s, pd), nhom: pd.group || '', chu_bai: pd.postAuthor || '', noi_dung_bai: (pd.postText || '').slice(0, 4000), tong_so_binh_luan: CM[k].length, binh_luan: CM[k] }));
   const selfNote = CM.some(cs => cs.some(o => o.ben_minh)) ? 'Bình luận có ben_minh = true là của CHÍNH BÊN MÌNH (tài khoản đang dùng tool, đã trả lời): KHÔNG đưa vào nguoi, không phải khách, không phải đối thủ; chỉ dùng làm ngữ cảnh.\n' : '';
   const ask = selfNote + 'Lần này có ' + pds.length + ' BÀI RIÊNG BIỆT, không liên quan nhau. Xét TỪNG BÀI ĐỘC LẬP đúng như hướng dẫn (đọc hết nội dung + từng bình luận của bài đó); chi_so là số thứ tự bình luận TRONG bài đó, -1 là chủ bài của bài đó.\n' +
     'TRẢ VỀ DUY NHẤT một JSON: {"bai": [{"so": 1, "lien_quan": ..., "tom_tat_bai": "...", "nguoi": [...đúng mẫu ở trên...]}, ...]} đủ ' + pds.length + ' bài.\nDữ liệu:\n' + JSON.stringify({ bai });
@@ -4805,6 +4807,7 @@ async function analyzeAndIngest(pd, profId, force, aopts) {
     if (existing.has(k)) continue;
     existing.add(k);
     evaluate(l);
+    try { need182(l, p, pd, P); } catch (e182) { /* bản 5.90 fix182 */ }
     if (l.tier === 'X' && l.agent.role === 'khong_lien_quan') continue; // không lưu người không liên quan
     l.reply = l.tier === 'X' ? '' : ((p.cau_tra_loi || '').trim() ? tidy46(p.cau_tra_loi) : draftTemplate(l)); l.replyBy = (p.cau_tra_loi || '').trim() ? 'ai' : 'mau';
     if (typeof applyIb51 === 'function') applyIb51(l);                  // khách chỉ nhắn "ib / inbox": bình luận "Đã inbox đến bạn." + nhắn tin chào hàng
@@ -5902,7 +5905,7 @@ async function runScan(groups, opt) {
     const forced = !!(opt && opt.pids && opt.pids.length);
     const scanPids = forced ? opt.pids.filter(id => profiles().some(p => p.id === id)) : profiles().length > 1 ? (db.settings.scanProfiles || []).filter(id => profiles().some(p => p.id === id)) : [profiles()[0].id];
     if (!scanPids.length) scanPids.push(profiles()[0].id);
-    const maxDays = Math.max(...scanPids.map(days59));   // bản 5.90 fix59: số ngày quét riêng từng ngành
+    const maxDays = Math.max(...scanPids.map(win182));   // bản 5.90 fix182: quét lặp chỉ đọc bài mới từ lượt trước   // bản 5.90 fix59: số ngày quét riêng từng ngành
     scanPidsNow = scanPids.slice();
     renderProfStrip();
     const readers = db.settings.scan2Readers ? [2, 3] : [2];
@@ -5932,7 +5935,7 @@ async function runScan(groups, opt) {
       g.lastScanned = Date.now(); g.lastFound = c.found; g.lastLeads = c.good; delete g.stoppedAt;
       totalPosts += c.found; totalGood += c.good; done++;
       save(); updateCount(); renderGroups();
-      addLog('nhom', 'Quét ' + g.name + ': ' + c.found + ' bài, ' + c.good + ' khách tiềm năng mới' + (c.oldSkipped ? '; bỏ qua ' + c.oldSkipped + ' bài cũ hơn ' + maxDays + ' ngày' : '') + (c.skipOpen ? '; ' + c.skipOpen + ' bài đọc ngay trên feed (không cần mở)' : '') + '.');
+      addLog('nhom', 'Quét ' + g.name + ': ' + c.found + ' bài, ' + c.good + ' khách tiềm năng mới' + (c.oldSkipped ? '; bỏ qua ' + c.oldSkipped + ' bài cũ hơn ' + dtx182(maxDays) + '' : '') + (c.skipOpen ? '; ' + c.skipOpen + ' bài đọc ngay trên feed (không cần mở)' : '') + '.');
       updCur(); progress();
     };
     const postDone = c => { c.finished++; finishCtx(c); progress(); };
@@ -6053,7 +6056,7 @@ async function runScan(groups, opt) {
         }
         // Bài quá cũ (từ bài thứ ALWAYS+1): ghi "Bỏ qua" ngay; gặp OLD_RUN bài cũ liên tiếp thì thôi cuộn nhóm này
         const ao = ageOrder();
-        for (const sp of ao.skip) if (!queued.has(sp)) upsertReadLog({ id: sp._rid, status: 'done', relevant: false, skipped: 'old', verdict: 'Bỏ qua: bài đăng ' + fmtAge(sp._age) + ' (quá ' + maxDays + ' ngày)' });
+        for (const sp of ao.skip) if (!queued.has(sp)) upsertReadLog({ id: sp._rid, status: 'done', relevant: false, skipped: 'old', verdict: 'Bỏ qua: bài đăng ' + fmtAge(sp._age) + ' (quá ' + dtx182(maxDays) + ')' });
         if (ao.run >= OLD_RUN) oldStop = true;
         idle = fresh ? 0 : idle + 1;
         // Bản 5.49: chỉ bấm giờ đăng mới lấy link — bài đã có khách chờ gửi được bấm không tính trần nhóm; bài thường tối đa 10 bài/vòng, 100 bài/nhóm.
@@ -6085,19 +6088,19 @@ async function runScan(groups, opt) {
         if (Date.now() - t99 >= lim99) { timeStop99 = true; break; }   // bản 5.90 fix99
         // lần trước không thấy bài mới: cuộn hẳn xuống cuối trang để Facebook tải thêm
         await apiW(w, '/api/cdp/eval', idle ? 'window.scrollTo(0, document.documentElement.scrollHeight); true' : 'window.scrollBy(0, Math.round(window.innerHeight * 1.6)); true');
-        await waitRange('<b>' + tag + '</b>: đã thấy ' + seen.size + ' bài' + (ao.skip.size ? ' (' + ao.skip.size + ' bài quá ' + maxDays + ' ngày, bỏ qua)' : '') + ', đã chuyển ' + c.total + ' bài sang cửa sổ đọc, cuộn tiếp', feedSay);
+        await waitRange('<b>' + tag + '</b>: đã thấy ' + seen.size + ' bài' + (ao.skip.size ? ' (' + ao.skip.size + ' bài quá ' + dtx182(maxDays) + ', bỏ qua)' : '') + ', đã chuyển ' + c.total + ' bài sang cửa sổ đọc, cuộn tiếp', feedSay);
       }
       if (!busy()) return;
       // Ghi rõ vì sao thôi cuộn nhóm này
       { const ao2 = ageOrder();
-        let why = oldStop ? 'gặp ' + OLD_RUN + ' bài liên tiếp cũ hơn ' + maxDays + ' ngày'
+        let why = oldStop ? 'gặp ' + OLD_RUN + ' bài liên tiếp cũ hơn ' + dtx182(maxDays) + ''
           : timeStop99 ? 'đã cuộn đủ ' + Math.round(lim99 / 60000) + ' phút cho nhóm này (nhóm đông bài; đổi bằng lệnh bot "mỗi nhóm quét tối đa N phút")'
           : ao2.kept >= maxPosts ? 'đủ ' + maxPosts + ' bài (số bài tối đa mỗi nhóm, chỉnh trong Cài đặt quét)'
           : idle >= 3 ? 'cuộn 3 lần liền không thấy bài mới (Facebook không tải thêm; có thể nhóm chỉ có chừng này bài)'
           : 'đã cuộn tối đa ' + maxRounds + ' lần';
         if (idle >= 3) { const vs = await apiW(w, '/api/cdp/eval', 'document.visibilityState').catch(() => ({})); if (vs.value === 'hidden') why = 'trang trong cửa sổ feed đang bị ẩn (cửa sổ bị thu nhỏ) nên Facebook không tải thêm bài. Bật "Chạy ẩn (headless)" trong Cài đặt quét'; }
         c.oldSkipped += ao2.skip.size;
-        addLog('nhom', 'Nhóm ' + g.name + ': cuộn ' + rounds + ' lần, thấy ' + seen.size + ' bài' + (ao2.skip.size ? ' (' + ao2.skip.size + ' bài quá ' + maxDays + ' ngày, bỏ qua)' : '') + '. Thôi cuộn vì ' + why + '.'); }
+        addLog('nhom', 'Nhóm ' + g.name + ': cuộn ' + rounds + ' lần, thấy ' + seen.size + ' bài' + (ao2.skip.size ? ' (' + ao2.skip.size + ' bài quá ' + dtx182(maxDays) + ', bỏ qua)' : '') + '. Thôi cuộn vì ' + why + '.'); }
       // Bản 5.49: bỏ vòng cứu 15 bài bằng rê chuột giờ đăng — bài thiếu link còn lại đọc trên feed, lần quét sau bấm giờ đăng thử lại
       // phần lớn bài không đọc được giờ đăng: lưu mẫu trang để chỉnh cách đọc theo Facebook thật
       { const ps = [...seen.values()], noAge = ps.filter(p => p._age === null || p._age === undefined).length;
@@ -6210,7 +6213,7 @@ async function runScan(groups, opt) {
       // Mở bài mới biết bài quá cũ (từ bài thứ ALWAYS+1): bỏ qua, không tốn lượt AI
       if (tooOld()) {
         c.oldSkipped++;
-        upsertReadLog({ id: p._rid, ...readEntryFrom(p), deep: !!deep, status: 'done', relevant: false, skipped: 'old', verdict: 'Bỏ qua: bài đăng ' + fmtAge(p._age) + ' (quá ' + maxDays + ' ngày)' });
+        upsertReadLog({ id: p._rid, ...readEntryFrom(p), deep: !!deep, status: 'done', relevant: false, skipped: 'old', verdict: 'Bỏ qua: bài đăng ' + fmtAge(p._age) + ' (quá ' + dtx182(maxDays) + ')' });
         save(); postDone(c); return;
       }
       // Bản 5.49: đọc lại có chọn lọc — bài dưới 90% mà thuộc ngành thì xếp lại cho tab đọc rảnh đọc lại 1 lần sau 2 phút, rồi mới xét agent (không đọc trùng tất cả)
@@ -6295,7 +6298,7 @@ async function runScan(groups, opt) {
     };
 
     // ---------- Agent phân tích một bài (ngay khi đọc xong); pre = kết quả đã phân tích chung lô ----------
-    const postDataOf = ({ p, c }) => ({ postText: p.text, postAuthor: p.author, postUrl: p.postUrl, group: c.g.name, profileUrl: p.profileUrl, comments: p.comments });
+    const postDataOf = ({ p, c }) => ({ postText: p.text, postAuthor: p.author, postUrl: p.postUrl, group: c.g.name, profileUrl: p.profileUrl, comments: p.comments, postedAt: p._postedAt || 0 });   // bản 5.90 fix182: kèm giờ đăng
     const analyzeOne = async (job, pre) => {
       const { p, c, deep } = job, { g, gp } = c;
       const label = p._label, prev = p._prev, newCnt = prev ? (p.comments || []).filter(x => x.isNew).length : (p.comments || []).length;
@@ -6416,13 +6419,14 @@ async function runScan(groups, opt) {
     save(); if (currentTab === 'nhom') renderReadLog();
     setScanUI(false); updateGroupStatus();
     const scanned = (db.readLog || []).filter(r => myRids590.has(r.id) && (r.lastScanAt && r.lastScanAt >= scanStartAt || r.t >= scanStartAt)), withLink = scanned.filter(r => r.url).length, miss57 = scanned.filter(needLink181).length, skip181 = scanned.filter(skipLink181).length;   // bản 5.90 fix181
-    const summary = (scanStop || stopReason ? 'Đã dừng. ' : 'Quét xong. ') + done + ' nhóm, ' + totalPosts + ' bài, ' + totalGood + ' khách tiềm năng mới' +
-      (scanned.length ? ' · ' + withLink + ' bài có link' + (miss57 ? ', ' + miss57 + ' bài liên quan còn thiếu link (lượt sau tự lấy lại)' : ', bài liên quan đều đã có link') + (skip181 ? ', ' + skip181 + ' bài không thuộc ngành không cần link' : '') : '') + '.';
+    const lp182 = loopNow182(scanStartAt).length > 0, s182 = sum182(scanStartAt);   // bản 5.90 fix182
+    const summary = (lp182 ? '⏱ Quét lặp ' + hhmm(scanStartAt) + ': ' : '') + (scanStop || stopReason ? 'Đã dừng. ' : 'Quét xong. ') + done + ' nhóm, ' + totalPosts + ' bài, ' + totalGood + ' khách tiềm năng mới' +
+      (scanned.length ? ' · ' + withLink + ' bài có link' + (miss57 ? ', ' + miss57 + ' bài liên quan còn thiếu link (lượt sau tự lấy lại)' : ', bài liên quan đều đã có link') + (skip181 ? ', ' + skip181 + ' bài không thuộc ngành không cần link' : '') : '') + '.' + s182;
     scanMsg('<b>' + summary + '</b>' + (totalGood ? ' Xem khách ở "Kết quả đọc" bên dưới.' : ''));
     addLog('nhom', summary);
-    if (typeof tgNotify === 'function') tgNotify('scan', '✅ ' + summary);
+    if (typeof tgNotify === 'function' && !(lp182 && !totalGood)) tgNotify('scan', '✅ ' + summary);   // bản 5.90 fix182: quét lặp không có khách thì không báo
     try { if (typeof sheet96AfterScan === 'function') sheet96AfterScan(scanStartAt, ACC).catch(e => addLog('loi', 'Gửi Google Sheet lỗi: ' + e.message)); } catch (e96) {}   // bản 5.90 fix96
-    toast(summary, 6000);
+    if (!(lp182 && !totalGood)) toast(summary, 6000);
     refreshScanStatus();
   }
 }
@@ -6434,7 +6438,7 @@ let leadIdx = new Map();
 function leadBox(l) {
   if (!l) return '';
   if (l.tier === 'X') return '<div class="lb lb-x">' + (l.agent && SELLER_ROLES.includes(l.agent.role) ? 'Người bán / đối thủ: bỏ qua' : 'Không phải khách') + '</div>';
-  const tag = '<span class="tier ' + l.tier + '">' + l.tier + '</span> ';
+  const tag = '<span class="tier ' + l.tier + '">' + l.tier + '</span> ' + chip182(l);   // bản 5.90 fix182
   const busy0 = sending; // bản 3.9: đang quét vẫn bấm gửi được, tool gửi ngay sau khi đọc xong bài đang dở
   if (l.autoDone) return '<div class="lb lb-auto">' + tag + linkRow(l) + '🤖 <b>Đã tự ' + esc(l.autoDone) + '</b>' + (l.repliedAt ? ' lúc ' + fmtTime(l.repliedAt) : '') +
     '<div class="hint" style="margin-top:4px">Câu đã gửi: ' + esc(l.reply || '') + '</div>' + (/nhắn tin/.test(l.autoDone) ? '' : dmBox(l, busy0)) + '</div>';
@@ -6773,7 +6777,7 @@ $('readList').addEventListener('toggle', e => {
 
 // ----- Gửi các tin đã duyệt: lần lượt, giãn cách anh cài (mặc định 15 phút/khách) -----
 let sending = false, sendStop = false;
-const sendQueueAll = () => db.leads.filter(l => willSend(l) && (l.postUrl || groupUrlOf(l.group)) && (l.reply || '').trim() && !isTpl45(l)).sort((a, b) => (a.approvedAt || a.seenAt || 0) - (b.approvedAt || b.seenAt || 0));
+const sendQueueAll = () => db.leads.filter(l => willSend(l) && (l.postUrl || groupUrlOf(l.group)) && (l.reply || '').trim() && !isTpl45(l) && !block182(l)).sort((a, b) => (rank182(a) - rank182(b)) || ((a.approvedAt || a.seenAt || 0) - (b.approvedAt || b.seenAt || 0)));   // bản 5.90 fix182
 // bản 4.4: tin của khách nào do tài khoản tìm ra khách đó gửi (tài khoản đã xóa thì tài khoản quét gửi)
 const leadAcc = l => { const a = l && l.acc; return a && a !== 'main' && (db.accounts || []).some(x => x.id === a) ? a : 'main'; };
 const sendQueue = () => sendQueueAll().filter(l => leadAcc(l) === ACC);
@@ -7121,6 +7125,7 @@ async function sendApprovedRun(pf179) {   // bản 5.90 fix179: pf179 = ngành (
     for (let i = 0; i < q.length && !sendStop; i++) {
       const l = q[i];
       if (!willSend(l) || isTpl45(l)) continue;
+      if (block182(l)) { addLog('duyet', 'Không gửi cho ' + (l.author || '?') + ': ' + (st182(l) === 'done' ? 'khách đã tìm được chỗ' : 'đã qua ngày khách cần') + ' (bình thường, không phải lỗi).'); continue; }   // bản 5.90 fix182
       if (isVpsFlagged(l) && !l.ib51) { addLog('duyet', 'Không bình luận cho ' + (l.author || '?') + ': hồ sơ đang để "chỉ nhắn riêng" (bản 5.90 fix27 chặn bình luận công khai lọt qua).'); continue; }                      // anh vừa bỏ tick / còn câu mẫu (bản 4.6)
       if (l.status !== 'approved') { l.status = 'approved'; l.approvedAt = Date.now(); addLog('duyet', 'Duyệt (tích sẵn, anh đã xem) tin cho ' + (l.author || '?') + '.'); }
       if (alreadyAnswered(l)) {
@@ -7599,6 +7604,7 @@ async function runAutoQueue(waitAll) {
       continue;
     }
     // bản 4.6: khách mà Luna còn đang viết câu thì chờ (cuối lượt quét chờ tối đa 3 phút), không gửi câu mẫu
+    try { pri182(autoQueue); } catch (e182) { /* bản 5.90 fix182 */ }
     const wi = autoQueue.findIndex(x => x._auto === undefined);
     if (wi < 0) { if (!waitAll || Date.now() - (runAutoQueue.w0 || (runAutoQueue.w0 = Date.now())) > 180000) { runAutoQueue.w0 = 0; break; } await sleep(2000); continue; }
     runAutoQueue.w0 = 0;
@@ -11566,6 +11572,7 @@ const TOOL_GUIDE42 = 'CÁCH TOOL HOẠT ĐỘNG (chỉ anh đúng tên mục, KH
   '- (bản fix171) Up bài: ô Tối đa của mỗi khung giờ = số lần MỖI tài khoản up bài đó trong khung, tính gộp mọi nhóm (chia đều, nhóm ít up đi trước); bài tick 2 tài khoản thì gấp đôi. 15 phút giãn cách tính riêng từng lượt đăng (bài trong 1 nhóm), các nhóm khác của bài không phải chờ.\n' +
   '- (bản fix172) Tiện ích Nuôi tài khoản: khung cài đặt gọn — 4 thẻ việc (Lướt bảng tin, Xem Reels, Xem video, Nhận kết bạn) có công tắc bật/tắt + 1 ô số; Mức nhanh Nhẹ/Vừa/Mạnh; Tự chạy mỗi … phút; tỉ lệ like và thời gian xem ở Nâng cao. Lệnh tien_ich (viec nuoi) vẫn đặt được các số này.\n' +
   '- (bản fix173) Bản quyền: tool cần đăng nhập Gmail (nút Đăng nhập bằng Google trên màn khóa) và được người bán duyệt trên timkhach.phamtruong.pro.vn mới chạy; hết hạn / bị khóa thì tool khóa lại, dữ liệu giữ nguyên; mất mạng chạy tiếp tối đa 3 ngày. Xem ở Cài đặt › Bản quyền, lệnh ban_quyen.\n' +
+  '- (bản fix182) Quét khách: ô "⏱ Khách cần theo thời gian" ở thẻ Phạm vi và lịch quét, RIÊNG từng ngành (thuê phòng, đặt chỗ…). Tick thì: quét lặp tự động mỗi 30 phút (sửa được) từ 06:00 đến 23:00 bằng các tài khoản đã tick, mỗi lượt chỉ đọc bài mới, nhóm 14 ngày chưa ra khách 2 giờ mới quét lại; AI đọc ngày khách cần (tối nay / mai tính theo lúc khách đăng); khách đã qua ngày cần hoặc đã tìm được thì KHÔNG tự bình luận / nhắn (nhãn xám, bình thường); khách cần hôm nay / mai có nhãn đỏ GẤP, lên đầu hàng gửi và báo Telegram; bài chào phòng có giá là người bán. Không tick thì ngành quét như cũ. Lệnh Agent: thoi_gian_khach.\n' +
   '- (bản fix181) Quét khách: dòng 🔗 ghi rõ — bài liên quan còn thiếu link (cam), bài không thuộc ngành không cần link (xám, không phải lỗi), khách đăng ẩn danh chưa có link (ghi lý do).\n' +
   '- (bản fix180) Chrome chạy ẩn của tool không còn giành chuột / bàn phím: đang xem phim hay gõ việc khác mà Chrome ẩn tự nhảy lên thì tool trả ngay về cửa sổ anh đang dùng. Mọi cài đặt tự lưu ngay khi đổi (kể cả đang gõ dở), mọi nút 💾 Lưu cùng một kiểu — bấm chỉ để thêm yên tâm.\n' +
   '- (bản fix179) Quét khách: nút "Gửi N tin đã duyệt" chỉ tính và chỉ gửi khách của ngành đang chọn (chọn "Tất cả hồ sơ" thì gửi hết); dòng nhỏ báo ngành khác còn bao nhiêu tin chờ.\n' +
@@ -12106,6 +12113,7 @@ function checkSched59(now) {
 }
 // vẽ lại các ô cài đặt theo ngành đang mở (vào / ra ngành, đổi tick tài khoản)
 function renderSet59() {
+  try { render182(); } catch (e182) { /* bản 5.90 fix182 */ }
   try { renderAutoBar(); } catch (e) {}
   if ($('scanDays') && document.activeElement !== $('scanDays')) $('scanDays').value = pset59(uiProf59(), 'scanDays');
   try { updSchedInfo560(); } catch (e) {}
@@ -16807,6 +16815,219 @@ function sv180Paint() {
 }
 function sv180Init() { sv180Paint(); if (typeof MutationObserver === 'function') new MutationObserver(() => { if (sv180Busy) return; sv180Busy = true; requestAnimationFrame(sv180Paint); }).observe(document.body, { childList: true, subtree: true }); }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sv180Init); else setTimeout(sv180Init, 0);
+// ===================== bản 5.90 fix182 (anh chốt 07/12, mục 96): ô "⏱ Khách cần theo thời gian" RIÊNG TỪNG NGÀNH =====================
+// Ngành thuê phòng / đặt chỗ: khách đăng "cần tối nay" mà hôm sau tool mới thấy thì vô nghĩa. Tick ô này ở ngành nào thì ngành đó:
+//  1) QUÉT LẶP tự động mỗi N phút (mặc định 30) trong khung giờ (mặc định 06:00–23:00), mỗi lượt chỉ đọc bài mới từ lượt trước;
+//     nhóm 14 ngày chưa ra khách thì 2 giờ mới quét lại 1 lần.
+//  2) AI đọc NGÀY KHÁCH CẦN trong bài (ngày nhận / trả, số đêm, số người, ngân sách, gấp, đã tìm được) — "tối nay / mai / thứ 7 này" tính theo lúc khách đăng.
+//  3) Xếp độ gấp: đã qua ngày cần / khách đã tìm được -> không tự bình luận / nhắn (xám, bình thường); cần hôm nay hoặc mai -> lên đầu hàng gửi + báo Telegram.
+//  4) Bài chào phòng / chào dịch vụ (sẵn phòng, giá chỉ …k/đêm) là NGƯỜI BÁN dù có ghi ngày.
+// Ngành không tick: chạy y như trước (mọi hàm dưới đây trả về "không áp dụng").
+// Lưu ở P.t182 = { on, min, from, to, loop: { last, prev, waitAt, warnAcc }, gAt: { groupId: lúc quét lặp gần nhất } } — KHÔNG dùng set59 (set59 lấy giá trị chung cho ngành khác).
+function pf182(pid) { return (db.profiles || []).find(p => p && p.id === pid) || null; }
+function on182(P) { return !!(P && P.t182 && P.t182.on); }
+function cfg182(P) {
+  const c = (P && P.t182) || {}, m = parseInt(c.min, 10);
+  return { min: isNaN(m) ? 30 : Math.min(240, Math.max(10, m)), from: normT590(c.from || '') || '06:00', to: normT590(c.to || '') || '23:00' };
+}
+function day182(ts) { const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime(); }
+function hm182(t) { const m = String(t || '').match(/^(\d{1,2}):(\d{2})/); return m ? (+m[1]) * 60 + (+m[2]) : 0; }
+function inHours182(cf, now) { const d = new Date(now), m = d.getHours() * 60 + d.getMinutes(), f = hm182(cf.from), t = hm182(cf.to); return f === t ? true : f < t ? (m >= f && m < t) : (m >= f || m < t); }
+function dm182(ts) { const d = new Date(ts); return d.getDate() + '/' + (d.getMonth() + 1); }
+function fmt182(ts) {
+  if (!ts) return '';
+  const d = new Date(ts), th = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d.getDay()];
+  return hhmm(ts) + ' ' + th + ' ' + d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear();
+}
+// "dd/mm/yyyy" (hoặc dd/mm) -> mốc 0 giờ của ngày đó; thiếu năm thì lấy năm gần nhất sắp tới tính từ lúc đăng
+function d182(s, base) {
+  const m = String(s || '').match(/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})(?:\s*[\/\-.]\s*(\d{2,4}))?/); if (!m) return 0;
+  const dd = +m[1], mm = +m[2]; if (dd < 1 || dd > 31 || mm < 1 || mm > 12) return 0;
+  let y = m[3] ? +m[3] : new Date(base || Date.now()).getFullYear(); if (y < 100) y += 2000;
+  let t = new Date(y, mm - 1, dd).getTime();
+  if (!m[3] && t < day182(base || Date.now()) - 60 * 864e5) t = new Date(y + 1, mm - 1, dd).getTime();
+  const c = new Date(t); return c.getDate() === dd ? t : 0;
+}
+// giờ đăng bài: từ dữ liệu quét, không có thì tìm trong Kết quả đọc
+function posted182(pd) {
+  if (pd && pd.postedAt) return pd.postedAt;
+  const u = pd && pd.postUrl; if (!u) return 0;
+  const r = (db.readLog || []).find(x => x && x.url === u); return (r && r.postedAt) || 0;
+}
+// phần thêm vào dữ liệu gửi AI (bài + giờ hiện tại) — chỉ ngành đã tick
+function t182In(P, pd) {
+  if (!on182(P)) return {};
+  const at = posted182(pd);
+  return { dang_luc: at ? fmt182(at) + ' (giờ Việt Nam, ước lượng theo "x giờ trước" của Facebook)' : 'không rõ', bay_gio: fmt182(Date.now()) };
+}
+// luật thêm cho AI — chỉ ngành đã tick
+function t182Rules(P) {
+  if (!on182(P)) return '';
+  return ['',
+    'NGÀNH NÀY KHÁCH CẦN THEO THỜI GIAN (thuê phòng, đặt chỗ…) — làm thêm:',
+    '- Bài hoặc bình luận đang CHÀO phòng / chào dịch vụ ("sẵn phòng", "còn phòng", "nhận khách", "giá chỉ …k/đêm", "ib đặt phòng", liệt kê nhiều căn kèm giá, khuyến mãi lễ tết) là NGƯỜI BÁN (vai_tro "nguoi_ban_doi_thu"), dù có ghi ngày tháng. Chỉ người đang TÌM / HỎI THUÊ mới là khách.',
+    '- Với MỖI người là khách, thêm trường "can_luc": {"tu": "dd/mm/yyyy" ngày nhận phòng / bắt đầu cần ("" nếu không rõ), "den": "dd/mm/yyyy" ngày trả phòng / kết thúc ("" nếu không rõ), "so_dem": số (0 nếu không rõ), "so_nguoi": số (0 nếu không rõ), "ngan_sach": "..." ("" nếu không có), "gap": true nếu khách cần ngay (hôm nay, tối nay, gấp, ngay bây giờ), "da_xong": true nếu chủ bài đã nói tìm được / đã chốt / xin đóng bài}.',
+    '- "tối nay", "hôm nay", "mai", "cuối tuần này", "thứ 7 này", "noel"… tính theo dang_luc (lúc khách ĐĂNG bài) trong dữ liệu, KHÔNG theo bay_gio. Ngày không ghi năm: lấy năm gần nhất kể từ dang_luc. Không có ngày thì để "tu": "" — không đoán.'
+  ].join('\n');
+}
+// AI trả can_luc -> lưu l.need182 (gọi lúc tạo khách mới)
+function need182(l, p, pd, P) {
+  if (!l || !p || !on182(P) || !p.can_luc || typeof p.can_luc !== 'object') return;
+  const c = p.can_luc, at = posted182(pd) || Date.now(), from = d182(c.tu, at), to = d182(c.den, at);
+  l.need182 = { from, to: to && to >= from ? to : 0, nights: Math.max(0, parseInt(c.so_dem, 10) || 0), people: Math.max(0, parseInt(c.so_nguoi, 10) || 0),
+    budget: String(c.ngan_sach || '').slice(0, 80), urgent: c.gap === true || c.gap === 'true', done: c.da_xong === true || c.da_xong === 'true', at };
+  if (/^[SAB]$/.test(l.tier || '') && st182(l) === 'gap' && typeof tgNotify === 'function') {
+    try { tgNotify('lead', '🔴 KHÁCH CẦN GẤP (' + pfShort(P) + '): ' + (l.author || '?') + ' — ' + range182(l.need182) + (l.need182.people ? ', ' + l.need182.people + ' người' : '') + (l.need182.budget ? ', ' + l.need182.budget : '') + '\n"' + String(l.text || '').replace(/\s+/g, ' ').slice(0, 200) + '"\n' + (l.postUrl || l.group || '')); } catch (e) { /* chưa nối Telegram */ }
+  }
+}
+function range182(n) {
+  if (!n) return '';
+  if (n.from) return 'cần ' + dm182(n.from) + (n.to && n.to !== n.from ? '–' + dm182(n.to) : '') + (n.nights ? ' (' + n.nights + ' đêm)' : '');
+  return n.urgent ? 'cần ngay' : 'chưa rõ ngày';
+}
+// chủ bài đã nói tìm được / đã chốt (trong bài hoặc bình luận của chính họ ở lần đọc gần nhất)
+function done182(l) {
+  const re = /(đã|da)\s*(tìm|tim|có|co|thuê|thue|chốt|chot|đặt|dat|book|kiếm|kiem)\s*(được|duoc|đc|dc)?\s*(phòng|phong|chỗ|cho|nhà|nha|rồi|roi|ạ|a\b)|xin\s*(phép\s*)?đóng|đóng\s*bài|đã\s*xong|close\s*(bài|post|topic)|^\s*closed?\s*$/i;
+  if (re.test(String(l.postText || '').slice(-300))) return true;
+  const r = l.postUrl ? (db.readLog || []).find(x => x && x.url === l.postUrl) : null; if (!r || !Array.isArray(r.comments)) return false;
+  const who = norm(l.postAuthor || '');
+  return !!who && r.comments.some(c => c && norm(c.author || '') === who && re.test(String(c.text || '')));
+}
+// trạng thái: '' không áp dụng · 'gap' cần hôm nay / mai · 'ok' ngày còn xa · 'nodate' chưa rõ ngày · 'exp' đã qua ngày cần · 'done' khách đã tìm được
+function st182(l) {
+  const n = l && l.need182; if (!n || !on182(pf182(l.prof))) return '';
+  if (n.done || done182(l)) return 'done';
+  const today = day182(Date.now());
+  if (n.from) { if (today > n.from) return 'exp'; return n.from - today <= 864e5 ? 'gap' : 'ok'; }
+  if (n.urgent) return Date.now() - (n.at || l.createdAt || Date.now()) > 24 * 36e5 ? 'exp' : 'gap';
+  return 'nodate';
+}
+function block182(l) { const s = st182(l); return s === 'exp' || s === 'done'; }
+function rank182(l) { const s = st182(l); return s === 'gap' ? 0 : s === 'ok' ? 1 : 2; }
+function pri182(q) { if (!Array.isArray(q) || q.length < 2 || !q.some(x => st182(x) === 'gap')) return; const a = q.slice().sort((x, y) => rank182(x) - rank182(y)); q.length = 0; q.push(...a); }
+// nhãn cạnh hạng khách (Kết quả đọc)
+function chip182(l) {
+  const s = st182(l); if (!s) return '';
+  const n = l.need182, ex = (n.people ? ' · ' + n.people + ' người' : '') + (n.budget ? ' · ' + esc(n.budget) : '');
+  if (s === 'gap') return '<span class="c182 c182r" title="Khách cần trong hôm nay / ngày mai: lên đầu hàng gửi, đã báo Telegram">🔴 GẤP · ' + esc(range182(n)) + ex + '</span> ';
+  if (s === 'ok') return '<span class="c182" title="Ngày khách cần (AI đọc trong bài)">📅 ' + esc(range182(n)) + ex + '</span> ';
+  if (s === 'nodate') return '<span class="c182 c182g" title="Bài không ghi ngày cụ thể">📅 chưa rõ ngày' + ex + '</span> ';
+  if (s === 'done') return '<span class="c182 c182g" title="Chủ bài đã nói tìm được / đã chốt / xin đóng bài">⚪ Khách đã tìm được — không tự nhắn (bình thường, không phải lỗi)</span> ';
+  return '<span class="c182 c182g" title="Ngày khách cần đã qua: khách gần như chắc đã có chỗ, tool không tự bình luận / nhắn tin">⚪ Đã qua ngày cần' + (n.from ? ' (' + dm182(n.from) + ')' : '') + ' — không tự nhắn (bình thường, không phải lỗi)</span> ';
+}
+// ---- cổng tự bình luận / tự nhắn: khách đã qua ngày cần hoặc đã tìm được thì không làm ----
+{ const o45 = autoBase45; autoBase45 = l => o45(l) && !block182(l); }
+{ const o52 = cmtBase52; cmtBase52 = l => o52(l) && !block182(l); }
+// ---- số ngày quét của lượt QUÉT LẶP: chỉ bài mới từ lượt trước (+1 giờ chồng cho chắc), tối đa = "Chỉ quét bài trong N ngày" ----
+function win182(pid) {
+  const d = days59(pid), P = pf182(pid), c = P && P.t182;
+  if (!on182(P) || !c.loop || !c.loop.prev || Date.now() - (c.loop.last || 0) > 5 * 60000) return d;
+  return Math.min(d, Math.max(1 / 24, (Date.now() - c.loop.prev) / 864e5 + 1 / 24));
+}
+function dtx182(d) { return d >= 1 ? (Math.round(d * 10) / 10) + ' ngày' : Math.max(1, Math.round(d * 24)) + ' giờ'; }
+// ngành nào vừa được QUÉT LẶP bắt đầu lượt này (để lượt quét lặp không báo Telegram "quét xong" khi không có khách)
+function loopNow182(t0) { return profiles().filter(P => on182(P) && P.t182.loop && P.t182.loop.last && Math.abs((t0 || 0) - P.t182.loop.last) < 5 * 60000); }
+// dòng tóm tắt cuối lượt cho ngành đã tick
+function sum182(t0) {
+  const L = (db.leads || []).filter(l => l && (l.createdAt || 0) >= (t0 || 0) && /^[SAB]$/.test(l.tier || '') && on182(pf182(l.prof)));
+  if (!L.length) return '';
+  const g = L.filter(l => st182(l) === 'gap'), ok = L.filter(l => st182(l) === 'ok'), ex = L.filter(l => block182(l)), nd = L.filter(l => ['nodate', ''].includes(st182(l)));
+  const ds = a => [...new Set(a.map(l => range182(l.need182).replace(/^cần /, '')))].slice(0, 3).join(', ');
+  return ' ⏱ ' + L.length + ' khách mới theo thời gian' + ' — ' + [g.length && g.length + ' cần gấp (' + ds(g) + ', lên đầu hàng gửi)', ok.length && ok.length + ' có ngày (' + ds(ok) + ')', nd.length && nd.length + ' chưa rõ ngày',
+    ex.length && ex.length + ' đã qua ngày cần / đã tìm được, không tự nhắn (bình thường, không phải lỗi)'].filter(Boolean).join('; ') + '.';
+}
+// ---- QUÉT LẶP ----
+function hot182(pid) { const t = Date.now() - 14 * 864e5, s = new Set(); for (const l of db.leads || []) if (l && l.prof === pid && (l.createdAt || 0) >= t && /^[SAB]$/.test(l.tier || '') && l.group) s.add(l.group); return s; }
+function checkLoop182() {
+  try {
+    if (!DESKTOP || !window.__tlkReady || LANE || !db || !db.profiles) return;
+    const now = Date.now();
+    for (const P of profiles()) {
+      if (!on182(P)) continue;
+      const c = P.t182, cf = cfg182(P); c.loop = c.loop || {};
+      if (!inHours182(cf, now)) continue;
+      if (c.loop.last && now - c.loop.last < cf.min * 60000) continue;
+      const accs = scanAccs55(P.id);
+      if (!accs.length) { if (!c.loop.warnAcc || now - c.loop.warnAcc > 6 * 36e5) { c.loop.warnAcc = now; save(); addLog('loi', '⏱ Quét lặp ngành ' + pfShort(P) + ': chưa tick tài khoản quét nào nên chưa quét được — anh tick ít nhất 1 tài khoản ở "Tài khoản quét" của ngành.'); try { render182(); } catch (e) { /* chưa mở trang */ } } continue; }
+      const busy = a => a === 'main' ? (scanning || sending) : accBusy44(a);
+      if (accs.every(busy)) { if (!c.loop.waitAt) { c.loop.waitAt = now; save(); addLog('nhom', '⏱ Quét lặp ngành ' + pfShort(P) + ': tài khoản quét đang bận (quét / gửi tin) — chờ xong rồi quét (bình thường, không phải lỗi).'); } continue; }
+      const gs = schedGroups59(P.id);
+      if (!gs.length) { if (!c.loop.warnG || now - c.loop.warnG > 6 * 36e5) { c.loop.warnG = now; save(); addLog('loi', '⏱ Quét lặp ngành ' + pfShort(P) + ': ngành chưa có nhóm nào để quét.'); } continue; }
+      const hot = hot182(P.id); c.gAt = c.gAt || {};
+      const due = gs.filter(g => hot.has(g.name) || hot.has(g.slug) || !c.gAt[g.id] || now - c.gAt[g.id] >= 2 * 36e5 - 60000);
+      c.loop.prev = c.loop.last || 0; c.loop.last = now; c.loop.waitAt = 0;
+      if (!due.length) { save(); continue; }
+      for (const g of due) c.gAt[g.id] = now;
+      save();
+      const nh = due.filter(g => hot.has(g.name) || hot.has(g.slug)).length;
+      addLog('nhom', '⏱ Quét lặp ngành ' + pfShort(P) + ' lúc ' + hhmm(now) + ': ' + due.length + ' nhóm (' + nh + ' nhóm hay ra khách quét mỗi ' + cf.min + ' phút, nhóm khác 2 giờ/lần)' +
+        (c.loop.prev ? ', chỉ đọc bài mới từ lượt ' + hhmm(c.loop.prev) : '') + ' bằng ' + accs.map(accName).join(', ') + '.');
+      startScanMulti55(accs, due, [P.id], 'quét lặp', true);
+      try { render182(); } catch (e) { /* chưa mở trang */ }
+      return;   // mỗi phút tối đa 1 ngành bắt đầu
+    }
+  } catch (e) { console.error(e); }
+}
+setInterval(checkLoop182, 60000);
+// ---- ô cài đặt ở thẻ "🗓 Phạm vi và lịch quét" ----
+function render182() {
+  const el = $('t182Bar'); if (!el) return;
+  const P = uiProf59(); if (!P) return;
+  const on = on182(P), cf = cfg182(P), a = document.activeElement;
+  if (!el.dataset.built) {
+    el.dataset.built = '1';
+    el.innerHTML = '<label class="chk" style="margin:0" title="Tick cho ngành mà khách cần theo ngày (thuê phòng, đặt bàn, đặt chỗ…). Không tick thì ngành quét như hiện tại."><input type="checkbox" id="t182On"> ⏱ Khách cần theo thời gian <span class="hint">(thuê phòng, đặt chỗ…)</span></label>' +
+      '<span id="t182Opt" style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap">quét lặp mỗi <input type="text" id="t182Min" inputmode="numeric" style="width:52px"> phút, từ ' +
+      t590Html('id="t182From" style="width:76px"', cf.from) + ' đến ' + t590Html('id="t182To" style="width:76px"', cf.to) + '</span>' +
+      '<div class="hint ws76full" id="t182Info"></div>';
+  }
+  $('t182On').checked = on;
+  if (a !== $('t182Min')) $('t182Min').value = String(cf.min);
+  if (a !== $('t182From')) $('t182From').value = cf.from;
+  if (a !== $('t182To')) $('t182To').value = cf.to;
+  $('t182Opt').style.opacity = on ? '1' : '.55';
+  const info = $('t182Info'), accs = scanAccs55(P.id), lp = (P.t182 && P.t182.loop) || {};
+  if (!on) { info.style.color = ''; info.textContent = 'Đang tắt: ngành ' + pfShort(P) + ' quét như hiện tại (bấm Bắt đầu quét hoặc hẹn giờ).'; return; }
+  if (!accs.length) { info.style.color = '#f59e0b'; info.textContent = '⚠ Chưa tick tài khoản quét nào cho ngành này nên quét lặp chưa chạy — anh tick ít nhất 1 tài khoản ở "Tài khoản quét".'; return; }
+  const now = Date.now(), inH = inHours182(cf, now), next = lp.last ? lp.last + cf.min * 60000 : now;
+  info.style.color = '';
+  info.textContent = 'Đang bật: quét lặp mỗi ' + cf.min + ' phút từ ' + cf.from + ' đến ' + cf.to + ' bằng ' + accs.map(accName).join(', ') +
+    (lp.last ? ' · lượt gần nhất ' + hhmm(lp.last) : '') + ' · ' + (inH ? 'lượt tới khoảng ' + hhmm(Math.max(now, next)) : 'ngoài khung giờ, ' + cf.from + ' quét lại') +
+    '. AI đọc ngày khách cần: khách đã qua ngày cần hoặc đã tìm được thì không tự nhắn (xám, bình thường); khách cần hôm nay / mai lên đầu hàng gửi và báo Telegram.';
+}
+function save182(why) {
+  const P = uiProf59(); if (!P) return;
+  P.t182 = P.t182 || {};
+  const m = parseInt($('t182Min').value, 10), f = normT590($('t182From').value), t = normT590($('t182To').value);
+  const ch = [];
+  if (!isNaN(m) && m >= 10 && m <= 240 && m !== cfg182(P).min) { P.t182.min = m; ch.push('mỗi ' + m + ' phút'); }
+  if (f && f !== cfg182(P).from) { P.t182.from = f; ch.push('từ ' + f); }
+  if (t && t !== cfg182(P).to) { P.t182.to = t; ch.push('đến ' + t); }
+  if (!ch.length) return;
+  save(); render182();
+  if (why !== 'typing') addLog('caidat', '⏱ Ngành ' + pfShort(P) + ': quét lặp ' + ch.join(', ') + '.');
+}
+let t182Deb = 0;
+document.addEventListener('change', e => {
+  const id = e.target && e.target.id;
+  if (id === 't182On') {
+    const P = uiProf59(); if (!P) return;
+    P.t182 = P.t182 || {}; P.t182.on = !!e.target.checked;
+    if (P.t182.on) { P.t182.loop = P.t182.loop || {}; P.t182.loop.prev = 0; }
+    save(); render182();
+    addLog('caidat', '⏱ Ngành ' + pfShort(P) + ': ' + (P.t182.on ? 'BẬT "Khách cần theo thời gian" — quét lặp mỗi ' + cfg182(P).min + ' phút (' + cfg182(P).from + '–' + cfg182(P).to + '), AI đọc ngày khách cần, khách đã qua ngày cần thì không tự nhắn.' : 'tắt "Khách cần theo thời gian" — ngành quét như trước.'));
+    if (P.t182.on) setTimeout(checkLoop182, 1500);
+    return;
+  }
+  if (id === 't182Min' || id === 't182From' || id === 't182To') { clearTimeout(t182Deb); save182(); if (id === 't182Min' && $('t182Min')) { const m = parseInt($('t182Min').value, 10); if (isNaN(m) || m < 10 || m > 240) { toast('Số phút quét lặp từ 10 đến 240.'); $('t182Min').value = String(cfg182(uiProf59()).min); } } }
+});
+document.addEventListener('input', e => {
+  const id = e.target && e.target.id;
+  if (id === 't182Min' || id === 't182From' || id === 't182To') { clearTimeout(t182Deb); t182Deb = setTimeout(() => save182('typing'), 700); }   // tự lưu cả khi đang gõ dở (mục 93)
+});
+setInterval(() => { try { if (currentTab === 'nhom') render182(); } catch (e) { /* chưa mở trang */ } }, 30000);
+setTimeout(() => { try { render182(); } catch (e) { /* chưa mở trang */ } }, 1500);
+document.head.insertAdjacentHTML('beforeend', '<style>.c182{display:inline-block;font-size:11.5px;line-height:1.5;padding:0 7px;border-radius:9px;border:1px solid var(--line2,#334155);margin-right:4px;white-space:nowrap}.c182r{color:#ef4444;border-color:#ef4444;font-weight:600}.c182g{color:var(--mut,#94a3b8)}#t182Bar{flex-wrap:wrap;gap:6px 10px;align-items:center}</style>');
 // bản 5.90 fix41: nút 💾 Lưu ở mục Kết bạn — ghi lại mọi ô của mục (kể cả ô đang gõ dở) rồi báo đã lưu những gì
 function ti41Commit() {
   const c = ti32().friend;
@@ -17282,6 +17503,17 @@ Object.assign(CMD41, {
     if (ch.length) { save(); renderSet59(); addLog('caidat', 'Agent đổi cài đặt ngành ' + pfShort(P) + ': ' + ch.join(', ') + '.'); }
     const o = sched59(P);
     return (ch.length ? 'Đã ' + ch.join(', ') + '. ' : '') + 'Ngành ' + pfShort(P) + ': tự bình luận ' + (pset59(P, 'autoComment') === '1' ? 'BẬT' : 'tắt') + ', tự nhắn tin ' + (pset59(P, 'autoDM') === '1' ? 'BẬT' : 'tắt') + ', tối đa ' + pset59(P, 'autoDaily') + ' khách/ngày, quét bài trong ' + pset59(P, 'scanDays') + ' ngày, ' + (o ? 'hẹn quét ' + hhmm(o.at) : 'chưa hẹn giờ quét') + '.';
+  } },
+  thoi_gian_khach: { mo_ta: 'Xem / bật / tắt ô "⏱ Khách cần theo thời gian" của 1 ngành (thuê phòng, đặt chỗ…): quét lặp tự động mỗi N phút trong khung giờ, AI đọc ngày khách cần, khách đã qua ngày cần / đã tìm được thì không tự nhắn, khách cần hôm nay / mai lên đầu hàng gửi + báo Telegram. tham_so: {nganh: "tên ngành", bat: true/false, phut: 10–240, tu: "HH:MM", den: "HH:MM"}; chỉ {nganh} để xem', outward: true, run: async a => {   // bản 5.90 fix182
+    const P = a.nganh ? profiles().find(p => ag35Like(p.name, a.nganh)) : uiProf59();
+    if (!P) return 'Không thấy ngành "' + a.nganh + '".';
+    const ch = []; P.t182 = P.t182 || {};
+    if (typeof a.bat === 'boolean') { P.t182.on = a.bat; if (a.bat) { P.t182.loop = P.t182.loop || {}; P.t182.loop.prev = 0; } ch.push((a.bat ? 'bật' : 'tắt') + ' Khách cần theo thời gian'); }
+    if (a.phut !== undefined && a.phut !== null && a.phut !== '') { const n = ag35N(a.phut, 10, 240); if (n === null) return 'Số phút quét lặp từ 10 đến 240.'; P.t182.min = n; ch.push('quét lặp mỗi ' + n + ' phút'); }
+    for (const [k, v, nm] of [['from', a.tu, 'từ'], ['to', a.den, 'đến']]) if (v) { const t = normT590(String(v)); if (!t) return 'Giờ chưa đúng (vd 06:00).'; P.t182[k] = t; ch.push(nm + ' ' + t); }
+    if (ch.length) { save(); try { render182(); } catch (e) { /* chưa mở trang */ } addLog('caidat', 'Agent đổi ⏱ ngành ' + pfShort(P) + ': ' + ch.join(', ') + '.'); if (on182(P)) setTimeout(checkLoop182, 1500); }
+    const cf = cfg182(P), lp = (P.t182 && P.t182.loop) || {};
+    return (ch.length ? 'Đã ' + ch.join(', ') + '. ' : '') + 'Ngành ' + pfShort(P) + ': Khách cần theo thời gian ' + (on182(P) ? 'BẬT — quét lặp mỗi ' + cf.min + ' phút từ ' + cf.from + ' đến ' + cf.to + ' bằng ' + (scanAccs55(P.id).map(accName).join(', ') || '(chưa tick tài khoản quét)') + (lp.last ? ', lượt gần nhất ' + hhmm(lp.last) : '') : 'TẮT (quét như bình thường)') + '.';
   } },
   gui_sheet: { mo_ta: 'Google Sheet nhận UID khách S/A của 1 ngành (quét xong tool tự gửi: UID, tên Facebook, hạng, ngành, link bài, tên nhóm). tham_so: {nganh: "tên ngành", link: "https://script.google.com/macros/s/.../exec" để đặt / "" để bỏ, gui_thu: true để gửi 1 hàng TEST, gui_lai: true để gửi lại tất cả khách S/A của ngành}; chỉ {nganh} để xem.', outward: true, run: async a => {   // bản 5.90 fix96
     const P = a.nganh ? profiles().find(p => ag35Like(p.name, a.nganh)) : cmtProf39(); if (!P) return 'Không thấy ngành "' + a.nganh + '".'; const cfg = sheet96Cfg(P);
