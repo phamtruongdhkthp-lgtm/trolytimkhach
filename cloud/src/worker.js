@@ -4,7 +4,7 @@
 // - Ảnh/video của bài lưu KV theo mã SHA-256
 // - Durable Object "Hub": WebSocket giữa các máy cài tool và dashboard (báo có dữ liệu mới, trạng thái máy, lệnh từ web)
 
-const KINDS = new Set(['post', 'group', 'cluster', 'prof', 'lead', 'comp', 'ct', 'cfg']);
+const KINDS = new Set(['post', 'group', 'cluster', 'prof', 'lead', 'comp', 'ct', 'cfg', 'ar', 'chat']);   // fix184: ar = cài đặt tự trả lời tin nhắn, chat = cuộc trò chuyện Messenger
 const MAX_MEDIA = 25 * 1024 * 1024;
 const WEB_IDLE = 30 * 86400e3;
 
