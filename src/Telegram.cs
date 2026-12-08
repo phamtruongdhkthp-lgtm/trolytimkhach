@@ -237,6 +237,35 @@ internal static class Telegram
 		}
 	}
 
+	public static Dictionary<string, object> SendPhoto185(string chat, byte[] jpg, string caption, string markupJson)   // bản 5.90 fix185: ảnh bill cọc cho người xác nhận
+	{
+		string tk = Token();
+		if (string.IsNullOrEmpty(tk)) throw new Exception("Chưa có mã bot Telegram.");
+		string bd = "----tlk185" + DateTime.UtcNow.Ticks.ToString("x");
+		HttpWebRequest rq = (HttpWebRequest)WebRequest.Create("https://api.telegram.org/bot" + tk + "/sendPhoto");
+		rq.Method = "POST"; rq.Timeout = 40000; rq.ReadWriteTimeout = 40000; rq.Proxy = null;
+		rq.ContentType = "multipart/form-data; boundary=" + bd;
+		using (MemoryStream ms = new MemoryStream())
+		{
+			Action<string> w = s => { byte[] b = Encoding.UTF8.GetBytes(s); ms.Write(b, 0, b.Length); };
+			Action<string, string> f = (n, v) => { if (v == null) return; w("--" + bd + "\r\nContent-Disposition: form-data; name=\"" + n + "\"\r\n\r\n" + v + "\r\n"); };
+			f("chat_id", chat);
+			f("caption", caption != null && caption.Length > 1000 ? caption.Substring(0, 1000) : caption);
+			f("reply_markup", string.IsNullOrEmpty(markupJson) ? null : markupJson);
+			w("--" + bd + "\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"bill.jpg\"\r\nContent-Type: image/jpeg\r\n\r\n");
+			ms.Write(jpg, 0, jpg.Length);
+			w("\r\n--" + bd + "--\r\n");
+			byte[] all = ms.ToArray();
+			using (Stream st = rq.GetRequestStream()) st.Write(all, 0, all.Length);
+		}
+		string text;
+		try { using (WebResponse rs = rq.GetResponse()) using (StreamReader sr = new StreamReader(rs.GetResponseStream(), Encoding.UTF8)) text = sr.ReadToEnd(); }
+		catch (WebException ex) { if (ex.Response == null) throw new Exception("Không kết nối được Telegram (" + ex.Status.ToString() + ")."); using (StreamReader sr2 = new StreamReader(ex.Response.GetResponseStream(), Encoding.UTF8)) text = sr2.ReadToEnd(); }
+		if (!(json.DeserializeObject(text) is Dictionary<string, object> d)) throw new Exception("Telegram trả về dữ liệu lạ.");
+		if (!d.TryGetValue("ok", out object ok) || !(ok is bool) || !(bool)ok) throw new Exception(d.ContainsKey("description") ? Convert.ToString(d["description"]) : "lỗi không rõ");
+		return d;
+	}
+
 	public static Dictionary<string, object> Call(string method, Dictionary<string, object> args)
 	{
 		if (!allowed.Contains(method))

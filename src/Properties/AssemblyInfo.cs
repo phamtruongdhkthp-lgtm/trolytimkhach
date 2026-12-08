@@ -4,7 +4,7 @@ using System.Runtime.CompilerServices;
 
 [assembly: AssemblyTitle("Trợ lý Tìm Khách")]
 [assembly: AssemblyProduct("Trợ lý Tìm Khách")]
-[assembly: AssemblyFileVersion("5.90.184.0")]
-[assembly: AssemblyVersion("5.90.184.0")]
+[assembly: AssemblyFileVersion("5.90.185.0")]
+[assembly: AssemblyVersion("5.90.185.0")]
 
 

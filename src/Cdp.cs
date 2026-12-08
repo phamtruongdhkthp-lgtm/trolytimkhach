@@ -1791,6 +1791,12 @@ internal class Cdp
 		}
 		catch { }
 	}
+	public string TabShotClip185(string targetId, double x, double y, double w, double h)   // bản 5.90 fix185: chụp đúng vùng ảnh bill khách gửi
+	{
+		Dictionary<string, object> clip = new Dictionary<string, object> { { "x", x }, { "y", y }, { "width", w }, { "height", h }, { "scale", 1 } };
+		Dictionary<string, object> d = TabCall71(targetId, "Page.captureScreenshot", new Dictionary<string, object> { { "format", "jpeg" }, { "quality", 88 }, { "clip", clip } }, 25000);
+		return (d != null && d.ContainsKey("data")) ? ((d["data"] as string) ?? "") : "";
+	}
 	public string TabShot133(string targetId)   // bản 5.90 fix133: chụp ảnh tab lúc lỗi cho trợ lý xem
 	{
 		Dictionary<string, object> d = TabCall71(targetId, "Page.captureScreenshot", new Dictionary<string, object> { { "format", "jpeg" }, { "quality", 55 } }, 20000);
