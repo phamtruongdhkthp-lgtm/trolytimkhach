@@ -1093,7 +1093,7 @@ html.theme-light .clk103d .lu,html.theme-light .clk103d .lu b{color:#7c3aed}
     <button class="big-next" data-next-group><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>MỞ NHÓM TIẾP THEO</button>
   </div>
   <div class="theme-foot"><button class="btn sm" id="themeBtn82" title="Chuyển giao diện Sáng/Tối">☀️ Chuyển sang Sáng</button></div>
-  <div class="side-ver103"><span>Trợ lý Tìm Khách</span><b>Bản 5.90 · Tìm Khách FB</b><small id="lic173side"></small></div>
+  <div class="side-ver103"><span>Trợ lý Tìm Khách</span><b>Bản 5.90 fix188 · Tìm Khách FB</b><small id="lic173side"></small></div>
 </header>
 
 <div class="topbar">
@@ -2189,7 +2189,7 @@ function cl166Reply(who, text, btns) { const ws = cl166.ws; if (ws && ws.readySt
 function cl166Status() {
   const ws = cl166.ws; if (!ws || ws.readyState !== 1) return;
   let text = ''; try { text = statusText41(); } catch (e) { text = 'Tool đang mở.'; }
-  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix187', text, sync: cl166.last } })); } catch (e) {}
+  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix188', text, sync: cl166.last } })); } catch (e) {}
 }
 // ---- đăng nhập / đăng xuất ----
 async function cl166Login() {
@@ -3779,7 +3779,7 @@ function logLineText(x) {
 }
 function allLogText() {
   const L = db.logs || [];
-  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix187)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
+  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix188)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
     '-----\n' + L.map(logLineText).join('\n');
 }
 function showLogTextFallback() {
@@ -3834,7 +3834,7 @@ $('logBody').addEventListener('click', async e => {
     const dk = cpd.dataset.logdaycopy, items = (db.logs || []).filter(x => new Date(x.t).toDateString() === dk);
     if (!items.length) { toast('Ngày này không còn dòng nào.'); return; }
     const d0 = new Date(items[0].t);
-    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix187)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
+    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix188)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
     if (await copy(txt)) toast('Đã sao chép nhật ký ngày ' + d0.toLocaleDateString('vi-VN') + ' (' + items.length + ' dòng).'); else toast('Chưa sao chép được, anh thử lại.');
     return;
   }
@@ -8960,7 +8960,7 @@ const BUMP_SUBMIT157 = text => `(() => { ${UP_ROOT157} if (!R157) return 'nobox'
   if (!btn) { const x = document.getElementById('focused-state-composer-submit'); if (x && R157.contains(x)) btn = x.querySelector('[role="button"]') || x; }
   if (!btn) return 'nobtn';
   btn.click(); return 'clicked'; })()`;
-const BUMP_DUP157 = text => `(() => { ${UP_ROOT157} if (!R157) return 'unknown'; const nz = x => (x || '').normalize('NFC').toLowerCase().replace(/\\s+/g, ' ').trim();
+const BUMP_DUP157 = text => `(() => { ${UP_ROOT157} if (!R157) return 'unknown'; const nz = x => (x || '').normalize('NFC').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, ' ').trim();   /* bản 5.90 fix188: bỏ emoji / dấu câu */
   const T = nz(${JSON.stringify((text || '').slice(0, 40))}); if (!T) return 'unknown';
   const arts = [...R157.querySelectorAll('div[role="article"]')]; if (!arts.length) return 'unknown';
   for (const a of arts) { let s = ''; a.querySelectorAll('div[dir="auto"]').forEach(d => { if (d.closest('div[role="article"]') === a) s += ' ' + d.innerText; }); if (nz(s).includes(T)) return 'found'; }
@@ -10294,8 +10294,8 @@ function upFail73(run, st, err) {
 // Tìm + đánh dấu bình luận up cũ của chính mình: chỉ khớp CHÍNH XÁC văn bản đã ghi
 // trong st.upTexts hoặc bộ câu đẩy cũ, và khác văn bản mới vừa đăng. Không khớp theo
 // chuỗi con, không xóa khi không khớp chính xác, không bao giờ xóa bình luận mới nhất.
-const UP_MARK_DEL_JS = (olds, newText) => `(() => { const nz = x => (x || '').normalize('NFC').toLowerCase().replace(/\\s+/g, ' ').trim();
-  const oldsN = ${JSON.stringify((olds || []).map(x => String(x).normalize('NFC').toLowerCase().replace(/\\s+/g, ' ').trim()).filter(Boolean))};
+const UP_MARK_DEL_JS = (olds, newText) => `(() => { const nz = x => (x || '').normalize('NFC').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, ' ').trim();   /* bản 5.90 fix188: bỏ emoji / dấu câu */
+  const oldsN = ${JSON.stringify((olds || []).map(x => String(x).normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()).filter(Boolean))};
   const nw = nz(${JSON.stringify(newText || '')});
   document.querySelectorAll('[data-tlk-updel],[data-tlk-updeltext]').forEach(x => { x.removeAttribute('data-tlk-updel'); x.removeAttribute('data-tlk-updeltext'); });
   let found = 0; const texts = [];
@@ -10346,14 +10346,14 @@ const UP_CLICK_DELETE_JS = `(() => { ${UP_RECT590} const menus = [...document.qu
   for (const m of menus) { const b = [...m.querySelectorAll('[role="menuitem"],[role="button"],[role="option"],button')].find(x => re.test(first(x)) || re.test(nf(x.getAttribute('aria-label')))); if (b) return rc(b, true); }
   return menus.length ? 'nodelete:' + menus.map(m => (m.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 160)).join(' / ') : 'nomenu'; })()`;
 // Hộp xác nhận: lấy hộp thoại CUỐI có chữ "Xóa bình luận" (trang bài có thể đang mở dạng hộp thoại "Bài viết của …")
-const UP_CONFIRM_DELETE_JS = `(() => { ${UP_RECT590} const dl = [...document.querySelectorAll('[role="alertdialog"],[role="dialog"]')].reverse();
-  const okb = x => [...x.querySelectorAll('[role="button"],button')].find(b => /^(Xóa|Delete|Xác nhận|Confirm)$/i.test((b.getAttribute('aria-label') || b.innerText || '').trim())) || null;
-  const dlg = dl.find(x => /Xóa bình luận|Delete comment|Delete Comment/i.test(x.innerText || '') && okb(x)) || dl.find(x => okb(x)) || null; if (!dlg) return 'nodialog';
+const UP_CONFIRM_DELETE_JS = `(() => { ${UP_RECT590} const vis188 = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }; const dl = [...document.querySelectorAll('[role="alertdialog"],[role="dialog"]')].filter(vis188).reverse();   /* bản 5.90 fix188: chỉ hộp thoại đang hiện */
+  const okb = x => [...x.querySelectorAll('[role="button"],button')].filter(vis188).find(b => /^(Xóa|Delete|Xác nhận|Confirm)$/i.test((b.getAttribute('aria-label') || b.innerText || '').trim())) || null;
+  const dlg = dl.find(x => /Xóa bình luận|Delete comment|Delete Comment/i.test(x.innerText || '') && okb(x)) || dl.find(x => okb(x)) || null; if (!dlg) return 'nodialog:' + dl.map(x => (x.getAttribute('aria-label') || '') + '[' + (x.innerText || '').replace(/\\s+/g, ' ').slice(0, 80) + ']').join(' / ') + ' | menu:' + [...document.querySelectorAll('[role="menu"]')].filter(vis188).map(m => (m.innerText || '').replace(/\\s+/g, ' ').slice(0, 80)).join(' / ');
   return rc(okb(dlg), true); })()`;
-const UP_VERIFY_GONE_JS = text => `(() => { const nz = x => (x || '').normalize('NFC').toLowerCase().replace(/\\s+/g, ' ').trim(); const t = nz(${JSON.stringify(text || '')});
+const UP_VERIFY_GONE_JS = text => `(() => { const nz = x => (x || '').normalize('NFC').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, ' ').trim();   /* bản 5.90 fix188: bỏ emoji / dấu câu */ const t = nz(${JSON.stringify(text || '')});
   // bản 5.90 fix10: chỉ tính bản đang hiện (bản ẩn kích thước 0 có thể còn sót sau khi xóa)
   const still = [...document.querySelectorAll('div[dir="auto"]')].some(d => { if (nz(d.innerText) !== t) return false; const r = d.getBoundingClientRect(); return r.width > 0 && r.height > 0; }); return still ? 'still' : 'gone'; })()`;
-const UP_CNT177 = text => `(() => { const nz = x => (x || '').normalize('NFC').toLowerCase().replace(/\\s+/g, ' ').trim(); const t = nz(${JSON.stringify(text || '')});
+const UP_CNT177 = text => `(() => { const nz = x => (x || '').normalize('NFC').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, ' ').trim();   /* bản 5.90 fix188: bỏ emoji / dấu câu */ const t = nz(${JSON.stringify(text || '')});
   return [...document.querySelectorAll('div[dir="auto"]')].filter(d => { if (nz(d.innerText) !== t) return false; const r = d.getBoundingClientRect(); return r.width > 0 && r.height > 0; }).length; })()`;   // bản 5.90 fix177
 // bản 5.90 fix177: Up bằng câu cố định -> dọn các câu up cũ của mình (kể cả câu giống hệt câu sắp đăng) TRƯỚC khi bình luận lại
 async function upPre177(acct, tab, st, name) {
@@ -10415,7 +10415,8 @@ async function upDeleteOld73(acct, tab, st, newText) {
       }
       const n0177 = +(await tabEval71(acct, tab, UP_CNT177(txt)).catch(() => 0)) || 0;   // bản 5.90 fix177: số bản đang hiện trước khi xóa
       await tabMouse72(acct, tab, d.x, d.y); await sleep(1800);
-      const c = pt(await tabEval71(acct, tab, UP_CONFIRM_DELETE_JS).catch(() => 'nodialog'));
+      const c0188 = await tabEval71(acct, tab, UP_CONFIRM_DELETE_JS).catch(() => 'nodialog'); const c = pt(c0188);   // bản 5.90 fix188
+      if (!c && !diag53) { diag53 = await tabDiag72(acct, tab); addLog('daybai', 'Dọn bình luận up cũ: bấm "Xóa" xong chưa thấy hộp xác nhận — trang đang có: ' + String(c0188).slice(0, 300) + (diag53 ? ' (mẫu trang: ' + diag53 + ')' : '') + '. Em lưu lại để sửa (bình luận cũ chỉ còn nằm đó, không ảnh hưởng bài).', true); }
       if (c) { await tabMouse72(acct, tab, c.x, c.y); }
       let v = 'still';
       for (let k = 0; k < 5 && v !== 'gone'; k++) { await sleep(1500); if (n0177 > 1) { const n1 = await tabEval71(acct, tab, UP_CNT177(txt)).catch(() => -1); v = (typeof n1 === 'number' && n1 >= 0 && n1 < n0177) ? 'gone' : 'still'; } else v = await tabEval71(acct, tab, UP_VERIFY_GONE_JS(txt)).catch(() => 'still'); }   // bản 5.90 fix177: nhiều câu giống nhau -> đếm giảm là đã xóa
@@ -11587,6 +11588,7 @@ const TOOL_GUIDE42 = 'CÁCH TOOL HOẠT ĐỘNG (chỉ anh đúng tên mục, KH
   '- (bản fix171) Up bài: ô Tối đa của mỗi khung giờ = số lần MỖI tài khoản up bài đó trong khung, tính gộp mọi nhóm (chia đều, nhóm ít up đi trước); bài tick 2 tài khoản thì gấp đôi. 15 phút giãn cách tính riêng từng lượt đăng (bài trong 1 nhóm), các nhóm khác của bài không phải chờ.\n' +
   '- (bản fix172) Tiện ích Nuôi tài khoản: khung cài đặt gọn — 4 thẻ việc (Lướt bảng tin, Xem Reels, Xem video, Nhận kết bạn) có công tắc bật/tắt + 1 ô số; Mức nhanh Nhẹ/Vừa/Mạnh; Tự chạy mỗi … phút; tỉ lệ like và thời gian xem ở Nâng cao. Lệnh tien_ich (viec nuoi) vẫn đặt được các số này.\n' +
   '- (bản fix173) Bản quyền: tool cần đăng nhập Gmail (nút Đăng nhập bằng Google trên màn khóa) và được người bán duyệt trên timkhach.phamtruong.pro.vn mới chạy; hết hạn / bị khóa thì tool khóa lại, dữ liệu giữ nguyên; mất mạng chạy tiếp tối đa 3 ngày. Xem ở Cài đặt › Bản quyền, lệnh ban_quyen.\n' +
+  '- (bản fix188) Up: dọn được bình luận up cũ có biểu tượng cảm xúc (🌊…) — trước đây Facebook vẽ emoji thành ảnh nên tool không nhận ra bình luận cũ của mình, để lại nhiều bình luận up. Góc trái dưới menu ghi rõ bản đang chạy.\n' +
   '- (bản fix187) Sửa báo nhầm "Facebook yêu cầu xác minh (checkpoint)": trước đây trong đoạn chat Messenger / bài viết có người nhắc chữ "Xác nhận danh tính", "tạm thời bị chặn"… thì tool tưởng tài khoản bị checkpoint và dừng tài khoản. Nay chỉ tính khi cảnh báo nằm ngoài nội dung chat / bài viết.\n' +
   '- (bản fix186) Tự trả lời tin nhắn — đợt 3: mở tool thì trả lời bù các đoạn chat tin cuối là của khách (ai nhắn trước làm trước, cách 35–50 giây; quá mốc thì báo anh, quá 7 ngày bỏ qua); báo cáo sáng qua Telegram (6–10 giờ, mặc định 8 giờ); nhắc khách đã cọc lúc 17h–21h trước ngày nhận phòng; nhắn lại khách im 2/3/6/12 giờ (mặc định 3, 8h–21h, mỗi lần im 1 lần); nút "📝 Dạy AI câu này" thêm Hỏi/Đáp vào kho. Lệnh day_ai, bao_cao_tin_nhan.\n' +
   '- (bản fix185) Tự trả lời tin nhắn — chốt cọc: dán "Quy trình chốt phòng" + tick Dùng lịch phòng thì AI tư vấn tới bước gửi số tài khoản; trước đó tool đọc lại lịch, căn đã có khách / khách khác đang giữ chỗ thì AI mời căn khác (chống trùng phòng). Khách gửi ảnh bill -> tool chụp gửi Telegram kèm nút Đã nhận tiền / Chưa thấy tiền; Đã nhận tiền -> nhắn khách xác nhận + tô đỏ căn trên sheet chuẩn. Lệnh coc_phong.\n' +
