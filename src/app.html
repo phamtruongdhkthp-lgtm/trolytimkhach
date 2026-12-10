@@ -1093,7 +1093,7 @@ html.theme-light .clk103d .lu,html.theme-light .clk103d .lu b{color:#7c3aed}
     <button class="big-next" data-next-group><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>MỞ NHÓM TIẾP THEO</button>
   </div>
   <div class="theme-foot"><button class="btn sm" id="themeBtn82" title="Chuyển giao diện Sáng/Tối">☀️ Chuyển sang Sáng</button></div>
-  <div class="side-ver103"><span>Trợ lý Tìm Khách</span><b>Bản 5.90 fix188 · Tìm Khách FB</b><small id="lic173side"></small></div>
+  <div class="side-ver103"><span>Trợ lý Tìm Khách</span><b>Bản 5.90 fix189 · Tìm Khách FB</b><small id="lic173side"></small></div>
 </header>
 
 <div class="topbar">
@@ -2189,7 +2189,7 @@ function cl166Reply(who, text, btns) { const ws = cl166.ws; if (ws && ws.readySt
 function cl166Status() {
   const ws = cl166.ws; if (!ws || ws.readyState !== 1) return;
   let text = ''; try { text = statusText41(); } catch (e) { text = 'Tool đang mở.'; }
-  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix188', text, sync: cl166.last } })); } catch (e) {}
+  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix189', text, sync: cl166.last } })); } catch (e) {}
 }
 // ---- đăng nhập / đăng xuất ----
 async function cl166Login() {
@@ -3779,7 +3779,7 @@ function logLineText(x) {
 }
 function allLogText() {
   const L = db.logs || [];
-  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix188)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
+  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix189)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
     '-----\n' + L.map(logLineText).join('\n');
 }
 function showLogTextFallback() {
@@ -3834,7 +3834,7 @@ $('logBody').addEventListener('click', async e => {
     const dk = cpd.dataset.logdaycopy, items = (db.logs || []).filter(x => new Date(x.t).toDateString() === dk);
     if (!items.length) { toast('Ngày này không còn dòng nào.'); return; }
     const d0 = new Date(items[0].t);
-    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix188)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
+    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix189)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
     if (await copy(txt)) toast('Đã sao chép nhật ký ngày ' + d0.toLocaleDateString('vi-VN') + ' (' + items.length + ' dòng).'); else toast('Chưa sao chép được, anh thử lại.');
     return;
   }
@@ -8942,6 +8942,8 @@ const BUMP_FOCUS157 = `(() => { ${UP_ROOT157} if (!R157) return 'nobox'; const R
   if (box) { box.scrollIntoView({ block: 'center' }); box.click(); box.focus(); const a = document.activeElement; return (a === box || box.contains(a)) && R157.contains(a) ? 'ok' : 'nofocus'; }
   const btn = [...R157.querySelectorAll('[role="button"]')].filter(vis).find(x => /^(Viết bình luận|Bình luận|Comment)$/i.test(((x.getAttribute('aria-label') || x.innerText) || '').trim()) || /^(Bình luận về bài viết|Viết bình luận|Comment on|Leave a comment)/i.test((x.getAttribute('aria-label') || '').trim()));
   if (btn) { btn.scrollIntoView({ block: 'center' }); btn.click(); return 'clicked'; }
+  const lbl189 = [...R157.querySelectorAll('[role="button"],[aria-label]')].filter(vis).map(x => (x.getAttribute('aria-label') || '') + '|' + (x.innerText || '').trim()).join(' ; ');
+  if (/Thích|Like|Chia sẻ|Share/.test(lbl189) && !/Bình luận|Comment/i.test(lbl189)) return 'cmtoff';   /* bản 5.90 fix189: bài có nút Thích/Chia sẻ mà không có nút Bình luận = bài đã tắt bình luận */
   return 'nobox'; })()`;
 const BUMP_VERIFY157 = text => `(() => { ${UP_ROOT157} if (!R157) return 'missing'; const nz = x => (x || '').normalize('NFC').toLowerCase().replace(/\\s+/g, ' ').trim();
   const T = nz(${JSON.stringify((text || '').slice(0, 50))});
@@ -10347,9 +10349,9 @@ const UP_CLICK_DELETE_JS = `(() => { ${UP_RECT590} const menus = [...document.qu
   return menus.length ? 'nodelete:' + menus.map(m => (m.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 160)).join(' / ') : 'nomenu'; })()`;
 // Hộp xác nhận: lấy hộp thoại CUỐI có chữ "Xóa bình luận" (trang bài có thể đang mở dạng hộp thoại "Bài viết của …")
 const UP_CONFIRM_DELETE_JS = `(() => { ${UP_RECT590} const vis188 = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }; const dl = [...document.querySelectorAll('[role="alertdialog"],[role="dialog"]')].filter(vis188).reverse();   /* bản 5.90 fix188: chỉ hộp thoại đang hiện */
-  const okb = x => [...x.querySelectorAll('[role="button"],button')].filter(vis188).find(b => /^(Xóa|Delete|Xác nhận|Confirm)$/i.test((b.getAttribute('aria-label') || b.innerText || '').trim())) || null;
-  const dlg = dl.find(x => /Xóa bình luận|Delete comment|Delete Comment/i.test(x.innerText || '') && okb(x)) || dl.find(x => okb(x)) || null; if (!dlg) return 'nodialog:' + dl.map(x => (x.getAttribute('aria-label') || '') + '[' + (x.innerText || '').replace(/\\s+/g, ' ').slice(0, 80) + ']').join(' / ') + ' | menu:' + [...document.querySelectorAll('[role="menu"]')].filter(vis188).map(m => (m.innerText || '').replace(/\\s+/g, ' ').slice(0, 80)).join(' / ');
-  return rc(okb(dlg), true); })()`;
+  const okb = (x, yes) => [...x.querySelectorAll('[role="button"],button')].filter(vis188).find(b => (yes ? /^(Xóa|Delete|Xác nhận|Confirm|Có|Yes)$/i : /^(Xóa|Delete|Xác nhận|Confirm)$/i).test((b.getAttribute('aria-label') || b.innerText || '').trim())) || null;   /* bản 5.90 fix189: nhóm duyệt bình luận hỏi "Có / Không" */
+  const dlg = dl.find(x => /Xóa bình luận|Delete comment|Delete Comment/i.test(x.innerText || '') && okb(x, 1)) || dl.find(x => okb(x)) || null; if (!dlg) return 'nodialog:' + dl.map(x => (x.getAttribute('aria-label') || '') + '[' + (x.innerText || '').replace(/\\s+/g, ' ').slice(0, 80) + ']').join(' / ') + ' | menu:' + [...document.querySelectorAll('[role="menu"]')].filter(vis188).map(m => (m.innerText || '').replace(/\\s+/g, ' ').slice(0, 80)).join(' / ');
+  return rc(okb(dlg, /Xóa bình luận|Delete comment/i.test(dlg.innerText || '')), true); })()`;
 const UP_VERIFY_GONE_JS = text => `(() => { const nz = x => (x || '').normalize('NFC').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, ' ').trim();   /* bản 5.90 fix188: bỏ emoji / dấu câu */ const t = nz(${JSON.stringify(text || '')});
   // bản 5.90 fix10: chỉ tính bản đang hiện (bản ẩn kích thước 0 có thể còn sót sau khi xóa)
   const still = [...document.querySelectorAll('div[dir="auto"]')].some(d => { if (nz(d.innerText) !== t) return false; const r = d.getBoundingClientRect(); return r.width > 0 && r.height > 0; }); return still ? 'still' : 'gone'; })()`;
@@ -10482,7 +10484,8 @@ async function runUp73(post, run, st, cfg, win88) {
     if (dup === 'found' && !(pre177 && !pre177.unknown)) { st.nextUpAt = Date.now() + UP73_SPACING_MS; st.lastError = pre177 ? 'chưa xóa được câu up cũ, bỏ qua kỳ này' : 'trùng bình luận cũ, bỏ qua kỳ này'; save(); addLog('daybai', 'Bỏ qua kỳ up ' + (run.target.name || '') + ': ' + (pre177 ? 'chưa xóa được câu up cũ (kẹt ở bước: ' + ([...new Set(pre177.steps || [])].join(', ') || 'không rõ') + ') — anh kiểm tra tay.' + (pre177.diag ? ' Đã lưu mẫu trang: ' + pre177.diag : '') : 'đã có bình luận giống vậy.')); return { skipped: true }; }   // bản 5.90 fix177
     await tabEval71(acct, tab, UP_HIDE_CHAT_JS).catch(() => '');   // bản 5.90 fix64: ẩn khung chat Messenger nổi (chỉ trên tab này) trước khi bình luận
     let f = 'nobox';
-    for (let k = 0; k < 4; k++) { f = await tabEval71(acct, tab, BUMP_FOCUS157).catch(() => 'error'); if (f === 'ok' || f === 'focused') break; await sleep(2500); }
+    for (let k = 0; k < 4; k++) { f = await tabEval71(acct, tab, BUMP_FOCUS157).catch(() => 'error'); if (f === 'ok' || f === 'focused' || f === 'cmtoff') break; await sleep(2500); }
+    if (f === 'cmtoff') { st.nextUpAt = Date.now() + 24 * 3600e3; st.lastError = 'bài đã tắt bình luận'; save(); if (!st.off189 || Date.now() - st.off189 > 20 * 3600e3) { st.off189 = Date.now(); save(); addLog('daybai', 'Bài ' + (run.target.name ? 'ở ' + run.target.name + ' ' : '') + 'đang tắt bình luận (quản trị viên hoặc người đăng đã khóa) — tool không up được, nghỉ 24 giờ rồi thử lại. Bình thường, không phải lỗi tool; muốn up thì anh mở lại bình luận cho bài.'); } return { err: 'bài đã tắt bình luận' }; }   // bản 5.90 fix189
     if (f !== 'ok' && f !== 'focused') { const fd137 = await tabDiag72(acct, tab).catch(() => ''); return upFail73(run, st, 'không thấy ô bình luận trong khung bài (không bình luận ra ngoài để tránh nhầm bài)' + (fd137 ? '. Đã lưu mẫu trang: ' + fd137 : '')); }   // bản 5.90 fix137: bấm nút mà vẫn không có ô -> dừng (trước đây vẫn đi gõ), lưu mẫu trang
     await tabTypeHuman71(acct, tab, text); await sleep(1500);   // bản 5.90 fix5: gõ bình luận từng chữ như người
     let v = await tabEval71(acct, tab, BUMP_VERIFY157(text)).catch(() => 'missing');
@@ -10869,7 +10872,8 @@ async function runUpAcct73(post, run, st, cfg, win88, totalMax) {
     if (dup === 'found' && !(pre177 && !pre177.unknown)) { st.nextUpAt = Date.now() + UP73_SPACING_MS; st.lastError = pre177 ? 'chưa xóa được câu up cũ, bỏ qua kỳ này' : 'trùng bình luận cũ, bỏ qua kỳ này'; save(); addLog('daybai', 'Bỏ qua kỳ up theo tài khoản ' + (run.target.name || '') + ': ' + (pre177 ? 'chưa xóa được câu up cũ (kẹt ở bước: ' + ([...new Set(pre177.steps || [])].join(', ') || 'không rõ') + ') — anh kiểm tra tay.' : 'đã có bình luận giống vậy.')); return { skipped: true }; }   // bản 5.90 fix177
     await tabEval71(acct, tab, UP_HIDE_CHAT_JS).catch(() => '');   // bản 5.90 fix64: ẩn khung chat Messenger nổi (chỉ trên tab này) trước khi bình luận
     let f = 'nobox';
-    for (let k = 0; k < 4; k++) { f = await tabEval71(acct, tab, BUMP_FOCUS157).catch(() => 'error'); if (f === 'ok' || f === 'focused') break; await sleep(2500); }
+    for (let k = 0; k < 4; k++) { f = await tabEval71(acct, tab, BUMP_FOCUS157).catch(() => 'error'); if (f === 'ok' || f === 'focused' || f === 'cmtoff') break; await sleep(2500); }
+    if (f === 'cmtoff') { st.nextUpAt = Date.now() + 24 * 3600e3; st.lastError = 'bài đã tắt bình luận'; save(); if (!st.off189 || Date.now() - st.off189 > 20 * 3600e3) { st.off189 = Date.now(); save(); addLog('daybai', 'Bài ' + (run.target.name ? 'ở ' + run.target.name + ' ' : '') + 'đang tắt bình luận (quản trị viên hoặc người đăng đã khóa) — tool không up được, nghỉ 24 giờ rồi thử lại. Bình thường, không phải lỗi tool; muốn up thì anh mở lại bình luận cho bài.'); } return { err: 'bài đã tắt bình luận' }; }   // bản 5.90 fix189
     if (f !== 'ok' && f !== 'focused') { const fd137 = await tabDiag72(acct, tab).catch(() => ''); return upAcctFail73(run, st, 'không thấy ô bình luận trong khung bài (không bình luận ra ngoài để tránh nhầm bài)' + (fd137 ? '. Đã lưu mẫu trang: ' + fd137 : '')); }   // bản 5.90 fix137
     await tabTypeHuman71(acct, tab, text); await sleep(1500);
     let v = await tabEval71(acct, tab, BUMP_VERIFY157(text)).catch(() => 'missing');
@@ -11588,6 +11592,7 @@ const TOOL_GUIDE42 = 'CÁCH TOOL HOẠT ĐỘNG (chỉ anh đúng tên mục, KH
   '- (bản fix171) Up bài: ô Tối đa của mỗi khung giờ = số lần MỖI tài khoản up bài đó trong khung, tính gộp mọi nhóm (chia đều, nhóm ít up đi trước); bài tick 2 tài khoản thì gấp đôi. 15 phút giãn cách tính riêng từng lượt đăng (bài trong 1 nhóm), các nhóm khác của bài không phải chờ.\n' +
   '- (bản fix172) Tiện ích Nuôi tài khoản: khung cài đặt gọn — 4 thẻ việc (Lướt bảng tin, Xem Reels, Xem video, Nhận kết bạn) có công tắc bật/tắt + 1 ô số; Mức nhanh Nhẹ/Vừa/Mạnh; Tự chạy mỗi … phút; tỉ lệ like và thời gian xem ở Nâng cao. Lệnh tien_ich (viec nuoi) vẫn đặt được các số này.\n' +
   '- (bản fix173) Bản quyền: tool cần đăng nhập Gmail (nút Đăng nhập bằng Google trên màn khóa) và được người bán duyệt trên timkhach.phamtruong.pro.vn mới chạy; hết hạn / bị khóa thì tool khóa lại, dữ liệu giữ nguyên; mất mạng chạy tiếp tối đa 3 ngày. Xem ở Cài đặt › Bản quyền, lệnh ban_quyen.\n' +
+  '- (bản fix189) Up: dọn được bình luận up cũ ở nhóm có duyệt bình luận (hộp hỏi "Có / Không"); bài bị tắt bình luận thì nghỉ 24 giờ thay vì thử lại liên tục.\n' +
   '- (bản fix188) Up: dọn được bình luận up cũ có biểu tượng cảm xúc (🌊…) — trước đây Facebook vẽ emoji thành ảnh nên tool không nhận ra bình luận cũ của mình, để lại nhiều bình luận up. Góc trái dưới menu ghi rõ bản đang chạy.\n' +
   '- (bản fix187) Sửa báo nhầm "Facebook yêu cầu xác minh (checkpoint)": trước đây trong đoạn chat Messenger / bài viết có người nhắc chữ "Xác nhận danh tính", "tạm thời bị chặn"… thì tool tưởng tài khoản bị checkpoint và dừng tài khoản. Nay chỉ tính khi cảnh báo nằm ngoài nội dung chat / bài viết.\n' +
   '- (bản fix186) Tự trả lời tin nhắn — đợt 3: mở tool thì trả lời bù các đoạn chat tin cuối là của khách (ai nhắn trước làm trước, cách 35–50 giây; quá mốc thì báo anh, quá 7 ngày bỏ qua); báo cáo sáng qua Telegram (6–10 giờ, mặc định 8 giờ); nhắc khách đã cọc lúc 17h–21h trước ngày nhận phòng; nhắn lại khách im 2/3/6/12 giờ (mặc định 3, 8h–21h, mỗi lần im 1 lần); nút "📝 Dạy AI câu này" thêm Hỏi/Đáp vào kho. Lệnh day_ai, bao_cao_tin_nhan.\n' +
