@@ -1093,7 +1093,7 @@ html.theme-light .clk103d .lu,html.theme-light .clk103d .lu b{color:#7c3aed}
     <button class="big-next" data-next-group><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>MỞ NHÓM TIẾP THEO</button>
   </div>
   <div class="theme-foot"><button class="btn sm" id="themeBtn82" title="Chuyển giao diện Sáng/Tối">☀️ Chuyển sang Sáng</button></div>
-  <div class="side-ver103"><span>Trợ lý Tìm Khách</span><b>Bản 5.90 fix189 · Tìm Khách FB</b><small id="lic173side"></small></div>
+  <div class="side-ver103"><span>Trợ lý Tìm Khách</span><b>Bản 5.90 fix190 · Tìm Khách FB</b><small id="lic173side"></small></div>
 </header>
 
 <div class="topbar">
@@ -2189,7 +2189,7 @@ function cl166Reply(who, text, btns) { const ws = cl166.ws; if (ws && ws.readySt
 function cl166Status() {
   const ws = cl166.ws; if (!ws || ws.readyState !== 1) return;
   let text = ''; try { text = statusText41(); } catch (e) { text = 'Tool đang mở.'; }
-  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix189', text, sync: cl166.last } })); } catch (e) {}
+  try { ws.send(JSON.stringify({ t: 'status', s: { name: cl166cfg().name || cl166.machine, ver: 'bản 5.90 fix190', text, sync: cl166.last } })); } catch (e) {}
 }
 // ---- đăng nhập / đăng xuất ----
 async function cl166Login() {
@@ -3779,7 +3779,7 @@ function logLineText(x) {
 }
 function allLogText() {
   const L = db.logs || [];
-  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix189)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
+  return 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix190)\nXuất lúc: ' + new Date().toLocaleString('vi-VN') + ' · ' + L.length + ' dòng (giữ 7 ngày gần nhất, tối đa ' + LOG_CAP + ' dòng)\n' +
     '-----\n' + L.map(logLineText).join('\n');
 }
 function showLogTextFallback() {
@@ -3834,7 +3834,7 @@ $('logBody').addEventListener('click', async e => {
     const dk = cpd.dataset.logdaycopy, items = (db.logs || []).filter(x => new Date(x.t).toDateString() === dk);
     if (!items.length) { toast('Ngày này không còn dòng nào.'); return; }
     const d0 = new Date(items[0].t);
-    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix189)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
+    const txt = 'Nhật ký hoạt động — Trợ Lý Tìm Khách (bản 5.90 fix190)\nNgày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][d0.getDay()] + ', ' + d0.toLocaleDateString('vi-VN') + ' · ' + items.length + ' dòng\n-----\n' + items.map(logLineText).join('\n');
     if (await copy(txt)) toast('Đã sao chép nhật ký ngày ' + d0.toLocaleDateString('vi-VN') + ' (' + items.length + ' dòng).'); else toast('Chưa sao chép được, anh thử lại.');
     return;
   }
@@ -11592,6 +11592,7 @@ const TOOL_GUIDE42 = 'CÁCH TOOL HOẠT ĐỘNG (chỉ anh đúng tên mục, KH
   '- (bản fix171) Up bài: ô Tối đa của mỗi khung giờ = số lần MỖI tài khoản up bài đó trong khung, tính gộp mọi nhóm (chia đều, nhóm ít up đi trước); bài tick 2 tài khoản thì gấp đôi. 15 phút giãn cách tính riêng từng lượt đăng (bài trong 1 nhóm), các nhóm khác của bài không phải chờ.\n' +
   '- (bản fix172) Tiện ích Nuôi tài khoản: khung cài đặt gọn — 4 thẻ việc (Lướt bảng tin, Xem Reels, Xem video, Nhận kết bạn) có công tắc bật/tắt + 1 ô số; Mức nhanh Nhẹ/Vừa/Mạnh; Tự chạy mỗi … phút; tỉ lệ like và thời gian xem ở Nâng cao. Lệnh tien_ich (viec nuoi) vẫn đặt được các số này.\n' +
   '- (bản fix173) Bản quyền: tool cần đăng nhập Gmail (nút Đăng nhập bằng Google trên màn khóa) và được người bán duyệt trên timkhach.phamtruong.pro.vn mới chạy; hết hạn / bị khóa thì tool khóa lại, dữ liệu giữ nguyên; mất mạng chạy tiếp tối đa 3 ngày. Xem ở Cài đặt › Bản quyền, lệnh ban_quyen.\n' +
+  '- (bản fix190) Lịch phòng: sửa lỗi "Không hiểu yêu cầu: snap" — tool gọi sai tên lệnh đọc sheet chuẩn nên chưa đọc được lịch.\n' +
   '- (bản fix189) Up: dọn được bình luận up cũ ở nhóm có duyệt bình luận (hộp hỏi "Có / Không"); bài bị tắt bình luận thì nghỉ 24 giờ thay vì thử lại liên tục.\n' +
   '- (bản fix188) Up: dọn được bình luận up cũ có biểu tượng cảm xúc (🌊…) — trước đây Facebook vẽ emoji thành ảnh nên tool không nhận ra bình luận cũ của mình, để lại nhiều bình luận up. Góc trái dưới menu ghi rõ bản đang chạy.\n' +
   '- (bản fix187) Sửa báo nhầm "Facebook yêu cầu xác minh (checkpoint)": trước đây trong đoạn chat Messenger / bài viết có người nhắc chữ "Xác nhận danh tính", "tạm thời bị chặn"… thì tool tưởng tài khoản bị checkpoint và dừng tài khoản. Nay chỉ tính khi cảnh báo nằm ngoài nội dung chat / bài viết.\n' +

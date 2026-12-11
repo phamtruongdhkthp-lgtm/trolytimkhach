@@ -2372,7 +2372,7 @@ internal static class App
 								if (!Regex.IsMatch(u184, "^https://script\\.google\\.com/macros/s/[A-Za-z0-9_-]+/exec$")) { SendJson(stream, Fail("Đường dẫn sheet chuẩn chưa đúng: cần đường dẫn ứng dụng web Apps Script dạng https://script.google.com/macros/s/…/exec")); break; }
 								if (!File.Exists(f184)) { SendJson(stream, Fail("Chưa lưu mật khẩu ghi của sheet chuẩn.")); break; }
 								string tk184 = Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(f184), salt184, (DataProtectionScope)0));
-								get184 = u184 + "?action=" + op184 + "&token=" + Uri.EscapeDataString(tk184) + "&t=" + DateTime.UtcNow.Ticks;
+								get184 = u184 + "?action=" + (op184 == "snap" ? "snapshot" : op184) + "&token=" + Uri.EscapeDataString(tk184) + "&t=" + DateTime.UtcNow.Ticks;
 							}
 							HttpWebRequest rq184 = (HttpWebRequest)WebRequest.Create(get184);
 							rq184.Method = "GET";
